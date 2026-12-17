@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-16",
+  "quadrants": [
+    {
+      "id": "quad_1794788000001_anx",
+      "startTime": "08:00",
+      "endTime": "09:30",
+      "title": "Despertar en Ayuno & Fricción Mental / Estrés por Dinero",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "quad_1794788000002_mov",
+      "startTime": "09:30",
+      "endTime": "10:00",
+      "title": "Ruptura de Entorno: Salida de Casa y Traslado a La Rambla",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "quad_1794788000003_plan",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "title": "La Rambla: Planificación Financiera (>S/ 7k Deudas) & Prompts",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "quad_1794788000004_prosp",
+      "startTime": "11:30",
+      "endTime": "12:00",
+      "title": "Prospección en Frío en Campo (La Rambla) — 1 Lead Captado",
+      "color": "#10b981"
+    },
+    {
+      "id": "quad_1794788000005_food",
+      "startTime": "12:00",
+      "endTime": "13:00",
+      "title": "Retorno a Casa & Ruptura de Ayuno (Almuerzo Denso)",
+      "color": "#ec4899"
+    },
+    {
+      "id": "quad_1794788000006_dev",
+      "startTime": "13:00",
+      "endTime": "14:30",
+      "title": "Desarrollo Técnico: Prompts Embudo Zentry Prospecc & Ventas",
+      "color": "#06b6d4"
+    }
+  ],
+  "syncedToFirestore": true,
+  "timestamp": "2026-11-16T14:34:00.000Z"
+}

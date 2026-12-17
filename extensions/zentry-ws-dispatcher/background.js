@@ -1289,6 +1289,284 @@ async function handleInboundReplyDetected(rawPhone, leadName = '', replyText = '
   return { cancelledFollowUps: cancelledCount };
 }
 
+// ─── Auto-Snapshot en Vivo al Abrir Chats (`leadsIndex` + `whatsapp_conversations` + `leads_expo_maternidad`) ─
+let cachedLeadsIndex = [];
+const syncedSnapshotDocIds = new Set();
+
+async function getLeadsIndex() {
+  if (Array.isArray(cachedLeadsIndex) && cachedLeadsIndex.length > 0) {
+    return cachedLeadsIndex;
+  }
+  try {
+    const data = await chrome.storage.local.get(['leadsIndex']);
+    if (Array.isArray(data.leadsIndex)) {
+      cachedLeadsIndex = data.leadsIndex;
+      return cachedLeadsIndex;
+    }
+  } catch (_) {}
+  return [];
+}
+
+async function saveLeadsIndex(rawList) {
+  if (!Array.isArray(rawList)) return 0;
+  const cleaned = rawList
+    .filter(item => item && item.id)
+    .map(item => ({
+      id: String(item.id),
+      name: String(item.name || '').trim(),
+      normalizedPhone: String(item.normalizedPhone || '').replace(/\D/g, '')
+    }));
+  cachedLeadsIndex = cleaned;
+  try {
+    await chrome.storage.local.set({ leadsIndex: cleaned });
+  } catch (_) {}
+  return cleaned.length;
+}
+
+function normalizeContactNameForMatch(raw) {
+  if (!raw) return '';
+  let s = String(raw);
+  try {
+    s = s.replace(/\p{Emoji_Presentation}|\p{Extended_Pictographic}/gu, ' ');
+  } catch (_) {}
+  s = s
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\|.*$/g, ' ')
+    .replace(/\bDBB\s*IGMA\b/gi, ' ')
+    .replace(/-\s*(?:zentry|vitality|pr)\b/gi, ' ')
+    .replace(/\b(?:zentry|vitality)\s*-/gi, ' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s;
+}
+
+function normalizePeruDigitsForHash(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 9 && digits.startsWith('9')) return `51${digits}`;
+  if (digits.startsWith('51') && digits.length === 11) return digits;
+  if (digits.length > 9 && digits.slice(-9).startsWith('9')) return `51${digits.slice(-9)}`;
+  return digits;
+}
+
+function computeCanonicalConvDocId({ phoneNormalized, leadId, direction, timestamp, text, dataId }) {
+  const normPhone = normalizePeruDigitsForHash(phoneNormalized) || String(leadId || 'unknown');
+  const normDir = String(direction || 'note').toLowerCase().trim();
+  const tsSec = timestamp > 0 ? Math.floor(timestamp / 1000) : 0;
+  const normText = String(text || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const payload = tsSec > 0
+    ? `${normPhone}|${normDir}|${tsSec}|${normText}`
+    : `${normPhone}|${normDir}|${String(dataId || '')}|${normText}`;
+
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < payload.length; i++) {
+    const ch = payload.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + (i & 0xff);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  const part1 = (h1 >>> 0).toString(16).padStart(8, '0');
+  const part2 = (h2 >>> 0).toString(16).padStart(8, '0');
+  return `conv-${part1}${part2}`;
+}
+
+function resolveLeadFromSnapshot(snapshot, leadsIndex) {
+  if (!snapshot || !Array.isArray(leadsIndex) || leadsIndex.length === 0) return null;
+
+  const jidDigits = String(snapshot.jidPhone || '').replace(/\D/g, '');
+  if (jidDigits.length >= 9) {
+    const last9 = jidDigits.slice(-9);
+    const phoneMatches = leadsIndex.filter(
+      l => l.normalizedPhone && l.normalizedPhone.endsWith(last9)
+    );
+    if (phoneMatches.length === 1) return phoneMatches[0];
+    if (phoneMatches.length > 1 && snapshot.headerName) {
+      const cleanedHeader = normalizeContactNameForMatch(snapshot.headerName);
+      const exactSub = phoneMatches.filter(l => normalizeContactNameForMatch(l.name) === cleanedHeader);
+      if (exactSub.length === 1) return exactSub[0];
+    }
+  }
+
+  const headerDigits = String(snapshot.headerName || '').replace(/\D/g, '');
+  if (headerDigits.length >= 9) {
+    const last9 = headerDigits.slice(-9);
+    const phoneMatches = leadsIndex.filter(
+      l => l.normalizedPhone && l.normalizedPhone.endsWith(last9)
+    );
+    if (phoneMatches.length === 1) return phoneMatches[0];
+  }
+
+  const cleanedHeader = normalizeContactNameForMatch(snapshot.headerName || '');
+  if (cleanedHeader.length < 3) return null;
+
+  const nameMatches = leadsIndex.filter(
+    l => normalizeContactNameForMatch(l.name) === cleanedHeader
+  );
+  if (nameMatches.length === 1) return nameMatches[0];
+
+  return null;
+}
+
+function parseFirestoreNumberField(fieldObj) {
+  if (!fieldObj || typeof fieldObj !== 'object') return 0;
+  if (fieldObj.integerValue !== undefined) return Number(fieldObj.integerValue) || 0;
+  if (fieldObj.doubleValue !== undefined) return Number(fieldObj.doubleValue) || 0;
+  return 0;
+}
+
+async function handleChatSnapshot(snapshot) {
+  if (!snapshot || (!snapshot.headerName && !snapshot.jidPhone)) {
+    return { ok: false, ignored: true, reason: 'empty_snapshot' };
+  }
+  const leadsIndex = await getLeadsIndex();
+  const lead = resolveLeadFromSnapshot(snapshot, leadsIndex);
+  if (!lead) {
+    return { ok: true, ignored: true, reason: 'no_unique_lead_match' };
+  }
+
+  const proj = FIRESTORE_PROJECTS[0] || 'zentryos';
+  const phoneNormalized = normalizePeruDigitsForHash(lead.normalizedPhone || snapshot.jidPhone || '');
+  const messages = Array.isArray(snapshot.messages) ? snapshot.messages : [];
+
+  let maxOutboundTs = 0;
+  let maxInboundTs = 0;
+  let latestInboundMsg = null;
+  let writtenCount = 0;
+
+  for (const msg of messages) {
+    const direction = msg.direction === 'outbound' ? 'outbound' : 'inbound';
+    const text = String(msg.text || '').trim();
+    const hasMedia = Boolean(msg.hasMedia);
+    if (!text && !hasMedia) continue;
+
+    const ts = Number(msg.timestamp) > 0 ? Number(msg.timestamp) : 0;
+    if (direction === 'outbound' && ts > maxOutboundTs) maxOutboundTs = ts;
+    if (direction === 'inbound' && ts > maxInboundTs) {
+      maxInboundTs = ts;
+      latestInboundMsg = msg;
+    }
+
+    const docId = computeCanonicalConvDocId({
+      phoneNormalized,
+      leadId: lead.id,
+      direction,
+      timestamp: ts,
+      text: text || (hasMedia ? '[Adjunto]' : ''),
+      dataId: msg.dataId || ''
+    });
+
+    if (syncedSnapshotDocIds.has(docId)) continue;
+
+    const effectiveTs = ts > 0 ? ts : Number(snapshot.capturedAt) || Date.now();
+    const fields = {
+      id: { stringValue: docId },
+      phoneNormalized: { stringValue: phoneNormalized },
+      leadId: { stringValue: String(lead.id) },
+      leadName: { stringValue: String(lead.name || snapshot.headerName || '') },
+      direction: { stringValue: direction },
+      channel: { stringValue: 'whatsapp_live_snapshot' },
+      text: { stringValue: text || (hasMedia ? '[Archivo multimedia]' : '') },
+      hasMedia: { booleanValue: hasMedia },
+      timestamp: { integerValue: String(effectiveTs) },
+      createdAt: { integerValue: String(Date.now()) }
+    };
+    if (msg.dataId) {
+      fields.dataId = { stringValue: String(msg.dataId) };
+    }
+
+    try {
+      const url = `https://firestore.googleapis.com/v1/projects/${proj}/databases/(default)/documents/whatsapp_conversations/${encodeURIComponent(docId)}`;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields })
+      });
+      if (res.ok) {
+        syncedSnapshotDocIds.add(docId);
+        writtenCount += 1;
+      }
+    } catch (_) {}
+  }
+
+  // Leer documento actual del lead para actualización monótona
+  let existingContactedAt = 0;
+  let existingRepliedAt = 0;
+  let existingReplyStatus = '';
+  const leadUrl = `https://firestore.googleapis.com/v1/projects/${proj}/databases/(default)/documents/leads_expo_maternidad/${encodeURIComponent(lead.id)}`;
+  try {
+    const getRes = await fetch(leadUrl);
+    if (getRes.ok) {
+      const docJson = await getRes.json();
+      const f = docJson?.fields || {};
+      existingContactedAt = parseFirestoreNumberField(f.whatsappContactedAt);
+      existingRepliedAt = parseFirestoreNumberField(f.whatsappRepliedAt);
+      existingReplyStatus = String(f.whatsappReplyStatus?.stringValue || '');
+    }
+  } catch (_) {}
+
+  const nextContactedAt = Math.max(existingContactedAt, maxOutboundTs);
+  const nextRepliedAt = Math.max(existingRepliedAt, maxInboundTs);
+  const patchFields = {};
+
+  if (nextContactedAt > 0 && nextContactedAt >= existingContactedAt) {
+    patchFields.whatsappContactedAt = { integerValue: String(nextContactedAt) };
+  }
+  if (nextRepliedAt > 0 && nextRepliedAt >= existingRepliedAt) {
+    patchFields.whatsappRepliedAt = { integerValue: String(nextRepliedAt) };
+  }
+  if (
+    maxInboundTs > 0 &&
+    (maxInboundTs > existingContactedAt || maxInboundTs >= maxOutboundTs || existingReplyStatus === 'replied')
+  ) {
+    patchFields.whatsappReplyStatus = { stringValue: 'replied' };
+  }
+
+  const disStatus = snapshot.disappearingMessages;
+  if (disStatus === true || disStatus === false) {
+    patchFields.disappearingMessages = { booleanValue: disStatus };
+  } else {
+    patchFields.disappearingMessages = { stringValue: 'unknown' };
+  }
+  patchFields.disappearingUpdatedAt = { integerValue: String(Date.now()) };
+
+  const maskParams = Object.keys(patchFields)
+    .map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`)
+    .join('&');
+  if (maskParams) {
+    try {
+      await fetch(`${leadUrl}?${maskParams}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: patchFields })
+      });
+    } catch (_) {}
+  }
+
+  if (maxInboundTs > 0) {
+    await handleInboundReplyDetected(
+      phoneNormalized,
+      lead.name,
+      latestInboundMsg?.text || '',
+      latestInboundMsg?.dataId || '',
+      maxInboundTs
+    );
+  }
+
+  return {
+    ok: true,
+    matchedLeadId: lead.id,
+    writtenCount,
+    disappearingMessages: disStatus
+  };
+}
+
 // Reinyecta automáticamente content.js en todas las pestañas abiertas de WhatsApp Web, QZ-Hub y Zentry CRM
 // cuando el usuario recarga la extensión en chrome://extensions, sin obligarlo a pulsar F5.
 async function reinjectContentScriptIntoOpenTabs() {
@@ -1421,6 +1699,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       switch (message?.type) {
         case 'TICKTOOL_GET_STATUS':
         case 'TICKTOOL_SCRAPE_CONTACTS_NOW': {
+          if (Array.isArray(message.leadsIndex) && message.leadsIndex.length > 0) {
+            await saveLeadsIndex(message.leadsIndex);
+          }
           const { connected, tab } = await checkWhatsAppWebConnection();
           let freshContacts = [];
           if (connected && tab?.id) {
@@ -1675,6 +1956,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           );
           const state = await getDispatcherState();
           sendResponse({ ok: true, ...res, state });
+          break;
+        }
+
+        case 'TICKTOOL_SYNC_LEADS_INDEX': {
+          const count = await saveLeadsIndex(message.leadsIndex || []);
+          sendResponse({ ok: true, count });
+          break;
+        }
+
+        case 'TICKTOOL_CHAT_SNAPSHOT': {
+          const res = await handleChatSnapshot(message.snapshot);
+          sendResponse(res);
           break;
         }
 

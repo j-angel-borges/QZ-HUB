@@ -1,0 +1,101 @@
+{
+  "fecha_corte": "2026-11-03",
+  "moneda": "PEN",
+  "liquidez_disponible_hoy": 9.0,
+  "deficits_operativos_inmediatos": {
+    "horizonte_5_dias_hasta_domingo_08_nov": {
+      "aporte_mercado_casa": 100.0,
+      "deuda_amigo_urgente": 40.0,
+      "capital_operativo_demos_y_estabilidad": 200.0,
+      "total_requerido_5_dias": 340.0,
+      "brecha_neta_hoy": -331.0
+    },
+    "horizonte_15_dias_hasta_18_nov": {
+      "total_requerido_15_dias": 680.0,
+      "brecha_neta_hoy": -671.0
+    }
+  },
+  "pasivos_y_deudas_acumuladas": [
+    {
+      "id": "PAS-01",
+      "acreedor_o_concepto": "Deuda Amigo (Urgente antes del domingo 08 Nov)",
+      "monto_pen": 40.0,
+      "prioridad": "CRITICA_INMEDIATA",
+      "plazo": "2026-11-08"
+    },
+    {
+      "id": "PAS-02",
+      "acreedor_o_concepto": "Suscripciones LLM (Google) y Dominio",
+      "monto_pen": 200.0,
+      "prioridad": "ALTA_OPERATIVA",
+      "plazo": "2026-12-09"
+    },
+    {
+      "id": "PAS-03",
+      "acreedor_o_concepto": "Cargador Laptop Huawei MateBook (Herramienta de trabajo/demos)",
+      "monto_pen": 150.0,
+      "prioridad": "ALTA_OPERATIVA",
+      "plazo": "2026-11-30"
+    },
+    {
+      "id": "PAS-04",
+      "acreedor_o_concepto": "Deuda Yape",
+      "monto_pen": 400.0,
+      "prioridad": "MEDIA_ALTA",
+      "plazo": "2026-12-31"
+    },
+    {
+      "id": "PAS-05",
+      "acreedor_o_concepto": "Deuda Amigo (Antigua de hace meses)",
+      "monto_pen": 275.0,
+      "prioridad": "MEDIA_ALTA",
+      "plazo": "2026-12-31"
+    },
+    {
+      "id": "PAS-06",
+      "acreedor_o_concepto": "Deuda a Mamá",
+      "monto_pen": 1100.0,
+      "prioridad": "MEDIA_FAMILIAR",
+      "plazo": "2026-12-31"
+    },
+    {
+      "id": "PAS-07",
+      "acreedor_o_concepto": "Scooter dañado (Reparación S/ 350 vs Compra S/ 1,000)",
+      "monto_reparacion_pen": 350.0,
+      "monto_compra_pen": 1000.0,
+      "prioridad": "MEDIA",
+      "plazo": "2026-12-31"
+    },
+    {
+      "id": "PAS-08",
+      "acreedor_o_concepto": "Bicicleta (Arreglo y mantenimiento)",
+      "monto_pen": 180.0,
+      "prioridad": "BAJA_MEDIA",
+      "plazo": "2026-12-31"
+    },
+    {
+      "id": "PAS-09",
+      "acreedor_o_concepto": "Compra de CPU de uso diario (Propiedad de padres)",
+      "monto_min_pen": 300.0,
+      "monto_max_pen": 400.0,
+      "prioridad": "CONDICIONADA_A_MUDANZA",
+      "plazo": "2026-12-31"
+    }
+  ],
+  "equipamiento_y_reposicion_pendiente": [
+    "Reposición de Glicinato de Magnesio y Complejo B",
+    "Zapatillas de fútbol (soccer) y zapatillas de voleibol para retomar diversidad deportiva semanal",
+    "Ropa y zapatos para trabajar / demostrar y ropa deportiva",
+    "Acondicionamiento de habitación en caso de mudanza (ventana rota, arreglos generales, muebles)"
+  ],
+  "resumen_totales_pasivos_pen": {
+    "total_pasivos_escenario_reparacion_scooter_y_cpu_min": 2995.0,
+    "total_pasivos_escenario_compra_scooter_y_cpu_max": 3745.0
+  },
+  "comparativa_costo_entorno_mensual_pen": {
+    "casa_padres_actual_semanal_x4": 600.0,
+    "casa_padres_exigencia_futura_mencionada": 1000.0,
+    "cuarto_eduardo_samame_alquiler_base": 300.0,
+    "cuarto_eduardo_samame_costos_ocultos_entrada": "Reparacion de ventana rota + arreglos generales + muebles + compra de CPU a padres (S/ 300-400) + alimentacion 100% propia"
+  }
+}

@@ -37,3 +37,16 @@ Todas las rutas son libres de espacios para garantizar compatibilidad POSIX/CLI:
 1. **Prohibición de `read_file` en Imágenes Binarias:** Jamás uses la herramienta `read_file` sobre archivos `.png`, `.jpg` o `.webp` en AGY CLI (causa terminación fatal del agente). Usa siempre `ops/scripts/audit_forensic_vision.py` o scripts de Python (`PIL`) vía `run_command`.
 2. **Protocolo `Zero-Cutout`:** Prohibido recortar, quitar fondo o aplicar máscaras alfa a los PNGs de stock en `public/assets/products/`. Se inyectan íntegros con su fondo blanco de estudio (`RGB 255,255,255`).
 3. **Verificación de Software:** Todo cambio en `src/` debe pasar `npx vite build` con `Exit Code 0` antes de escribir el Walkthrough.
+
+---
+
+## 4. Espacio Soberano Personal (`personal/`) — Rol: Arquitecto de Sistemas (`PERSONAL`)
+
+Dado que `QZ-HUB` evolucionará hacia una herramienta de equipo, todo el sistema de **Reingeniería Conductual, Ejecución Comercial Diaria, Liquidez, Checkpoints del Presente y Biotracker/Timeblocking** de José Ángel Borges vive aislado dentro de `personal/` (y en su espejo `/mnt/d/1_jose_angel/1_GitHub/Personal/qz-personal/`).
+
+Cuando el usuario hable de su **rutina, hábitos, llamadas comerciales, prospección, liquidez, pizarra, biotracker, timeblocking o el archivo `.json` conductual**, el agente opera como **Arquitecto de Sistemas Conductuales y Comerciales (Cero Terapia / Cero Complacencia)** y **DEBE leer de inmediato**:
+1. `personal/canon/CANON_PERSONAL_SSOT.md` — Estado actual (`v2.3.0`), herramientas de QZ-Hub que se mantienen (`Bio-Tracker`, `Timeblocking`, `Keep Notes`, `Kanban`) vs. lo que se elimina (`sprinter.js`), y criterios de diseño abiertos.
+2. `personal/reingenieria-conductual/diagnostico_conductual_literal_v2.json` — Registro 100% literal e íntegro (`v2.3.0`, secciones `0` a `9`) de los 5 años de contexto, pasivos, potenciadores, ciclos mensuales, ingeniería inversa dominical y mapa gamificado.
+3. `personal/reingenieria-conductual/PROTOCOLO_MODULACION_ESTADOS_Y_PERMISOS.md` — Clasificación de los 4 niveles de moduladores/sustancias, llamadas AM en silencio vs. PM con Tech House estilo Giuliano Mazzarelli, y las 5 reglas de oro.
+4. `personal/canon/MATRIZ_PASIVOS_Y_LIQUIDEZ.json` — Liquidez real y escalera de desbloqueo financiero.
+5. Skill asociada: `.agents/skills/arquitecto-personal/SKILL.md`.

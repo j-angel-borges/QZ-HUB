@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QZ-Hub v2.3.0 — Mapa Espacial 3D de Ascenso, Ciclos & Ingeniería Inversa (QUARZ Design System)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      /* =====================================================================
+         PALETA OFICIAL INFERIDA DE QUARZ (QZ-HUB: src/style.css & main.js)
+         ===================================================================== */
+      --qz-bg-white: #ffffff;
+      --qz-bg-soft: #f8f9fa;
+      --qz-bg-glass: rgba(255, 255, 255, 0.85);
+      --qz-text-black: #111111;
+      --qz-text-slate: #0f172a;
+      --qz-text-muted: #555555;
+      --qz-gold: #c2be9f;
+      --qz-gold-hover: #a8a380;
+      --qz-gold-roman: #b89c50;
+      --qz-gold-glow: rgba(194, 190, 159, 0.22);
+      --qz-lime: #a6ff00;
+      --qz-lime-dark: #4d7c0f;
+      --qz-border: rgba(17, 17, 17, 0.08);
+      /* Paleta Travertino / Templo Romano (Bio-Tracker QZ-Hub) */
+      --qz-stone-light: #fbf8f2;
+      --qz-stone-mid: #ede5da;
+      --qz-stone-border: #cfc3b2;
+      --qz-stone-deep: #5a4e3f;
+      --qz-obsidian: #111111;
+      --qz-obsidian-soft: #1a1916;
+
+      --font-family-title: 'Space Grotesk', sans-serif;
+      --font-family-body: 'Inter', sans-serif;
+      --font-family-mono: 'Space Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-family-body);
+      background: var(--qz-bg-soft);
+      color: var(--qz-text-black);
+      min-height: 100vh;
+      padding: 18px 20px 48px;
+      overflow-x: hidden;
+    }
+
+    .nexus-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--qz-bg-white);
+      border: 1px solid var(--qz-stone-border);
+      border-top: 3px solid var(--qz-gold);
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(17, 17, 17, 0.06);
+      overflow: hidden;
+    }
+
+    /* HEADER DEL MÓDULO NUEVO (ESTÉTICA QUARZ BACKLOG CARD) */
+    .nexus-topbar {
+      padding: 16px 22px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbf8f2 100%);
+      border-bottom: 1px solid var(--qz-stone-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 14px; }
+    .brand-orb {
+      width: 44px; height: 44px; border-radius: 8px;
+      background: var(--qz-obsidian);
+      border: 1.5px solid var(--qz-gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 3px 10px rgba(17, 17, 17, 0.12);
+    }
+    .brand-title {
+      font-family: var(--font-family-title);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--qz-text-black);
+    }
+    .brand-sub {
+      font-family: var(--font-family-mono);
+      font-size: 10.5px;
+      color: var(--qz-text-muted);
+      margin-top: 3px;
+    }
+
+    /* TELEMETRÍA SUPERIOR DERECHA */
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tele-pill {
+      background: var(--qz-stone-light);
+      border: 1px solid var(--qz-stone-border);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-family: var(--font-family-mono);
+      font-size: 10.5px;
+      color: var(--qz-text-black);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tele-pill.cash {
+      background: var(--qz-obsidian);
+      border-color: var(--qz-obsidian);
+      color: #ffffff;
+    }
+    .tele-pill.audio {
+      background: linear-gradient(180deg, #fbf8f2 0%, #ede5da 100%);
+      border-color: var(--qz-gold-hover);
+      color: var(--qz-stone-deep);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tele-pill.audio:hover {
+      border-color: var(--qz-obsidian);
+      color: var(--qz-obsidian);
+    }
+    .tele-pill.lock {
+      background: #f5f0e8;
+      border-color: var(--qz-stone-border);
+      color: var(--qz-stone-deep);
+      font-weight: 700;
+    }
+
+    /* TABS DE NAVEGACIÓN DEL MÓDULO */
+    .nexus-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 22px;
+      background: #f4efe6;
+      border-bottom: 1px solid var(--qz-stone-border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-tab {
+      background: var(--qz-bg-white);
+      border: 1px solid var(--qz-stone-border);
+      color: var(--qz-text-muted);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-family: var(--font-family-title);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+    .nav-tab:hover {
+      border-color: var(--qz-obsidian);
+      color: var(--qz-obsidian);
+      transform: translateY(-1px);
+    }
+    .nav-tab.active {
+      background: var(--qz-obsidian);
+      border-color: var(--qz-obsidian);
+      color: var(--qz-bg-white);
+      box-shadow: 0 4px 12px rgba(17, 17, 17, 0.16);
+    }
+
+    /* =========================================================================
+       VIEWPORT ESPACIAL 3D (ARQUITECTURA OBSIDIANA + ORO CUARZO + LIMA QUARZ)
+       ========================================================================= */
+    .pane-section { display: none; }
+    .pane-section.active { display: block; }
+
+    .spatial-map-wrapper {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      background: radial-gradient(circle at 55% 35%, #23201b 0%, #111111 80%);
+      overflow: hidden;
+      user-select: none;
+    }
+    #webgl-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #webgl-canvas:active { cursor: grabbing; }
+
+    /* OVERLAY DE COORDENADAS ESPACIALES (THIN & SUBTLE EN ORO CUARZO) */
+    .hud-coords-tl {
+      position: absolute;
+      top: 12px; left: 16px;
+      font-family: var(--font-family-mono);
+      font-size: 8.5px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: rgba(194, 190, 159, 0.58);
+      pointer-events: none;
+      line-height: 1.55;
+    }
+    .hud-coords-tr {
+      position: absolute;
+      top: 14px; right: 18px;
+      display: flex;
+      gap: 6px;
+      z-index: 15;
+    }
+    .cam-btn {
+      background: var(--qz-obsidian);
+      border: 1px solid var(--qz-gold);
+      color: var(--qz-bg-white);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-family: var(--font-family-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cam-btn:hover {
+      background: var(--qz-gold);
+      color: var(--qz-obsidian);
+      border-color: var(--qz-obsidian);
+      transform: translateY(-1px);
+    }
+
+    /* ETIQUETAS FLOTANTES 3D PROYECTADAS SOBRE LOS NODOS (PALETA QUARZ) */
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+    .node-3d-marker {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: filter 0.15s ease;
+    }
+    .node-3d-marker:hover {
+      filter: brightness(1.08);
+      z-index: 25;
+    }
+    .node-3d-marker:hover .node-flag-card {
+      transform: translateY(-3px) scale(1.05);
+    }
+    .node-flag-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: var(--font-family-title);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      transition: transform 0.18s ease;
+      backdrop-filter: blur(6px);
+    }
+    .node-stem-line {
+      width: 1.5px;
+      height: 18px;
+      background: linear-gradient(180deg, #c2be9f, rgba(194, 190, 159, 0.2));
+    }
+    .node-circle-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-family-mono);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.5);
+      border: 2px solid #ffffff;
+    }
+
+    /* N1: QUARZ Electric Lime (#a6ff00) + Obsidian (#111111) */
+    .n-theme-0 .node-flag-card { background: var(--qz-lime); color: var(--qz-obsidian); border: 1.5px solid var(--qz-obsidian); box-shadow: 0 0 20px rgba(166, 255, 0, 0.35); }
+    .n-theme-0 .node-circle-pill { background: var(--qz-lime); color: var(--qz-obsidian); border-color: var(--qz-obsidian); }
+
+    /* N2: QUARZ Champagne Gold (#c2be9f) + Obsidian (#111111) */
+    .n-theme-1 .node-flag-card { background: var(--qz-gold); color: var(--qz-obsidian); border: 1.5px solid #ffffff; box-shadow: 0 0 18px rgba(194, 190, 159, 0.4); }
+    .n-theme-1 .node-circle-pill { background: var(--qz-gold); color: var(--qz-obsidian); }
+
+    /* N3: Travertino Romano (#fbf8f2) + Piedra Profunda (#5a4e3f) */
+    .n-theme-2 .node-flag-card { background: var(--qz-stone-light); color: var(--qz-obsidian); border: 1.5px solid var(--qz-gold-hover); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
+    .n-theme-2 .node-circle-pill { background: var(--qz-stone-mid); color: var(--qz-obsidian); border-color: var(--qz-gold-hover); }
+
+    /* N4: Oro Imperial Romano (#b89c50) + Obsidian (#111111) */
+    .n-theme-3 .node-flag-card { background: var(--qz-gold-roman); color: #ffffff; border: 1.5px solid #fbf8f2; box-shadow: 0 0 20px rgba(184, 156, 80, 0.45); }
+    .n-theme-3 .node-circle-pill { background: var(--qz-gold-roman); color: #ffffff; }
+
+    /* N5: Cumbre Obsidian Carbon (#111111) + Borde Oro/Lima QUARZ */
+    .n-theme-4 .node-flag-card { background: var(--qz-obsidian); color: var(--qz-gold); border: 1.5px solid var(--qz-gold); box-shadow: 0 0 22px rgba(194, 190, 159, 0.35); }
+    .n-theme-4 .node-circle-pill { background: var(--qz-obsidian); color: var(--qz-lime); border-color: var(--qz-gold); }
+
+    /* =========================================================================
+       TARJETA POP-UP DETALLADA DE NODO (ESTÉTICA QUARZ ALABASTRO & TRAVERTINO)
+       ========================================================================= */
+    .node-popup-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      animation: fadeIn 0.18s ease;
+    }
+    .node-popup-backdrop.open { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+    .node-popup-card {
+      width: 100%;
+      max-width: 660px;
+      background: var(--qz-bg-white);
+      border: 1.5px solid var(--qz-stone-border);
+      border-top: 4px solid var(--qz-obsidian);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      color: var(--qz-text-black);
+    }
+    .popup-header {
+      padding: 15px 20px;
+      background: linear-gradient(180deg, #fbf8f2 0%, #ede5da 100%);
+      border-bottom: 1px solid var(--qz-stone-border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .popup-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .popup-pill {
+      font-family: var(--font-family-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .popup-title {
+      font-family: var(--font-family-title);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--qz-text-black);
+      letter-spacing: -0.01em;
+    }
+    .popup-close {
+      background: var(--qz-bg-white);
+      border: 1px solid var(--qz-stone-border);
+      color: var(--qz-text-black);
+      width: 30px; height: 30px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .popup-close:hover { background: var(--qz-obsidian); color: var(--qz-bg-white); border-color: var(--qz-obsidian); }
+
+    .popup-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--qz-bg-white);
+    }
+
+    /* BARRA DE ELEVACIÓN Y PROGRESO DEL NODO */
+    .popup-progress-strip {
+      background: var(--qz-stone-light);
+      border: 1px solid var(--qz-stone-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-family-mono);
+      font-size: 11px;
+      color: var(--qz-text-black);
+      margin-bottom: 6px;
+    }
+    .prog-bar-bg {
+      width: 100%; height: 8px;
+      background: #e2d9c8;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .prog-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--qz-obsidian) 0%, var(--qz-gold-roman) 60%, var(--qz-lime) 100%);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* GRILLA DE 3 BLOQUES SEPARADOS Y CONCISOS DENTRO DEL POP-UP */
+    .popup-sections-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 680px) { .popup-sections-grid { grid-template-columns: 1fr; } }
+
+    .popup-sec-box {
+      background: var(--qz-stone-light);
+      border: 1px solid var(--qz-stone-border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sec-box-title {
+      font-family: var(--font-family-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 5px;
+      color: var(--qz-obsidian);
+      border-bottom: 1px solid var(--qz-stone-border);
+    }
+    .sec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--qz-text-muted);
+      line-height: 1.35;
+    }
+    .sec-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .sec-list li strong {
+      font-family: var(--font-family-mono);
+      font-size: 11px;
+      color: var(--qz-text-black);
+      white-space: nowrap;
+    }
+
+    .popup-footer {
+      padding: 12px 20px;
+      background: #f4efe6;
+      border-top: 1px solid var(--qz-stone-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .popup-nav-btns { display: flex; gap: 6px; }
+    .p-btn {
+      background: var(--qz-bg-white);
+      border: 1px solid var(--qz-stone-border);
+      color: var(--qz-text-black);
+      padding: 7px 12px;
+      border-radius: 5px;
+      font-family: var(--font-family-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .p-btn:hover { border-color: var(--qz-obsidian); background: var(--qz-stone-mid); }
+    .p-btn.primary {
+      background: var(--qz-obsidian);
+      border-color: var(--qz-obsidian);
+      color: var(--qz-lime);
+      font-weight: 700;
+    }
+    .p-btn.primary:hover {
+      background: #000000;
+      box-shadow: 0 4px 12px rgba(17, 17, 17, 0.22);
+    }
+
+    /* =========================================================================
+       PESTAÑA 2 & 3: CICLO MENSUAL E INGENIERÍA INVERSA DOMINICAL (QUARZ)
+       ========================================================================= */
+    .subpane-pad {
+      padding: 22px;
+      background: var(--qz-bg-white);
+    }
+    .qz-panel-box {
+      background: linear-gradient(180deg, #fbf8f2 0%, #f3ece0 100%);
+      border: 1px solid var(--qz-stone-border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .archetype-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (max-width: 780px) { .archetype-grid { grid-template-columns: 1fr; } }
+    .arch-card {
+      background: var(--qz-bg-white);
+      border: 1px solid var(--qz-stone-border);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    }
+    .arch-card:hover {
+      border-color: var(--qz-obsidian);
+      transform: translateY(-2px);
+    }
+    .arch-card.active {
+      background: linear-gradient(180deg, #fbf8f2 0%, #ede5da 100%);
+      border: 1.5px solid var(--qz-obsidian);
+      box-shadow: 0 8px 22px rgba(74, 59, 44, 0.12);
+    }
+
+    .rev-chain {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px 0 4px;
+    }
+    @media (max-width: 720px) { .rev-chain { grid-template-columns: repeat(2, 1fr); } }
+    .rev-node {
+      background: var(--qz-bg-white);
+      border: 1px solid var(--qz-stone-border);
+      border-top: 3px solid var(--qz-gold-roman);
+      border-radius: 8px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="nexus-shell">
+    <!-- CABECERA DEL BLOQUE NUEVO -->
+    <header class="nexus-topbar">
+      <div class="brand-left">
+        <div class="brand-orb">🏔️</div>
+        <div>
+          <div class="brand-title">QUARZ NEXUS 3D — ASCENSO, CICLOS & INGENIERÍA INVERSA</div>
+          <div class="brand-sub">Módulo Reemplazo de sprinter.js • Paleta Oficial QZ-Hub (Obsidian, Champagne Quartz & Lime)</div>
+        </div>
+      </div>
+      <div class="telemetry-strip">
+        <div class="tele-pill cash">
+          <span>💰 Caja:</span>
+          <strong id="hud-cash-val" style="color:var(--qz-lime);">S/ 9.00</strong>
+          <span style="color:var(--qz-gold);">→</span>
+          <strong style="color:var(--qz-gold);">Meta N1: S/ 340</strong>
+        </div>
+        <div class="tele-pill audio" id="hud-audio-btn" onclick="cycleAudio()">
+          🔇 AM: Silencio Catecolaminas
+        </div>
+        <div class="tele-pill lock">
+          🛡️ Candado Cortisol 24h: ACTIVO
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRA DE PESTAÑAS -->
+    <nav class="nexus-nav">
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchPane('pane-3d', this)">
+          🌐 1. Mapa Topográfico 3D de Ascenso (Scroll Zoom & Pop-Up Nodos)
+        </button>
+        <button class="nav-tab" onclick="switchPane('pane-cycle', this)">
+          🌊 2. Ciclo Mensual (30 Días) & Versatilidad Diaria
+        </button>
+        <button class="nav-tab" onclick="switchPane('pane-reverse', this)">
+          🎯 3. Ingeniería Inversa Dominical
+        </button>
+      </div>
+      <div style="font-family:var(--font-family-mono); font-size:11px; font-weight:700; color:var(--qz-stone-deep);" id="active-mode-indicator">
+        MODO HOY: 🎯 FRANCOTIRADOR & DEMO (03-NOV)
+      </div>
+    </nav>
+
+    <!-- =====================================================================
+         PESTAÑA 1: MAPA ESPACIAL 3D TOPOGRÁFICO (PALETA QUARZ OFICIAL)
+         ===================================================================== -->
+    <section class="pane-section active" id="pane-3d">
+      <div class="spatial-map-wrapper" id="map-wrapper">
+        <canvas id="webgl-canvas"></canvas>
+
+        <!-- Coordenadas espaciales minimalistas en Oro Cuarzo (--qz-gold) -->
+        <div class="hud-coords-tl">
+          <div>QUARZ.TOPO.3D // COORD: -35.500.5000 | ELEVACIÓN PROGRESIVA</div>
+          <div id="cam-telemetry">ZOOM: 100% | ALTITUD: 1,180m | PENDIENTE: +38°</div>
+        </div>
+
+        <!-- Botón único de Vista General -->
+        <div class="hud-coords-tr">
+          <button class="cam-btn" onclick="resetCameraOverview()">🗺️ Vista General</button>
+        </div>
+
+        <!-- Capa de etiquetas flotantes ancladas en tiempo real a los nodos 3D -->
+        <div id="labels-layer"></div>
+
+        <!-- =================================================================
+             TARJETA POP-UP MODAL DETALLADA, SEPARADA Y CONCISA DE CADA NODO
+             ================================================================= -->
+        <div class="node-popup-backdrop" id="node-popup-backdrop" onclick="if(event.target===this) closeNodePopup()">
+          <div class="node-popup-card">
+            <div class="popup-header">
+              <div>
+                <div class="popup-badge-row">
+                  <span class="popup-pill" id="pop-code" style="background:var(--qz-obsidian); color:var(--qz-lime);">NODO 1</span>
+                  <span class="popup-pill" id="pop-status" style="background:var(--qz-stone-mid); color:var(--qz-stone-deep); border:1px solid var(--qz-gold-hover);">EN CURSO</span>
+                  <span class="popup-pill" id="pop-altitude" style="background:#ffffff; color:var(--qz-obsidian); border:1px solid var(--qz-stone-border);">ALTITUD: 340m</span>
+                </div>
+                <div class="popup-title" id="pop-title">Supervivencia Inmediata — S/ 340.00 PEN (Dom 08-Nov)</div>
+              </div>
+              <button class="popup-close" onclick="closeNodePopup()">✕</button>
+            </div>
+
+            <div class="popup-body">
+              <div class="popup-progress-strip">
+                <div class="prog-top">
+                  <span id="pop-prog-text">Avance Financiero del Hito: S/ 9.00 / S/ 340.00 PEN</span>
+                  <strong id="pop-prog-pct" style="color:var(--qz-stone-deep);">8%</strong>
+                </div>
+                <div class="prog-bar-bg">
+                  <div class="prog-bar-fill" id="pop-prog-bar" style="width: 8%;"></div>
+                </div>
+              </div>
+
+              <!-- 3 TARJETAS INTERNAS SEPARADAS Y CONCISAS -->
+              <div class="popup-sections-grid">
+                <!-- Columna 1: Desglose Financiero / Recompensa -->
+                <div class="popup-sec-box">
+                  <div class="sec-box-title">💰 1. Destino & Desbloqueo</div>
+                  <ul class="sec-list" id="pop-list-fin"></ul>
+                </div>
+
+                <!-- Columna 2: Llave Comercial -->
+                <div class="popup-sec-box">
+                  <div class="sec-box-title">📞 2. Llave Comercial</div>
+                  <ul class="sec-list" id="pop-list-com"></ul>
+                </div>
+
+                <!-- Columna 3: Candado Biológico / Conductual -->
+                <div class="popup-sec-box">
+                  <div class="sec-box-title">🧬 3. Candado Biológico</div>
+                  <ul class="sec-list" id="pop-list-bio"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="popup-footer">
+              <div class="popup-nav-btns">
+                <button class="p-btn" onclick="stepPopupNode(-1)">◀ Nodo Anterior</button>
+                <button class="p-btn" onclick="stepPopupNode(1)">Siguiente Nodo ▶</button>
+              </div>
+              <div class="popup-nav-btns">
+                <button class="p-btn" onclick="closeNodePopup()">Seguir Explorando Mapa 3D</button>
+                <button class="p-btn primary" onclick="activateNodeTarget()">🎯 Fijar Meta en Ingeniería Inversa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PESTAÑA 2: CICLO MENSUAL (30 DÍAS) & SELECTOR DE VERSATILIDAD DIARIA
+         ===================================================================== -->
+    <section class="pane-section" id="pane-cycle">
+      <div class="subpane-pad">
+        <div class="qz-panel-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span style="font-family:var(--font-family-title); font-size:13.5px; font-weight:700; color:var(--qz-obsidian);">
+              🌊 RADAR DE CICLO MENSUAL / ONDA INFRADIANA (30 DÍAS)
+            </span>
+            <span style="font-family:var(--font-family-mono); font-size:11px; font-weight:700; color:var(--qz-stone-deep);">
+              Posición Actual: DÍA 1–2 (Reseteo Dopaminérgico → Tracción Limpia)
+            </span>
+          </div>
+          <svg viewBox="0 0 760 130" width="100%" height="130" style="display:block; background:#ffffff; border:1px solid var(--qz-stone-border); border-radius:6px;">
+            <line x1="0" y1="65" x2="760" y2="65" stroke="rgba(17,17,17,0.12)" stroke-dasharray="4 4"/>
+            <rect x="0" y="6" width="180" height="118" fill="rgba(194,190,159,0.18)"/>
+            <rect x="180" y="6" width="240" height="118" fill="rgba(184,156,80,0.12)"/>
+            <rect x="420" y="6" width="170" height="118" fill="rgba(90,78,63,0.10)"/>
+            <rect x="590" y="6" width="170" height="118" fill="rgba(166,255,0,0.10)"/>
+            <path d="M 15,95 C 70,80 130,40 215,24 C 300,10 365,35 435,88 C 490,115 545,105 615,60 C 675,25 715,30 750,28"
+                  fill="none" stroke="#111111" stroke-width="3"/>
+            <circle cx="52" cy="83" r="8" fill="#111111" stroke="#a6ff00" stroke-width="3"/>
+            <text x="52" y="110" text-anchor="middle" fill="#111111" font-size="10" font-weight="700" font-family="Space Mono">HOY</text>
+            <text x="90" y="22" text-anchor="middle" fill="#4a3e30" font-size="10" font-weight="700" font-family="Space Mono">F1: Tracción Limpia (D1-7)</text>
+            <text x="300" y="22" text-anchor="middle" fill="#8a6d29" font-size="10" font-weight="700" font-family="Space Mono">F2: Pico Comercial (D8-18)</text>
+            <text x="505" y="22" text-anchor="middle" fill="#5a4e3f" font-size="10" font-weight="700" font-family="Space Mono">F3: Valle / Cortisol (D19-24)</text>
+            <text x="675" y="22" text-anchor="middle" fill="#111111" font-size="10" font-weight="700" font-family="Space Mono">F4: Cosecha (D25-30)</text>
+          </svg>
+        </div>
+
+        <div class="archetype-grid">
+          <div class="arch-card" onclick="selectDayArchetype('🔥 ASALTO COMERCIAL (AM Silencio / PM Mazzarelli)', this)">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <strong style="font-family:var(--font-family-title); font-size:13.5px; color:var(--qz-obsidian);">🔥 A. Asalto Comercial</strong>
+              <span style="font-family:var(--font-family-mono); font-size:10px; font-weight:700; color:var(--qz-gold-roman);">PICO / TRACCIÓN</span>
+            </div>
+            <p style="font-size:12px; color:var(--qz-text-muted); line-height:1.45; margin-bottom:10px;">
+              Mañana en <strong>Silencio Absoluto</strong> (catecolaminas). Tarde en <strong>Modo Giuliano Mazzarelli (Tech House)</strong> para sostener alto volumen de marcación.
+            </p>
+            <div style="font-family:var(--font-family-mono); font-size:11px; font-weight:700; color:var(--qz-obsidian);">
+              Cuota: LL: 30 | CIT: 3 | DEMO: 1 | IK: 2x
+            </div>
+          </div>
+
+          <div class="arch-card active" onclick="selectDayArchetype('🎯 FRANCOTIRADOR & DEMO (Foco Cierre)', this)">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <strong style="font-family:var(--font-family-title); font-size:13.5px; color:var(--qz-obsidian);">🎯 B. Francotirador & Demo</strong>
+              <span style="font-family:var(--font-family-mono); font-size:10px; font-weight:700; background:var(--qz-obsidian); color:var(--qz-lime); padding:2px 6px; border-radius:4px;">ACTIVO HOY</span>
+            </div>
+            <p style="font-size:12px; color:var(--qz-text-muted); line-height:1.45; margin-bottom:10px;">
+              Día con Demo agendada o energía selectiva. Foco total en ejecutar la Demo, llamar a los 8 leads tibios y blindar Ayuno 19:5 + Isha Kriya.
+            </p>
+            <div style="font-family:var(--font-family-mono); font-size:11px; font-weight:700; color:var(--qz-obsidian);">
+              Cuota: LL: 12 | CIT: 2 | DEMO: 1 | IK: 3x
+            </div>
+          </div>
+
+          <div class="arch-card" onclick="selectDayArchetype('🛡️ ESCUDO BIOLÓGICO (Mínimo Viable Sin Culpa)', this)">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <strong style="font-family:var(--font-family-title); font-size:13.5px; color:var(--qz-obsidian);">🛡️ C. Escudo Biológico</strong>
+              <span style="font-family:var(--font-family-mono); font-size:10px; font-weight:700; color:var(--qz-stone-deep);">VALLE / FATIGA</span>
+            </div>
+            <p style="font-size:12px; color:var(--qz-text-muted); line-height:1.45; margin-bottom:10px;">
+              Para días de baja dopamina o riesgo de cortisol. Cumples el Mínimo Comercial Viable (5 contactos), respetas Ayuno 19:5 + Deporte y sumas +1 día limpio.
+            </p>
+            <div style="font-family:var(--font-family-mono); font-size:11px; font-weight:700; color:var(--qz-obsidian);">
+              Cuota: LL: 5 | PCC: 5 | DEMO: 0 | IK: 3x
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PESTAÑA 3: MOTOR DE INGENIERÍA INVERSA DOMINICAL
+         ===================================================================== -->
+    <section class="pane-section" id="pane-reverse">
+      <div class="subpane-pad">
+        <div class="qz-panel-box">
+          <div style="font-family:var(--font-family-title); font-size:14px; font-weight:700; color:var(--qz-obsidian); margin-bottom:6px;">
+            🎯 MOTOR DE INGENIERÍA INVERSA DOMINICAL (Resultado Final → Acciones Diarias)
+          </div>
+          <div style="font-size:12px; color:var(--qz-text-muted); margin-bottom:14px;">
+            Selecciona el nodo o meta financiera que deseas desbloquear esta semana para calcular hacia atrás tu embudo exacto:
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+            <button class="cam-btn" onclick="setReverseTarget(340, 1, 3, 4, 40)">🎯 N1: Supervivencia S/ 340</button>
+            <button class="cam-btn" onclick="setReverseTarget(680, 1, 3, 5, 50)">⚡ N2: Quincena S/ 680</button>
+            <button class="cam-btn" onclick="setReverseTarget(1010, 1, 3, 5, 50)">🍳 1 Royal Prestige (S/ 1,010)</button>
+            <button class="cam-btn" onclick="setReverseTarget(1906, 1, 3, 5, 50)">💻 1 ZentryOS (S/ 1,906)</button>
+            <button class="cam-btn" onclick="setReverseTarget(3812, 2, 6, 9, 90)">🏛️ 2 ZentryOS (S/ 3,812)</button>
+          </div>
+
+          <div class="rev-chain">
+            <div class="rev-node">
+              <div style="font-size:10px; color:var(--qz-text-muted); font-weight:700;">1. META LIQUIDEZ</div>
+              <div style="font-family:var(--font-family-mono); font-size:20px; font-weight:700; color:var(--qz-obsidian); margin:6px 0;" id="r-pen">S/ 340</div>
+              <div style="font-size:10px; color:var(--qz-stone-deep);">Resultado Domingo</div>
+            </div>
+            <div class="rev-node">
+              <div style="font-size:10px; color:var(--qz-text-muted); font-weight:700;">2. CIERRES (WIN)</div>
+              <div style="font-family:var(--font-family-mono); font-size:20px; font-weight:700; color:var(--qz-gold-roman); margin:6px 0;" id="r-win">1</div>
+              <div style="font-size:10px; color:var(--qz-stone-deep);">Conv. Demo 33%</div>
+            </div>
+            <div class="rev-node">
+              <div style="font-size:10px; color:var(--qz-text-muted); font-weight:700;">3. DEMOS SEM.</div>
+              <div style="font-family:var(--font-family-mono); font-size:20px; font-weight:700; color:var(--qz-gold-roman); margin:6px 0;" id="r-demo">3</div>
+              <div style="font-size:10px; color:var(--qz-stone-deep);">Asistencia 75%</div>
+            </div>
+            <div class="rev-node">
+              <div style="font-size:10px; color:var(--qz-text-muted); font-weight:700;">4. CITAS (CIT)</div>
+              <div style="font-family:var(--font-family-mono); font-size:20px; font-weight:700; color:var(--qz-stone-deep); margin:6px 0;" id="r-cit">4</div>
+              <div style="font-size:10px; color:var(--qz-stone-deep);">Efectividad 10%</div>
+            </div>
+            <div class="rev-node" style="background:var(--qz-obsidian); border-color:var(--qz-obsidian); border-top-color:var(--qz-lime);">
+              <div style="font-size:10px; color:var(--qz-gold); font-weight:700;">5. LLAMADAS (LL)</div>
+              <div style="font-family:var(--font-family-mono); font-size:20px; font-weight:700; color:var(--qz-lime); margin:6px 0;" id="r-ll">40</div>
+              <div style="font-size:10px; color:#ffffff;" id="r-day">~8 LL / día hábil</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATOS ESTRUCTURADOS DE LOS 5 NODOS EN LA MONTAÑA 3D (COLORIMETRÍA QUARZ)
+    // =========================================================================
+    const NODES = [
+      {
+        id: 0,
+        code: "N1",
+        badge: "🎯 S/ 340 (08-Nov)",
+        title: "Supervivencia Inmediata — S/ 340.00 PEN (Dom 08-Nov)",
+        status: "EN CURSO (BASE)",
+        altitude: "340m",
+        progressText: "Caja Actual: S/ 9.00 / S/ 340.00 PEN (Faltan S/ 331)",
+        progressPct: 8,
+        colorHex: 0xa6ff00, // --qz-lime
+        themeClass: "n-theme-0",
+        pos: { x: -34, z: 18 },
+        finList: [
+          ["Mercado Proteico (La Parada)", "S/ 100"],
+          ["Deuda Urgente Amigo (PAS-01)", "S/ 40"],
+          ["Caja Operativa Movilidad Demos", "S/ 200"],
+          ["Total Hito N1", "S/ 340"]
+        ],
+        comList: [
+          ["Demo Agendada Hoy (03-Nov)", "1 Demo"],
+          ["Llamadas Mié 04-Nov (Leads 31-Oct)", "8 Tibios"],
+          ["Base de Campo Activa", "54 Leads"],
+          ["Cierre Requerido", "1 WIN / Adelanto"]
+        ],
+        bioList: [
+          ["Ventana Metabólica (19:5)", "13:00–18:00"],
+          ["Isha Kriya (Claridad)", "2x a 3x / día"],
+          ["Ducha Fría (FRI)", "Pre-Llamadas"],
+          ["Nivel 4 (Lista Negra)", "0% Estricto"]
+        ]
+      },
+      {
+        id: 1,
+        code: "N2",
+        badge: "⚡ S/ 680 (18-Nov)",
+        title: "Estabilización Quincenal — S/ 680.00 PEN (Mié 18-Nov)",
+        status: "PRÓXIMO ESCALÓN",
+        altitude: "780m",
+        progressText: "Meta Acumulada Quincenal: S/ 680.00 PEN",
+        progressPct: 4,
+        colorHex: 0xc2be9f, // --qz-gold
+        themeClass: "n-theme-1",
+        pos: { x: -17, z: 7 },
+        finList: [
+          ["2da Semana Mercado Keto", "S/ 100"],
+          ["Movilidad y Operaciones", "S/ 200"],
+          ["Reserva Liquidez Inmediata", "S/ 380"],
+          ["Total Hito N2", "S/ 680"]
+        ],
+        comList: [
+          ["1 Cierre Royal Prestige", "S/ 1,010.59"],
+          ["O 1 Cierre ZentryOS (60%)", "S/ 1,906.78"],
+          ["Ritmo Semanal Demos", "3 a 4 Demos"],
+          ["Audio PM Marcación", "Tech House Set"]
+        ],
+        bioList: [
+          ["Racha Presente ('Solo por Hoy')", "15 Días"],
+          ["Calistenia / Gym (Tope duro)", "45–90 min"],
+          ["Electrolitos AM (Sal + K)", "Diario 06:00"],
+          ["Cero Arepa / Cero Azúcar", "100% Cumplido"]
+        ]
+      },
+      {
+        id: 2,
+        code: "N3",
+        badge: "🔒 Kit + Cargador + Mg",
+        title: "Arsenal Operativo, Suplementos & Equipos (~S/ 950 PEN)",
+        status: "CANDADO DE SOLVENCIA",
+        altitude: "1,290m",
+        progressText: "Requiere cubrir N1+N2 y generar excedente de equipamiento",
+        progressPct: 0,
+        colorHex: 0xede5da, // --qz-stone-mid (Travertino QZ-Hub)
+        themeClass: "n-theme-2",
+        pos: { x: 0, z: -2 },
+        finList: [
+          ["Cargador Huawei MateBook (PAS-03)", "S/ 150"],
+          ["Glicinato Magnesio + Complejo B", "S/ 120"],
+          ["Zapatillas Fútbol + Vóley", "S/ 280"],
+          ["Ropa Trabajo & Deporte", "S/ 400"]
+        ],
+        comList: [
+          ["Ventas Acumuladas Mes", "2 Cierres"],
+          ["Conversión de los 54 Leads", ">= 4 Demos"],
+          ["Reactivación Base 2,247", "Bloques AM/PM"],
+          ["Laptop Principal Operativa", "100% Lista"]
+        ],
+        bioList: [
+          ["Descanso Profundo con Magnesio", "22:30 PM"],
+          ["Fútbol Semanal", "1x / semana"],
+          ["Vóley Semanal", "1x / semana"],
+          ["Reseteo Cafeína Programado", "Cada 4–6 sem"]
+        ]
+      },
+      {
+        id: 3,
+        code: "N4",
+        badge: "🏛️ Samamé S/ 1,500+",
+        title: "Soberanía Espacial — Mudanza Cuarto Samamé & Deudas",
+        status: "CUMBRE OPERATIVA",
+        altitude: "1,850m",
+        progressText: "Requiere Liquidez Libre > S/ 1,500 PEN",
+        progressPct: 0,
+        colorHex: 0xb89c50, // --qz-gold-roman
+        themeClass: "n-theme-3",
+        pos: { x: 17, z: -9 },
+        finList: [
+          ["Alquiler Cuarto Samamé (Mes 1)", "S/ 300"],
+          ["Google Cloud + Dominio (09-Dic)", "S/ 200"],
+          ["Amortización Yape / Amigos", "S/ 675"],
+          ["Colchón de Liquidez Intocable", "S/ 1,000+"]
+        ],
+        comList: [
+          ["2 Ventas ZentryOS ($1,000 c/u)", "S/ 3,813 PEN"],
+          ["O 3–4 Ventas Royal Prestige", "S/ 3,500+ PEN"],
+          ["Embudo Dominical Sostenido", "4 Semanas"],
+          ["Entorno Propio Sin Fricción", "Desbloqueado"]
+        ],
+        bioList: [
+          ["Aislamiento de Cortisol Familiar", "100% Logrado"],
+          ["Batch Cooking Propio Semanal", "Domingos"],
+          ["Racha Acumulada Presente", "30+ Días"],
+          ["Estado Monje de Guerra", "Consolidado"]
+        ]
+      },
+      {
+        id: 4,
+        code: "N5",
+        badge: "👑 Nivel 3 (Elrow)",
+        title: "Cumbre Nivel 3 — Catarsis Programada / Festivales (Elrow)",
+        status: "CANDADO MONJE DE GUERRA",
+        altitude: "2,420m",
+        progressText: "BLOQUEADO 100% mientras Liquidez < S/ 1,500 o exista estrés < 24h",
+        progressPct: 0,
+        colorHex: 0xc2be9f, // --qz-gold
+        themeClass: "n-theme-4",
+        pos: { x: 34, z: -16 },
+        finList: [
+          ["Excedente Libre Mínimo", "> S/ 1,500"],
+          ["Pasivos Urgentes (PAS 01-05)", "100% Pagados"],
+          ["Presupuesto Evento Sin Deuda", "100% Cash"],
+          ["Frecuencia Máxima", "Cada 60–90 días"]
+        ],
+        comList: [
+          ["Cumplimiento Cuota 8 Semanas", ">= 85%"],
+          ["Pipeline Comercial Siguiente Sem.", "Lleno"],
+          ["Cero Alcohol al Trabajar/Llamar", "Regla Vitalicia"],
+          ["Recompensa de Victoria Real", "No Escape"]
+        ],
+        bioList: [
+          ["Regla de Cortisol 24 Horas", "Cero Estrés"],
+          ["Cero Stock en Casa", "Estricto"],
+          ["Protocolo Post-Evento", "Electrolitos+IK"],
+          ["Retorno Inmediato al Templo", "Día +1"]
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // MOTOR 3D TOPOGRÁFICO CON COLORIMETRÍA OFICIAL QUARZ (QZ-HUB)
+    // =========================================================================
+    const canvas = document.getElementById('webgl-canvas');
+    const wrapper = document.getElementById('map-wrapper');
+    const labelsLayer = document.getElementById('labels-layer');
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x111111, 0.0082);
+
+    const camera = new THREE.PerspectiveCamera(42, wrapper.clientWidth / wrapper.clientHeight, 1, 400);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    function getTerrainHeight(x, z) {
+      const baseSlope = ((x + 42) / 84) * 19.5;
+      const ridgeZ = -0.48 * x + Math.sin(x * 0.11) * 4.2;
+      const distToRidge = Math.abs(z - ridgeZ);
+      const ridgeHeight = Math.exp(- (distToRidge * distToRidge) / 115) * (7.5 + ((x + 42) / 84) * 10.5);
+      const waves = Math.sin(x * 0.18) * Math.cos(z * 0.18) * 2.4 + Math.cos(x * 0.09 - z * 0.12) * 1.8;
+      return Math.max(0.2, baseSlope * 0.55 + ridgeHeight + waves);
+    }
+
+    // 1. GRILLA ESPACIAL SUBYACENTE EN ORO CUARZO (--qz-gold: #c2be9f) Y PIEDRA
+    const gridHelper = new THREE.GridHelper(150, 50, 0xc2be9f, 0x332e26);
+    gridHelper.position.y = -0.2;
+    gridHelper.material.transparent = true;
+    gridHelper.material.opacity = 0.34;
+    scene.add(gridHelper);
+
+    // 2. TERRENO 3D OBSIDIANA + MALLA TOPOGRÁFICA EN ORO CUARZO (#c2be9f), TRAVERTINO (#ede5da) Y ORO ROMANO (#b89c50)
+    const geoWidth = 116, geoDepth = 84, segX = 110, segZ = 80;
+    const terrainGeo = new THREE.PlaneGeometry(geoWidth, geoDepth, segX, segZ);
+    terrainGeo.rotateX(-Math.PI / 2);
+
+    const posAttr = terrainGeo.attributes.position;
+    const colors = [];
+    const cValley = new THREE.Color(0x5a4e3f); // Piedra profunda QZ-Hub
+    const cSlope  = new THREE.Color(0xc2be9f); // --qz-gold (Champagne Quartz)
+    const cPeak   = new THREE.Color(0xfbf8f2); // --qz-stone-light (Alabastro/Travertino en cumbre)
+    const colorObj = new THREE.Color();
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const vz = posAttr.getZ(i);
+      const vy = getTerrainHeight(vx, vz);
+      posAttr.setY(i, vy);
+
+      const normH = Math.min(1, vy / 24);
+      if (normH < 0.45) {
+        colorObj.copy(cValley).lerp(cSlope, normH / 0.45);
+      } else {
+        colorObj.copy(cSlope).lerp(cPeak, (normH - 0.45) / 0.55);
+      }
+      colors.push(colorObj.r, colorObj.g, colorObj.b);
+    }
+    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
+
+    // Base obsidiana (#141311) para ocultar líneas traseras
+    const baseMat = new THREE.MeshBasicMaterial({
+      color: 0x141311,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1
+    });
+    scene.add(new THREE.Mesh(terrainGeo, baseMat));
+
+    // Malla arquitectónica en Oro Cuarzo y Travertino
+    const wireMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.62
+    });
+    scene.add(new THREE.Mesh(terrainGeo, wireMat));
+
+    // 3. PARTÍCULAS FLOTANTES EN ORO CUARZO (--qz-gold: 0xc2be9f)
+    const partGeo = new THREE.BufferGeometry();
+    const partPos = [];
+    for (let i = 0; i < 320; i++) {
+      const px = (Math.random() - 0.5) * 105;
+      const pz = (Math.random() - 0.5) * 74;
+      const py = getTerrainHeight(px, pz) + 0.35 + Math.random() * 1.2;
+      partPos.push(px, py, pz);
+    }
+    partGeo.setAttribute('position', new THREE.Float32BufferAttribute(partPos, 3));
+    const partMat = new THREE.PointsMaterial({ color: 0xc2be9f, size: 0.65, transparent: true, opacity: 0.72 });
+    scene.add(new THREE.Points(partGeo, partMat));
+
+    // 4. CALCULAR COORDENADAS 3D DE LOS 5 NODOS Y CURVA DE ASCENSO
+    const curvePoints = [];
+    NODES.forEach(n => {
+      const surfaceY = getTerrainHeight(n.pos.x, n.pos.z);
+      n.surfaceVec = new THREE.Vector3(n.pos.x, surfaceY, n.pos.z);
+      n.floatVec = new THREE.Vector3(n.pos.x, surfaceY + 3.4, n.pos.z);
+      curvePoints.push(new THREE.Vector3(n.pos.x, surfaceY + 0.65, n.pos.z));
+    });
+
+    const pathCurve = new THREE.CatmullRomCurve3(curvePoints);
+
+    // 5. RUTA PUNTEADA DE ASCENSO EN QUARZ ELECTRIC LIME (--qz-lime: 0xa6ff00) Y ORO CUARZO (0xc2be9f)
+    const totalSegments = 68;
+    const segmentMeshes = [];
+    for (let i = 0; i <= totalSegments; i++) {
+      const t = i / totalSegments;
+      const pt = pathCurve.getPoint(t);
+      const tangent = pathCurve.getTangent(t);
+      const segGeo = new THREE.BoxGeometry(0.75, 0.18, 0.36);
+      const segMat = new THREE.MeshBasicMaterial({
+        color: t <= 0.14 ? 0xa6ff00 : 0xc2be9f
+      });
+      const segMesh = new THREE.Mesh(segGeo, segMat);
+      segMesh.position.copy(pt);
+      segMesh.lookAt(pt.clone().add(tangent));
+      scene.add(segMesh);
+      segmentMeshes.push({ mesh: segMesh, t });
+    }
+
+    // 6. NODOS 3D EXTRUIDOS + LÍNEAS VERTICALES CONECTORAS + ETIQUETAS DOM
+    const markerElements = [];
+    NODES.forEach((n, idx) => {
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([n.surfaceVec, n.floatVec]);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xc2be9f, transparent: true, opacity: 0.75 });
+      scene.add(new THREE.Line(lineGeo, lineMat));
+
+      const ringGeo = new THREE.RingGeometry(0.9, 1.35, 24);
+      ringGeo.rotateX(-Math.PI / 2);
+      const ringMat = new THREE.MeshBasicMaterial({ color: n.colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.position.copy(n.surfaceVec).add(new THREE.Vector3(0, 0.15, 0));
+      scene.add(ringMesh);
+
+      const cylGeo = new THREE.CylinderGeometry(1.15, 1.15, 0.55, 28);
+      const cylMat = new THREE.MeshBasicMaterial({ color: n.colorHex });
+      const cylMesh = new THREE.Mesh(cylGeo, cylMat);
+      cylMesh.position.copy(n.floatVec);
+      scene.add(cylMesh);
+
+      const el = document.createElement('div');
+      el.className = `node-3d-marker ${n.themeClass}`;
+      el.innerHTML = `
+        <div class="node-flag-card">${n.badge}</div>
+        <div class="node-stem-line"></div>
+        <div class="node-circle-pill">${n.code}</div>
+      `;
+      el.onclick = (e) => {
+        e.stopPropagation();
+        openNodePopup(idx);
+        flyToNode(idx);
+      };
+      labelsLayer.appendChild(el);
+      markerElements.push({ node: n, el });
+    });
+
+    // 7. CONTROL DE CÁMARA ESPACIAL (SCROLL ZOOM + DRAG ORBIT/PAN + VUELO SUAVE)
+    let camTarget = new THREE.Vector3(-4, 8, 2);
+    let targetGoal = camTarget.clone();
+    let spherical = { radius: 66, phi: 1.08, theta: 0.36 };
+    let sphericalGoal = { radius: 66, phi: 1.08, theta: 0.36 };
+
+    let isDragging = false;
+    let prevMouse = { x: 0, y: 0 };
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      prevMouse = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevMouse.x;
+      const dy = e.clientY - prevMouse.y;
+      prevMouse = { x: e.clientX, y: e.clientY };
+
+      if (e.shiftKey || e.buttons === 2) {
+        targetGoal.x -= dx * 0.08;
+        targetGoal.z -= dy * 0.08;
+      } else {
+        sphericalGoal.theta -= dx * 0.0055;
+        sphericalGoal.phi = Math.max(0.42, Math.min(1.38, sphericalGoal.phi - dy * 0.0045));
+      }
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY * 0.055;
+      sphericalGoal.radius = Math.max(18, Math.min(115, sphericalGoal.radius + zoomFactor));
+      if (e.deltaY < 0 && sphericalGoal.radius < 42) {
+        sphericalGoal.phi = Math.min(1.28, sphericalGoal.phi + 0.015);
+      }
+    }, { passive: false });
+
+    function flyToNode(idx) {
+      const n = NODES[idx];
+      targetGoal.copy(n.floatVec);
+      sphericalGoal.radius = 30;
+      sphericalGoal.phi = 1.14;
+      sphericalGoal.theta = 0.28;
+    }
+
+    function resetCameraOverview() {
+      targetGoal.set(-2, 9, 1);
+      sphericalGoal = { radius: 66, phi: 1.08, theta: 0.36 };
+    }
+
+    // 8. LOOP DE RENDERIZADO Y PROYECCIÓN 3D -> PANTALLA
+    const projVec = new THREE.Vector3();
+    function animate() {
+      requestAnimationFrame(animate);
+
+      camTarget.lerp(targetGoal, 0.08);
+      spherical.radius += (sphericalGoal.radius - spherical.radius) * 0.09;
+      spherical.phi += (sphericalGoal.phi - spherical.phi) * 0.09;
+      spherical.theta += (sphericalGoal.theta - spherical.theta) * 0.09;
+
+      camera.position.x = camTarget.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+      camera.position.y = camTarget.y + spherical.radius * Math.cos(spherical.phi);
+      camera.position.z = camTarget.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+      camera.lookAt(camTarget);
+
+      renderer.render(scene, camera);
+
+      const zoomPct = Math.round((66 / spherical.radius) * 100);
+      const altMeters = Math.round(camera.position.y * 55);
+      document.getElementById('cam-telemetry').textContent =
+        `ZOOM: ${zoomPct}% | ALTITUD: ${altMeters}m | PENDIENTE: +38°`;
+
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+      markerElements.forEach(({ node, el }) => {
+        projVec.copy(node.floatVec);
+        projVec.project(camera);
+        const x = (projVec.x * 0.5 + 0.5) * w;
+        const y = (-(projVec.y * 0.5) + 0.5) * h;
+        const dist = camera.position.distanceTo(node.floatVec);
+        const scale = Math.max(0.72, Math.min(1.22, 52 / dist));
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.transform = `translate(-50%, -100%) scale(${scale.toFixed(2)})`;
+      });
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+    });
+
+    // =========================================================================
+    // CONTROLADOR DE LA TARJETA POP-UP DETALLADA DE NODOS
+    // =========================================================================
+    let activePopupIdx = 0;
+
+    function openNodePopup(idx) {
+      activePopupIdx = idx;
+      const n = NODES[idx];
+      document.getElementById('pop-code').textContent = `NODO ${idx + 1} (${n.code})`;
+      document.getElementById('pop-status').textContent = n.status;
+      document.getElementById('pop-altitude').textContent = `ALTITUD: ${n.altitude}`;
+      document.getElementById('pop-title').textContent = n.title;
+      document.getElementById('pop-prog-text').textContent = n.progressText;
+      document.getElementById('pop-prog-pct').textContent = `${n.progressPct}%`;
+      document.getElementById('pop-prog-bar').style.width = `${Math.max(4, n.progressPct)}%`;
+
+      const renderItems = (arr) => arr.map(([k, v]) => `<li><span>${k}</span><strong>${v}</strong></li>`).join('');
+      document.getElementById('pop-list-fin').innerHTML = renderItems(n.finList);
+      document.getElementById('pop-list-com').innerHTML = renderItems(n.comList);
+      document.getElementById('pop-list-bio').innerHTML = renderItems(n.bioList);
+
+      document.getElementById('node-popup-backdrop').classList.add('open');
+    }
+
+    function closeNodePopup() {
+      document.getElementById('node-popup-backdrop').classList.remove('open');
+    }
+
+    function stepPopupNode(delta) {
+      const next = (activePopupIdx + delta + NODES.length) % NODES.length;
+      openNodePopup(next);
+      flyToNode(next);
+    }
+
+    function activateNodeTarget() {
+      closeNodePopup();
+      const presets = [
+        [340, 1, 3, 4, 40],
+        [680, 1, 3, 5, 50],
+        [950, 2, 5, 7, 70],
+        [1906, 1, 3, 5, 50],
+        [3812, 2, 6, 9, 90]
+      ];
+      const p = presets[activePopupIdx];
+      setReverseTarget(p[0], p[1], p[2], p[3], p[4]);
+      document.querySelectorAll('.nav-tab')[2].click();
+    }
+
+    // =========================================================================
+    // CONTROLADORES DE PESTAÑAS, CICLO Y MOTOR DE INGENIERÍA INVERSA
+    // =========================================================================
+    function switchPane(paneId, btn) {
+      document.querySelectorAll('.pane-section').forEach(p => p.classList.remove('active'));
+      document.getElementById(paneId).classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      if (paneId === 'pane-3d') {
+        setTimeout(() => {
+          camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+        }, 20);
+      }
+    }
+
+    const AUDIO_MODES = [
+      "🔇 AM: Silencio Catecolaminas",
+      "🎧 PM: Modo Giuliano Mazzarelli (Tech House)",
+      "☕ Despertar: Reggae / Starbucks Vibe",
+      "🧠 Deep Work: Silencio Analítico"
+    ];
+    let aIdx = 0;
+    function cycleAudio() {
+      aIdx = (aIdx + 1) % AUDIO_MODES.length;
+      document.getElementById('hud-audio-btn').textContent = AUDIO_MODES[aIdx];
+    }
+
+    function selectDayArchetype(label, card) {
+      document.querySelectorAll('.arch-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      document.getElementById('active-mode-indicator').textContent = `MODO HOY: ${label}`;
+    }
+
+    function setReverseTarget(pen, win, demo, cit, ll) {
+      document.getElementById('r-pen').textContent = `S/ ${pen}`;
+      document.getElementById('r-win').textContent = win;
+      document.getElementById('r-demo').textContent = demo;
+      document.getElementById('r-cit').textContent = cit;
+      document.getElementById('r-ll').textContent = ll;
+      document.getElementById('r-day').textContent = `~${Math.ceil(ll / 5)} LL / día hábil`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "proposito": "Mapa de acoplamiento actual de las herramientas personales dentro de QZ-Hub para mantenerlas ordenadas y listas para separacion cuando QZ-Hub escale a equipo.",
+  "rutas_codigo_fuente_actual": {
+    "sprinter_3_dias": "/mnt/d/1_jose_angel/1_GitHub/Quarz/QZ-HUB/src/sprinter.js",
+    "protocolo_biologico": "/mnt/d/1_jose_angel/1_GitHub/Quarz/QZ-HUB/src/protocolo-30dias.js",
+    "sincronizacion_firestore": "/mnt/d/1_jose_angel/1_GitHub/Quarz/QZ-HUB/src/firestore-sync.js",
+    "banco_notas_keep": "/mnt/d/1_jose_angel/1_GitHub/Quarz/QZ-HUB/src/keep-notes.js",
+    "crm_prospeccion_zentry": "/mnt/d/1_jose_angel/1_GitHub/Zentry/zentry-prospecc-crm",
+    "contactos_normalizados_ssot": "/mnt/d/1_jose_angel/0_Contacts_Normalizer/contacts_master_clean.csv"
+  },
+  "claves_persistencia_personal_aislables": {
+    "firestore_collection": "qz_hub_users",
+    "firestore_doc_personal": "master",
+    "localStorage_keys_personales": [
+      "qz_bio_tracker",
+      "qz_sprinter_data",
+      "qz_protocolo_pre_elrow_v4",
+      "qz_protocolo_pre_elrow_choices_v3",
+      "zentry_timeblock_history",
+      "zentry_journal_history",
+      "zentry_mit_personal"
+    ]
+  }
+}

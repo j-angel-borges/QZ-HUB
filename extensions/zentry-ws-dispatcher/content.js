@@ -82,12 +82,33 @@
       const { type, payload } = event.data;
 
       if (type === 'ZENTRY_TICKTOOL_PING') {
-        safeRuntimeSendMessage({ type: 'TICKTOOL_GET_STATUS' }, response => {
+        const leadsIndex = Array.isArray(payload?.leadsIndex)
+          ? payload.leadsIndex
+          : Array.isArray(event.data.leadsIndex)
+            ? event.data.leadsIndex
+            : null;
+        safeRuntimeSendMessage({ type: 'TICKTOOL_GET_STATUS', leadsIndex }, response => {
           window.postMessage(
             {
               type: 'ZENTRY_TICKTOOL_PONG',
               extensionInstalled: true,
               state: response?.state || null
+            },
+            '*'
+          );
+        });
+      } else if (type === 'ZENTRY_TICKTOOL_SYNC_INDEX') {
+        const leadsIndex = Array.isArray(payload?.leadsIndex)
+          ? payload.leadsIndex
+          : Array.isArray(event.data.leadsIndex)
+            ? event.data.leadsIndex
+            : [];
+        safeRuntimeSendMessage({ type: 'TICKTOOL_SYNC_LEADS_INDEX', leadsIndex }, response => {
+          window.postMessage(
+            {
+              type: 'ZENTRY_TICKTOOL_INDEX_SYNCED',
+              ok: Boolean(response?.ok),
+              count: response?.count || 0
             },
             '*'
           );
@@ -1861,6 +1882,148 @@
     });
   }
 
+  // ── AUTO-SNAPSHOT EN VIVO AL ABRIR CHATS (#main ESTRICTO, SIN #pane-side) ──
+  let lastChatSnapshotHash = '';
+  let chatSnapshotDebounceTimer = null;
+
+  function detectDisappearingMessagesInMain(mainEl) {
+    if (!mainEl) return 'unknown';
+    const headerIcon = mainEl.querySelector(
+      'header span[data-icon*="disappearing"], header svg[data-icon*="disappearing"], header span[data-icon*="ephemeral"], header svg[data-icon*="ephemeral"], header [data-testid*="disappearing"], header [data-testid*="ephemeral"]'
+    );
+    if (headerIcon) return true;
+
+    const systemNodes = mainEl.querySelectorAll(
+      '[data-testid="system-message"], div.focusable-list-item, span.selectable-text'
+    );
+    let status = 'unknown';
+    systemNodes.forEach(el => {
+      if (el.closest('div.message-in, div.message-out')) return;
+      const txt = String(el.innerText || el.textContent || '').trim().toLowerCase();
+      if (!txt) return;
+      if (
+        /desactivaste los mensajes temporales|turned off disappearing messages|mensajes temporales desactivados|se desactivaron los mensajes temporales/i.test(
+          txt
+        )
+      ) {
+        status = false;
+      } else if (
+        /activaste los mensajes temporales|turned on disappearing messages|los mensajes nuevos desaparecerán|new messages will disappear|mensajes temporales están activados|disappearing messages are on/i.test(
+          txt
+        )
+      ) {
+        status = true;
+      }
+    });
+
+    if (status === 'unknown') {
+      const mainIcon = mainEl.querySelector(
+        'span[data-icon*="disappearing"], svg[data-icon*="disappearing"], span[data-icon*="ephemeral"], svg[data-icon*="ephemeral"]'
+      );
+      if (mainIcon && !mainIcon.closest('div.message-in, div.message-out')) {
+        return true;
+      }
+    }
+    return status;
+  }
+
+  function extractMessageHasMedia(node) {
+    if (!node) return false;
+    return Boolean(
+      node.querySelector(
+        'img[src^="blob:"], img[src^="data:"], video, audio, [data-testid*="media"], [data-testid*="image"], [data-testid*="video"], [data-testid*="audio"], [data-testid*="ptt"], [data-testid*="document"], span[data-icon*="audio"], span[data-icon*="ptt"], span[data-icon*="document"], span[data-icon*="video"]'
+      )
+    );
+  }
+
+  function extractJidPhoneFromMain(mainEl) {
+    if (!mainEl) return '';
+    const dataIdNodes = mainEl.querySelectorAll('div[data-id]');
+    for (const node of dataIdNodes) {
+      const dataId = node.getAttribute('data-id') || '';
+      const match = dataId.match(/(?:true|false)_(\d{8,15})@c\.us/);
+      if (match) {
+        const digits = match[1];
+        if (digits.startsWith('519') && digits.length === 11) return digits;
+        if (digits.length === 9 && digits.startsWith('9')) return `51${digits}`;
+        if (digits.length >= 11 && digits.slice(-9).startsWith('9') && digits.startsWith('51')) {
+          return digits.slice(-11);
+        }
+      }
+    }
+    return '';
+  }
+
+  function captureActiveChatSnapshot() {
+    if (!isExtensionContextValid()) return;
+    const mainEl = document.querySelector('#main');
+    if (!mainEl) return;
+
+    const headerEl =
+      mainEl.querySelector('header span[dir="auto"]') ||
+      mainEl.querySelector('header [title]');
+    const headerName = headerEl
+      ? String(headerEl.textContent || headerEl.getAttribute('title') || '').trim()
+      : '';
+    const jidPhone = extractJidPhoneFromMain(mainEl);
+    if (!headerName && !jidPhone) return;
+
+    const disappearingMessages = detectDisappearingMessagesInMain(mainEl);
+    const msgNodes = Array.from(mainEl.querySelectorAll('div.message-in, div.message-out')).slice(-30);
+
+    const messages = msgNodes.map(node => {
+      const direction = node.classList.contains('message-out') ? 'outbound' : 'inbound';
+      const dataId =
+        node.getAttribute('data-id') ||
+        node.closest('[data-id]')?.getAttribute('data-id') ||
+        '';
+      const copyable = node.querySelector('[data-pre-plain-text]') || node.closest('[data-pre-plain-text]');
+      const prePlainText = copyable?.getAttribute('data-pre-plain-text') || '';
+      const timestamp = parsePrePlainTextTimestamp(prePlainText);
+      const text = extractInboundMessageText(node);
+      const hasMedia = extractMessageHasMedia(node);
+      return {
+        direction,
+        text,
+        timestamp,
+        dataId,
+        hasMedia
+      };
+    });
+
+    const hashPayload = JSON.stringify({
+      headerName,
+      jidPhone,
+      disappearingMessages,
+      messages: messages.map(m => `${m.direction}|${m.dataId}|${m.timestamp}|${m.text}|${m.hasMedia ? 1 : 0}`)
+    });
+
+    if (hashPayload === lastChatSnapshotHash) return;
+    lastChatSnapshotHash = hashPayload;
+
+    safeRuntimeSendMessage({
+      type: 'TICKTOOL_CHAT_SNAPSHOT',
+      snapshot: {
+        headerName,
+        jidPhone,
+        disappearingMessages,
+        messages,
+        capturedAt: Date.now()
+      }
+    });
+  }
+
+  function scheduleCaptureActiveChatSnapshot() {
+    if (!isExtensionContextValid()) return;
+    if (chatSnapshotDebounceTimer) {
+      clearTimeout(chatSnapshotDebounceTimer);
+    }
+    chatSnapshotDebounceTimer = setTimeout(() => {
+      chatSnapshotDebounceTimer = null;
+      captureActiveChatSnapshot();
+    }, 800);
+  }
+
   // ══════════════════════════════════════════════════════════════════════════════
   // HERRAMIENTAS SUPERPUESTAS EN WHATSAPP WEB (ESTILO BLUETICKS — CAPTURA 141430)
   // 1. Barra Superior (`#zentry-wa-topbar`) con pestañas de filtro y botón Agenda/Programar
@@ -2547,6 +2710,7 @@
   }
 
   ensureWhatsAppOverlayMounted();
+  scheduleCaptureActiveChatSnapshot();
   const overlayIntervalId = setInterval(ensureWhatsAppOverlayMounted, 1800);
 
   const observer = new MutationObserver(mutations => {
@@ -2554,12 +2718,30 @@
       observer.disconnect();
       return;
     }
+    let hasAddedNodes = false;
+    let hasMainMutation = false;
     for (const m of mutations) {
       if (m.addedNodes && m.addedNodes.length > 0) {
-        inspectInboundMessages();
-        injectComposerScheduleButton();
-        break;
+        hasAddedNodes = true;
       }
+      const targetEl = m.target && m.target.nodeType === 1 ? m.target : m.target?.parentElement;
+      if (targetEl && (targetEl.id === 'main' || targetEl.closest?.('#main'))) {
+        hasMainMutation = true;
+      } else if (m.addedNodes) {
+        for (const n of m.addedNodes) {
+          if (n.nodeType === 1 && (n.id === 'main' || n.querySelector?.('#main'))) {
+            hasMainMutation = true;
+            break;
+          }
+        }
+      }
+    }
+    if (hasAddedNodes) {
+      inspectInboundMessages();
+      injectComposerScheduleButton();
+    }
+    if (hasMainMutation) {
+      scheduleCaptureActiveChatSnapshot();
     }
   });
 
@@ -2575,6 +2757,7 @@
       window.removeEventListener('message', waIdentityReportListener);
       clearInterval(heartbeatIntervalId);
       clearInterval(overlayIntervalId);
+      if (chatSnapshotDebounceTimer) clearTimeout(chatSnapshotDebounceTimer);
       if (activeDispatchInterval) clearInterval(activeDispatchInterval);
       localScheduledTimers.forEach(t => clearInterval(t));
       localScheduledTimers = [];
