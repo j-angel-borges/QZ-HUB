@@ -118,6 +118,19 @@ function getSenderAccountByPhoneOrId(senderAccountId, senderPhone, senderBrowser
       a => cleanDigits === a.phone || cleanDigits === a.phone9 || cleanDigits.endsWith(a.phone9)
     );
     if (byPhone) return byPhone;
+    // Escalabilidad Multi-Account (3+ números): construir descriptor dinámico desde senderPhone/senderAccountId
+    const phone9 = cleanDigits.length >= 9 ? cleanDigits.slice(-9) : cleanDigits;
+    const normPhone = cleanDigits.length === 9 && cleanDigits.startsWith('9') ? `51${cleanDigits}` : cleanDigits;
+    const normBrowser = String(senderBrowser || '').toLowerCase();
+    return {
+      id: senderAccountId || `zentry-dyn-${phone9}`,
+      label: `Cuenta Zentry ${formatPeruPhoneDisplay(normPhone)}`,
+      phone: normPhone,
+      phone9,
+      phoneDisplay: formatPeruPhoneDisplay(normPhone),
+      browser: normBrowser === 'edge' ? 'edge' : normBrowser === 'chrome' ? 'chrome' : 'any',
+      browserLabel: normBrowser === 'edge' ? 'Microsoft Edge' : normBrowser === 'chrome' ? 'Google Chrome' : 'Navegador Dinámico'
+    };
   }
   if (senderBrowser) {
     const byBrowser = getExpectedAccountForBrowser(senderBrowser);
@@ -146,18 +159,39 @@ function formatPeruPhoneDisplay(rawDigits) {
   return `+${digits}`;
 }
 
-function isItemEligibleForThisBrowser(item) {
+function isItemEligibleForThisBrowser(item, state = null) {
   const env = detectBrowserEnvironment();
-  if (env.browser !== 'chrome' && env.browser !== 'edge') return false;
   const itemSender = resolveItemSenderAccount(item);
   // Fail-closed: si el ítem no tiene cuenta/navegador explícito válido, bloquear envío en cualquier navegador
   if (!itemSender) return false;
+  // Si hay número esperado dinámico sincronizado desde Zentry Web (soporte 3+ números), validar por número
+  const expectedDynPhone = String(state?.expectedSenderPhone || '').replace(/\D/g, '');
+  if (expectedDynPhone && itemSender.phone9) {
+    return expectedDynPhone.endsWith(itemSender.phone9);
+  }
+  if (itemSender.browser === 'any') {
+    const sessPhone = String(state?.sessionPhone || '').replace(/\D/g, '');
+    return Boolean(sessPhone && itemSender.phone9 && sessPhone.endsWith(itemSender.phone9));
+  }
+  if (env.browser !== 'chrome' && env.browser !== 'edge') return false;
   return itemSender.browser === env.browser;
 }
 
 function computeAccountVerification(rawState) {
   const env = detectBrowserEnvironment();
-  const expected = getExpectedAccountForBrowser(env.browser);
+  const dynPhone = String(rawState?.expectedSenderPhone || '').replace(/\D/g, '');
+  const dynAccount = dynPhone
+    ? {
+        id: String(rawState?.expectedSenderAccountId || `zentry-dyn-${dynPhone.slice(-9)}`),
+        label: String(rawState?.expectedSenderLabel || `Cuenta Zentry ${formatPeruPhoneDisplay(dynPhone)}`),
+        phone: dynPhone.length === 9 && dynPhone.startsWith('9') ? `51${dynPhone}` : dynPhone,
+        phone9: dynPhone.length >= 9 ? dynPhone.slice(-9) : dynPhone,
+        phoneDisplay: formatPeruPhoneDisplay(dynPhone),
+        browser: env.browser,
+        browserLabel: env.label
+      }
+    : null;
+  const expected = dynAccount || getExpectedAccountForBrowser(env.browser);
   const sessionPhone = String(rawState?.sessionPhone || '').replace(/\D/g, '');
   const sessionPhoneDisplay = formatPeruPhoneDisplay(sessionPhone);
   const waConnected = Boolean(rawState?.waConnected);
@@ -267,8 +301,8 @@ function evaluateItemAccountGate(item, state) {
     };
   }
 
-  // Criterio 1: Navegador
-  if (verification.browserType !== itemSender.browser) {
+  // Criterio 1: Navegador (solo restringir si el ítem exige un navegador fijo y no hay match dinámico por número)
+  if (itemSender.browser !== 'any' && verification.browserType !== itemSender.browser) {
     return {
       eligibleForThisBrowser: false,
       allowed: false,
@@ -407,7 +441,10 @@ async function getDispatcherState() {
     'nextDispatchAt',
     'lastDispatchedPhone',
     'lastDispatchedAt',
-    'firestoreProject'
+    'firestoreProject',
+    'expectedSenderPhone',
+    'expectedSenderAccountId',
+    'expectedSenderLabel'
   ]);
 
   const today = getTodayDateKey();
@@ -425,16 +462,25 @@ async function getDispatcherState() {
     waConnected: Boolean(data.waConnected),
     sessionPhone: data.sessionPhone || '',
     sessionWidRaw: data.sessionWidRaw || '',
-    sessionIsLid: Boolean(data.sessionIsLid)
+    sessionIsLid: Boolean(data.sessionIsLid),
+    expectedSenderPhone: data.expectedSenderPhone || '',
+    expectedSenderAccountId: data.expectedSenderAccountId || '',
+    expectedSenderLabel: data.expectedSenderLabel || ''
   });
   const pendingForThisBrowserCount = outboxQueue.filter(
-    i => i && i.status === 'pending' && isItemEligibleForThisBrowser(i)
+    i => i && i.status === 'pending' && isItemEligibleForThisBrowser(i, {
+      expectedSenderPhone: data.expectedSenderPhone || '',
+      sessionPhone: data.sessionPhone || ''
+    })
   ).length;
 
   return {
     isPaused: Boolean(data.isPaused),
     waConnected: Boolean(data.waConnected),
     ...verification,
+    expectedSenderPhone: data.expectedSenderPhone || '',
+    expectedSenderAccountId: data.expectedSenderAccountId || '',
+    expectedSenderLabel: data.expectedSenderLabel || '',
     connectedPhone: verification.sessionPhone,
     lastGateBlockReason: data.lastGateBlockReason || null,
     pendingForThisBrowserCount,
@@ -544,7 +590,9 @@ async function fetchPendingOutboxFromFirestore() {
   allItems.sort((a, b) => parseScheduledTimeMs(a.scheduledFor) - parseScheduledTimeMs(b.scheduledFor));
 
   const state = await getDispatcherState();
-  // Preservar estado local ('dispatched' / 'cancelled' / 'replied') y attachments en base64
+  const { inFlightDispatch } = await chrome.storage.local.get(['inFlightDispatch']);
+  const inFlightId = inFlightDispatch?.outboxId || null;
+  // Preservar estado local ('dispatched' / 'cancelled' / 'replied' / 'not_finished') y attachments en base64
   // para que un poll de Firestore jamás revierta un mensaje recién enviado a 'pending'
   const localMap = new Map((state.outboxQueue || []).map(i => [i.id, i]));
   const mergedItems = allItems.map(cloudItem => {
@@ -556,7 +604,10 @@ async function fetchPendingOutboxFromFirestore() {
       local.status === 'cancelled' &&
       !(cloudItem.status === 'pending' && cloudUpdatedMs > localCancelledMs);
     const finalStatus =
-      local.status === 'dispatched' || local.status === 'replied' || keepLocalCancelled
+      local.status === 'dispatched' ||
+      local.status === 'replied' ||
+      local.status === 'not_finished' ||
+      keepLocalCancelled
         ? local.status
         : cloudItem.status;
     return {
@@ -570,17 +621,19 @@ async function fetchPendingOutboxFromFirestore() {
     };
   });
 
-  // Conservar SOLO ítems locales directos/manuales recién creados (sin _projectId) que aún no estén en Firestore.
-  // Si un ítem provenía de otro proyecto deshabilitado o de Firestore (_projectId en succeededProjects) y ya no existe en la nube,
-  // significa que fue eliminado desde la Web y NO debe resucitarse en outboxQueue.
+  // Purga sin zombis: NO resucitar ítems 'pending' eliminados en Firestore (salvo inFlightDispatch activo).
   for (const [id, localItem] of localMap.entries()) {
     if (mergedItems.some(m => m.id === id)) continue;
+    if (id === inFlightId) {
+      mergedItems.push(localItem);
+      continue;
+    }
     const isFromOtherProject =
       Boolean(localItem._projectId) && !FIRESTORE_PROJECTS.includes(localItem._projectId);
     const wasDeletedFromCloud =
       (localItem._projectId && succeededProjects.has(localItem._projectId)) ||
       (succeededProjects.size > 0 && !isDirectOrManualItem(localItem));
-    if (!isFromOtherProject && !wasDeletedFromCloud) {
+    if (!isFromOtherProject && !wasDeletedFromCloud && localItem.status !== 'pending') {
       mergedItems.push(localItem);
     }
   }
@@ -1080,15 +1133,92 @@ async function markLocalAndCloudStatus(itemId, newStatus, extraFields = {}, proj
   await patchFirestoreOutboxStatus(itemId, newStatus, extraFields, projectId);
 }
 
+// ─── Hash determinista idempotente + Registro en `whatsapp_conversations` (zentryos) ─
+function hashEntryId(rawSeed) {
+  const str = String(rawSeed || '');
+  let h1 = 0xdeadbeef ^ str.length;
+  let h2 = 0x41c6ce57 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+async function logConversationEntryToFirestore(item, direction = 'outbound', extraText = '', meta = {}) {
+  if (!item) return;
+  const cleanPhone = String(item.phoneE164 || item.normalizedPhone || item.phoneDisplay || item.phone || '').replace(/\D/g, '');
+  if (!cleanPhone) return;
+  const tsMs = Number(meta.timestamp) > 0 ? Number(meta.timestamp) : Date.now();
+  const bodyText = String(extraText || item.renderedMessage || item.messageBody || '');
+  const dedupKey = meta.messageId
+    ? `${cleanPhone}|${direction}|${meta.messageId}`
+    : `${cleanPhone}|${direction}|${item.id || ''}|${bodyText.slice(0, 120)}|${Math.floor(tsMs / 60000)}`;
+  const docId = `conv-${cleanPhone}-${hashEntryId(dedupKey)}`;
+  const proj = item._projectId || FIRESTORE_PROJECTS[0] || 'zentryos';
+  const fields = {
+    id: { stringValue: docId },
+    phoneNormalized: { stringValue: cleanPhone },
+    leadId: { stringValue: String(item.leadId || '') },
+    leadName: { stringValue: String(item.leadName || item.displayName || '') },
+    direction: { stringValue: direction },
+    timestamp: { integerValue: String(tsMs) },
+    channel: { stringValue: 'whatsapp_extension' },
+    text: { stringValue: bodyText },
+    campaignId: { stringValue: String(item.campaignId || '') },
+    campaignName: { stringValue: String(item.campaignName || '') },
+    senderAccountId: { stringValue: String(item.senderAccountId || '') },
+    senderPhone: { stringValue: String(item.senderPhone || '') },
+    hasMedia: { booleanValue: Boolean(Array.isArray(item.attachments) && item.attachments.length > 0) }
+  };
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${proj}/databases/(default)/documents/whatsapp_conversations/${encodeURIComponent(docId)}`;
+    await fetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields })
+    });
+  } catch (_) {}
+}
+
 // ─── Detector de Interrupción (Trigger de Parada por Respuesta Entrante) ─────
-async function handleInboundReplyDetected(rawPhone, leadName = '') {
+async function handleInboundReplyDetected(rawPhone, leadName = '', replyText = '', messageId = '', messageTimestamp = 0) {
   const digits = String(rawPhone || '').replace(/\D/g, '');
   if (!digits && !leadName) return { cancelledFollowUps: 0 };
 
   const normalizedPhone = digits.length === 9 && digits.startsWith('9') ? `51${digits}` : digits;
   const state = await getDispatcherState();
-  const nowIso = new Date().toISOString();
+  const inboundTs = Number(messageTimestamp) > 0 ? Number(messageTimestamp) : Date.now();
+  const nowIso = new Date(inboundTs).toISOString();
   let cancelledCount = 0;
+  let primaryMatchedItem = null;
+
+  // Validar estrictamente que exista al menos un envío previo con dispatchedAt < inboundTs
+  const matchingItems = state.outboxQueue.filter(item => {
+    const itemPhone = String(item.phoneE164 || item.phoneDisplay || item.phone || '').replace(/\D/g, '');
+    const matchByPhone =
+      normalizedPhone &&
+      (itemPhone === normalizedPhone || itemPhone.endsWith(normalizedPhone.slice(-9)));
+    const matchByName =
+      !normalizedPhone &&
+      leadName &&
+      item.leadName &&
+      item.leadName.toLowerCase().includes(leadName.toLowerCase());
+    return Boolean(matchByPhone || matchByName);
+  });
+
+  const earliestDispatchedMs = matchingItems.reduce((minMs, item) => {
+    const dMs = item.dispatchedAt ? parseScheduledTimeMs(item.dispatchedAt) : 0;
+    if (dMs > 0 && (minMs === 0 || dMs < minMs)) return dMs;
+    return minMs;
+  }, 0);
+
+  if (!earliestDispatchedMs || inboundTs <= earliestDispatchedMs) {
+    return { cancelledFollowUps: 0, ignoredStaleInbound: true };
+  }
 
   const updatedQueue = [];
   for (const item of state.outboxQueue) {
@@ -1104,11 +1234,14 @@ async function handleInboundReplyDetected(rawPhone, leadName = '') {
 
     if (matchByPhone || matchByName) {
       // Respetar aislamiento multi-cuenta: no cancelar follow-ups que pertenecen al otro navegador/número
-      if (item.senderBrowser && !isItemEligibleForThisBrowser(item)) {
+      if (item.senderBrowser && !isItemEligibleForThisBrowser(item, state)) {
         updatedQueue.push(item);
         continue;
       }
-      if (item.status === 'pending' && Number(item.stepOrder) > 0 && item.stopOnReply !== false) {
+      if (!primaryMatchedItem) primaryMatchedItem = item;
+      const stepNum = Number(item.stepIndex ?? item.stepOrder ?? 0);
+
+      if (item.status === 'pending' && stepNum > 0 && item.stopOnReply !== false) {
         cancelledCount += 1;
         const updatedItem = {
           ...item,
@@ -1129,7 +1262,7 @@ async function handleInboundReplyDetected(rawPhone, leadName = '') {
         continue;
       }
 
-      if (item.status === 'dispatched' || Number(item.stepOrder) === 0) {
+      if (item.status === 'dispatched' || stepNum === 0) {
         const updatedItem = {
           ...item,
           status: 'replied',
@@ -1145,6 +1278,14 @@ async function handleInboundReplyDetected(rawPhone, leadName = '') {
   }
 
   await chrome.storage.local.set({ outboxQueue: updatedQueue });
+
+  if (primaryMatchedItem) {
+    await logConversationEntryToFirestore(primaryMatchedItem, 'inbound', replyText || '(Respuesta recibida)', {
+      messageId,
+      timestamp: inboundTs
+    });
+  }
+
   return { cancelledFollowUps: cancelledCount };
 }
 
@@ -1431,13 +1572,32 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           break;
         }
 
+        case 'TICKTOOL_SYNC_SENDER_CONFIG': {
+          const cfg = message.payload || message;
+          const expectedPhone = String(cfg.expectedSenderPhone || cfg.senderPhone || '').replace(/\D/g, '');
+          const updates = {};
+          if (expectedPhone) updates.expectedSenderPhone = expectedPhone;
+          if (cfg.senderAccountId !== undefined) updates.expectedSenderAccountId = String(cfg.senderAccountId || '');
+          if (cfg.senderLabel !== undefined) updates.expectedSenderLabel = String(cfg.senderLabel || '');
+          await chrome.storage.local.set(updates);
+          const state = await getDispatcherState();
+          sendResponse({ ok: true, state });
+          break;
+        }
+
         case 'TICKTOOL_PUSH_CAMPAIGN_QUEUE': {
           // Recibe cola directamente desde QZ-Hub o Zentry CRM (incluyendo attachments en base64)
           const incomingItems = Array.isArray(message.items) ? message.items : [];
           const replaceQueue = Boolean(message.replaceQueue);
           const current = await getDispatcherState();
+          const { inFlightDispatch } = await chrome.storage.local.get(['inFlightDispatch']);
+          const inFlightId = inFlightDispatch?.outboxId || null;
           const existingById = new Map(current.outboxQueue.map(i => [i.id, i]));
           const mapById = replaceQueue ? new Map() : new Map(existingById);
+
+          if (replaceQueue && inFlightId && existingById.has(inFlightId)) {
+            mapById.set(inFlightId, existingById.get(inFlightId));
+          }
 
           for (const item of incomingItems) {
             if (item && item.id) {
@@ -1506,7 +1666,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
 
         case 'TICKTOOL_INBOUND_REPLY': {
-          const res = await handleInboundReplyDetected(message.phone, message.leadName);
+          const res = await handleInboundReplyDetected(
+            message.phone,
+            message.leadName,
+            message.text || '',
+            message.messageId || '',
+            message.timestamp || 0
+          );
           const state = await getDispatcherState();
           sendResponse({ ok: true, ...res, state });
           break;
@@ -1580,6 +1746,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               lastDispatchedAt: nowIso,
               nextDispatchAt: null
             });
+
+            if (matchedItem) {
+              logConversationEntryToFirestore(matchedItem, 'outbound').catch(() => {});
+            }
           }
           // Programar el siguiente mensaje pendiente ahora que la pestaña quedó libre
           await scheduleNextDispatchIfIdle(false);
@@ -1603,25 +1773,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             if (reason === 'INVALID_PHONE_NUMBER') {
               await markLocalAndCloudStatus(
                 failedId,
-                'cancelled',
+                'not_finished',
                 {
-                  cancelledAt: nowIso,
-                  cancelReason: 'Número de teléfono no válido en WhatsApp Web'
+                  failedAt: nowIso,
+                  errorReason: 'INVALID_PHONE_NUMBER',
+                  failureReason: 'Número de teléfono no válido en WhatsApp Web'
                 },
                 projectId
               );
             } else {
               // Error transitorio (timeout / botón no confirmó): mantener en 'pending' con registro de error
-              // o cancelar tras 2 intentos para no bloquear el resto de la campaña
+              // o marcar 'not_finished' tras 2 intentos para no bloquear el resto de la campaña
               const retryCount = Number(matchedItem?.retryCount || 0) + 1;
               if (retryCount >= 2) {
                 await markLocalAndCloudStatus(
                   failedId,
-                  'cancelled',
+                  'not_finished',
                   {
-                    cancelledAt: nowIso,
+                    failedAt: nowIso,
                     retryCount,
-                    cancelReason: `No se pudo confirmar envío en WhatsApp Web (${reason})`
+                    errorReason: String(reason),
+                    failureReason: `No se pudo confirmar envío en WhatsApp Web (${reason})`
                   },
                   projectId
                 );
