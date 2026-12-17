@@ -109,13 +109,22 @@
         const cName = payload?.campaignName || event.data.campaignName || '';
         const cId = payload?.campaignId || event.data.campaignId || '';
         const opId = payload?.operatorId || event.data.operatorId || '';
+        const sAccId = payload?.senderAccountId || event.data.senderAccountId || '';
+        const sPhone = payload?.senderPhone || event.data.senderPhone || '';
+        const sBrowser = payload?.senderBrowser || event.data.senderBrowser || '';
         safeRuntimeSendMessage(
           {
             type: 'TICKTOOL_PUSH_CAMPAIGN_QUEUE',
             items: queueItems,
             campaignName: cName,
             campaignId: cId,
-            operatorId: opId
+            operatorId: opId,
+            senderAccountId: sAccId,
+            senderPhone: sPhone,
+            senderBrowser: sBrowser,
+            isPaused: typeof event.data.isPaused === 'boolean' ? event.data.isPaused : payload?.isPaused,
+            dispatchImmediately: Boolean(event.data.dispatchImmediately || payload?.dispatchImmediately),
+            replaceQueue: Boolean(event.data.replaceQueue || payload?.replaceQueue)
           },
           response => {
             window.postMessage(
@@ -142,7 +151,8 @@
         safeRuntimeSendMessage(
           {
             type: 'TICKTOOL_CANCEL_CAMPAIGN',
-            campaignId: payload?.campaignId || event.data.campaignId
+            campaignId: payload?.campaignId || event.data.campaignId,
+            removeFromQueue: Boolean(payload?.removeFromQueue || event.data.removeFromQueue)
           },
           response => {
             window.postMessage(
@@ -197,15 +207,23 @@
           }
         );
       } else if (type === 'ZENTRY_TICKTOOL_DISPATCH_NOW') {
-        safeRuntimeSendMessage({ type: 'TICKTOOL_DISPATCH_NEXT_NOW' }, response => {
-          window.postMessage(
-            {
-              type: 'ZENTRY_TICKTOOL_STATUS_UPDATED',
-              state: response?.state || null
-            },
-            '*'
-          );
-        });
+        safeRuntimeSendMessage(
+          {
+            type: 'TICKTOOL_DISPATCH_NEXT_NOW',
+            authorizedPhone: payload?.authorizedPhone || event.data.authorizedPhone || '',
+            authorizedBrowser: payload?.authorizedBrowser || event.data.authorizedBrowser || '',
+            senderAccountId: payload?.senderAccountId || event.data.senderAccountId || ''
+          },
+          response => {
+            window.postMessage(
+              {
+                type: 'ZENTRY_TICKTOOL_STATUS_UPDATED',
+                state: response?.state || null
+              },
+              '*'
+            );
+          }
+        );
       } else if (type === 'ZENTRY_TICKTOOL_TEST_SEND') {
         safeRuntimeSendMessage(
           {
@@ -234,8 +252,24 @@
     };
 
     window.addEventListener('message', hubMessageListener);
+
+    const runtimeSyncListener = (msg, _sender, sendResponse) => {
+      if (msg && msg.type === 'TICKTOOL_REQUEST_LIVE_OUTBOX') {
+        window.postMessage({ type: 'ZENTRY_TICKTOOL_REQUEST_SYNC' }, '*');
+        sendResponse({ ok: true });
+        return true;
+      }
+      return false;
+    };
+    try {
+      chrome.runtime.onMessage.addListener(runtimeSyncListener);
+    } catch (_) {}
+
     window.__zentryTickToolCleanup = () => {
       window.removeEventListener('message', hubMessageListener);
+      try {
+        chrome.runtime.onMessage.removeListener(runtimeSyncListener);
+      } catch (_) {}
     };
 
     // Emitir un PONG automático apenas carga el content script para que QZ-Hub detecte la extensión al instante
@@ -256,7 +290,137 @@
   }
 
   // ── CONTEXTO A: WHATSAPP WEB (`https://web.whatsapp.com/*`) ─────────────────
-  console.log('[Zentry Tick Tool v1.3.1] Content script + Agenda Scraper + Video/Media Auto-Send activo en WhatsApp Web.');
+  console.log('[Zentry Tick Tool v1.5.0] Content script + Multi-Browser Account Gate + Agenda Scraper activo en WhatsApp Web.');
+
+  // ── DETECTOR DE NAVEGADOR E IDENTIDAD REAL DE CUENTA WHATSAPP WEB ───────────
+  function detectCurrentBrowser() {
+    try {
+      const brands = Array.isArray(navigator?.userAgentData?.brands)
+        ? navigator.userAgentData.brands
+        : [];
+      const ua = String(navigator?.userAgent || '');
+      const isEdge =
+        brands.some(b => /edge/i.test(String(b?.brand || ''))) ||
+        /\bEdg(?:A|iOS)?\//i.test(ua);
+      if (isEdge) return { browser: 'edge', label: 'Microsoft Edge' };
+      const isChrome =
+        brands.some(b => /google chrome|chromium/i.test(String(b?.brand || ''))) ||
+        (/\bChrome\//i.test(ua) && !/\bOPR\/|\bOpera\//i.test(ua));
+      if (isChrome) return { browser: 'chrome', label: 'Google Chrome' };
+    } catch (_) {}
+    return { browser: 'other', label: 'Navegador Desconocido' };
+  }
+
+  let detectedWaIdentity = { phone: '', rawWid: '', isLid: false, source: '' };
+
+  function parseLocalStorageWid(rawVal) {
+    if (!rawVal) return { phone: '', rawWid: '', isLid: false };
+    const clean = String(rawVal).replace(/^["']|["']$/g, '').trim();
+    const isLid = /@lid\b/i.test(clean);
+    const beforeAt = clean.split('@')[0] || '';
+    const basePart = beforeAt.split(':')[0] || '';
+    const digits = basePart.replace(/\D/g, '');
+    if (isLid) return { phone: '', rawWid: clean, isLid: true };
+    if (digits.length >= 8 && digits.length <= 15) {
+      return { phone: digits, rawWid: clean, isLid: false };
+    }
+    return { phone: '', rawWid: clean, isLid: false };
+  }
+
+  function getDetectedWhatsAppIdentity() {
+    // 1. Memoria actualizada por main-world-bridge.js
+    if (detectedWaIdentity && detectedWaIdentity.phone) {
+      return detectedWaIdentity;
+    }
+    // 2. Atributo DOM publicado por main-world-bridge.js
+    const domPhone = (document.documentElement.getAttribute('data-zentry-wa-phone') || '').replace(/\D/g, '');
+    const domWid = document.documentElement.getAttribute('data-zentry-wa-wid') || '';
+    const domIsLid = document.documentElement.getAttribute('data-zentry-wa-islid') === '1';
+    if (domPhone) {
+      detectedWaIdentity = {
+        phone: domPhone,
+        rawWid: domWid,
+        isLid: false,
+        source: document.documentElement.getAttribute('data-zentry-wa-source') || 'dom'
+      };
+      return detectedWaIdentity;
+    }
+    // 3. Fallback directo a localStorage de WhatsApp Web
+    try {
+      let lidFallback = null;
+      for (const k of ['last-wid-md', 'last-wid']) {
+        const raw = window.localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = parseLocalStorageWid(raw);
+        if (parsed.phone) {
+          detectedWaIdentity = { ...parsed, source: `localStorage.${k}` };
+          return detectedWaIdentity;
+        }
+        if (parsed.isLid && !lidFallback) {
+          lidFallback = { ...parsed, source: `localStorage.${k}` };
+        }
+      }
+      if (lidFallback) return lidFallback;
+    } catch (_) {}
+    if (domWid) {
+      return { phone: '', rawWid: domWid, isLid: domIsLid, source: 'dom-lid' };
+    }
+    return { phone: '', rawWid: '', isLid: false, source: '' };
+  }
+
+  function verifyDispatchAccountGate(expectedBrowser, expectedPhone) {
+    const curBrowser = detectCurrentBrowser();
+    const normExpBrowser = String(expectedBrowser || '').toLowerCase();
+    const normExpPhone = String(expectedPhone || '').replace(/\D/g, '');
+    const expPhone9 = normExpPhone.length >= 9 ? normExpPhone.slice(-9) : normExpPhone;
+
+    if (normExpBrowser && curBrowser.browser !== normExpBrowser) {
+      return {
+        ok: false,
+        reason: 'OTHER_BROWSER_TARGET',
+        detail: `Bloqueo Anti-Cruce: Campaña asignada a ${normExpBrowser.toUpperCase()}, pero este navegador es ${curBrowser.label}.`
+      };
+    }
+
+    if (expPhone9) {
+      const identity = getDetectedWhatsAppIdentity();
+      const activeDigits = String(identity?.phone || '').replace(/\D/g, '');
+      if (!activeDigits) {
+        return {
+          ok: false,
+          reason: 'WA_ACCOUNT_UNIDENTIFIED',
+          detail: `Bloqueo Preventivo: No se pudo confirmar el número de WhatsApp Web en ${curBrowser.label} (se requiere +51 ${expPhone9}).`
+        };
+      }
+      if (!activeDigits.endsWith(expPhone9)) {
+        return {
+          ok: false,
+          reason: 'ACCOUNT_PHONE_MISMATCH',
+          detail: `Bloqueo Anti-Cruce: WhatsApp Web conectado es +${activeDigits}, pero la campaña exige +51 ${expPhone9}.`
+        };
+      }
+    }
+    return { ok: true, reason: 'VERIFIED', detail: 'OK' };
+  }
+
+  const waIdentityReportListener = event => {
+    if (event.source !== window || !event.data || event.data.type !== 'ZENTRY_WA_IDENTITY_REPORT') return;
+    const nextPhone = String(event.data.phone || '').replace(/\D/g, '');
+    const prevPhone = detectedWaIdentity?.phone || '';
+    if (nextPhone || !detectedWaIdentity.phone) {
+      detectedWaIdentity = {
+        phone: nextPhone || detectedWaIdentity.phone || '',
+        rawWid: String(event.data.rawWid || detectedWaIdentity.rawWid || ''),
+        isLid: Boolean(event.data.isLid && !nextPhone),
+        source: String(event.data.source || 'bridge')
+      };
+    }
+    if (nextPhone && nextPhone !== prevPhone) {
+      sendHeartbeatWithContacts();
+    }
+  };
+  window.addEventListener('message', waIdentityReportListener);
+  window.postMessage({ type: 'ZENTRY_WA_IDENTITY_PROBE_REQUEST' }, '*');
 
   const SEND_BUTTON_SELECTORS = [
     '#main footer button[data-testid="compose-btn-send"]',
@@ -668,45 +832,11 @@
     }
   }
 
-  // ── PUENTE INVISIBLE EN MAIN WORLD (Evita ventanas de explorador de archivos y usa setters nativos de React) ──
+  // ── PUENTE INVISIBLE EN MAIN WORLD ──
+  // Inyectado de forma nativa vía manifest.json (main-world-bridge.js con "world": "MAIN")
+  // para cumplir 100% con el CSP estricto de WhatsApp Web sin <script> inline.
   function ensureMainWorldBridgeInjected() {
-    if (document.getElementById('zentry-ticktool-mainworld-bridge')) return;
-    try {
-      const script = document.createElement('script');
-      script.id = 'zentry-ticktool-mainworld-bridge';
-      script.textContent = `
-        (function() {
-          if (window.__zentryMainWorldBridgeReady) return;
-          window.__zentryMainWorldBridgeReady = true;
-
-          // Interceptar HTMLInputElement.prototype.click cuando Tick Tool está inyectando un archivo en segundo plano
-          // para que NUNCA se abra la ventana del explorador de archivos de Windows y podamos capturar el input exacto creado por WhatsApp
-          const origInputClick = HTMLInputElement.prototype.click;
-          window.__zentryCapturedFileInput = null;
-          window.__zentrySuppressNativeFilePicker = false;
-
-          HTMLInputElement.prototype.click = function() {
-            if (window.__zentrySuppressNativeFilePicker && this.type === 'file' && this.id !== 'ztt-modal-files') {
-              window.__zentryCapturedFileInput = this;
-              return;
-            }
-            return origInputClick.apply(this, arguments);
-          };
-
-          // Escuchar comandos desde el Content Script para asignar FileList usando el descriptor nativo y disparar React onChange
-          window.addEventListener('zentry-ticktool-assign-input-files', function() {
-            try {
-              const inp = window.__zentryCapturedFileInput;
-              if (inp) {
-                inp.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
-                inp.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }));
-              }
-            } catch (e) {}
-          });
-        })();
-      `;
-      (document.head || document.documentElement).appendChild(script);
-    } catch (_) {}
+    // No-op: gestionado por Manifest V3 ("world": "MAIN")
   }
 
   ensureMainWorldBridgeInjected();
@@ -1077,20 +1207,33 @@
         triggerEnterOnComposer(composer);
       }
 
-      // Verificación de respaldo a los 400ms para asegurar que el mensaje nunca quede en borrador
+      // Verificación de respaldo a los 500ms + confirmación real de que el compositor quedó vacío
       setTimeout(() => {
-        const remainingText = (composer.innerText || '').trim();
+        const compAfter = findActiveComposer() || composer;
+        const remainingText = (compAfter?.innerText || '').trim();
         if (remainingText.length > 0) {
           const retryBtn = findSendButton();
           if (retryBtn) {
             simulateSafeUserClick(retryBtn);
           } else {
-            triggerEnterOnComposer(composer);
+            triggerEnterOnComposer(compAfter);
           }
+          setTimeout(() => {
+            const compFinal = findActiveComposer() || compAfter;
+            const stillThere = (compFinal?.innerText || '').trim().length > 0;
+            if (stillThere) {
+              showOverlayToast('⚠️ No se pudo confirmar el envío (mensaje quedó en borrador)');
+              if (onComplete) onComplete(false);
+            } else {
+              showOverlayToast('✅ Mensaje enviado automáticamente por Zentry Tick Tool');
+              if (onComplete) onComplete(true);
+            }
+          }, 700);
+          return;
         }
         showOverlayToast('✅ Mensaje enviado automáticamente por Zentry Tick Tool');
         if (onComplete) onComplete(true);
-      }, 400);
+      }, 500);
     }, 320);
 
     return true;
@@ -1117,9 +1260,6 @@
 
     const finishOnceChatIsOpen = () => {
       typeAndSendInActiveChat(cleanText, attachments, ok => {
-        if (outboxId) {
-          safeRuntimeSendMessage({ type: 'TICKTOOL_INFLIGHT_COMPLETED', outboxId });
-        }
         if (onComplete) onComplete(ok);
       });
     };
@@ -1229,7 +1369,23 @@
   // Espera a que el botón de envío o el compositor pre-llenado esté disponible en el DOM y dispara el envío automático
   let activeDispatchInterval = null;
   let isDispatchingInTab = false;
+  let dispatchStartedAtMs = 0;
   const completedOutboxIds = new Set();
+
+  function isTabCurrentlyDispatching() {
+    if (!isDispatchingInTab) return false;
+    // Auto-liberar si por alguna razón quedó colgado > 45s
+    if (dispatchStartedAtMs && Date.now() - dispatchStartedAtMs > 45000) {
+      isDispatchingInTab = false;
+      dispatchStartedAtMs = 0;
+      if (activeDispatchInterval) {
+        clearInterval(activeDispatchInterval);
+        activeDispatchInterval = null;
+      }
+      return false;
+    }
+    return true;
+  }
 
   function cleanWhatsAppSendUrlParams() {
     try {
@@ -1242,6 +1398,7 @@
   function markOutboxCompletedInTab(outboxId) {
     if (outboxId) completedOutboxIds.add(outboxId);
     isDispatchingInTab = false;
+    dispatchStartedAtMs = 0;
     cleanWhatsAppSendUrlParams();
     safeRuntimeSendMessage({
       type: 'TICKTOOL_INFLIGHT_COMPLETED',
@@ -1249,12 +1406,55 @@
     });
   }
 
+  function markOutboxFailedInTab(outboxId, reason = 'SEND_NOT_CONFIRMED') {
+    isDispatchingInTab = false;
+    dispatchStartedAtMs = 0;
+    cleanWhatsAppSendUrlParams();
+    if (outboxId) {
+      safeRuntimeSendMessage({
+        type: 'TICKTOOL_DISPATCH_FAILED',
+        outboxId,
+        reason
+      });
+    }
+  }
+
+  function verifySentAndComplete(outboxId, fallbackComposer, toastMsg) {
+    setTimeout(() => {
+      const compAfter = findActiveComposer() || fallbackComposer;
+      const textRemaining = (compAfter?.innerText || '').trim();
+      if (textRemaining.length > 0) {
+        const retryBtn = findSendButton();
+        if (retryBtn) {
+          simulateSafeUserClick(retryBtn);
+        } else if (compAfter) {
+          triggerEnterOnComposer(compAfter);
+        }
+        setTimeout(() => {
+          const compFinal = findActiveComposer() || compAfter;
+          const stillRemaining = (compFinal?.innerText || '').trim();
+          if (stillRemaining.length > 0) {
+            showOverlayToast('⚠️ Mensaje quedó en borrador: NO se marcó como enviado');
+            markOutboxFailedInTab(outboxId, 'COMPOSER_NOT_CLEARED');
+          } else {
+            showOverlayToast(toastMsg);
+            markOutboxCompletedInTab(outboxId);
+          }
+        }, 700);
+        return;
+      }
+      showOverlayToast(toastMsg);
+      markOutboxCompletedInTab(outboxId);
+    }, 550);
+  }
+
   function waitForSendButtonAndDispatch(outboxId, expectedText = '', attachments = [], targetPhone = '', targetLeadName = '', maxWaitMs = 28000) {
     if (outboxId && completedOutboxIds.has(outboxId)) return;
-    if (isDispatchingInTab) return;
+    if (isTabCurrentlyDispatching()) return;
 
     if (activeDispatchInterval) clearInterval(activeDispatchInterval);
     isDispatchingInTab = true;
+    dispatchStartedAtMs = Date.now();
     const startTime = Date.now();
     let dispatched = false;
     const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
@@ -1266,12 +1466,13 @@
         if (!dispatched) {
           const comp = findActiveComposer();
           const btn = findSendButton();
-          if (comp && (comp.innerText || '').trim().length > 0) {
+          if (comp && (comp.innerText || '').trim().length > 0 && isTargetChatCurrentlyActive(targetPhone, targetLeadName, expectedText)) {
             if (btn) simulateSafeUserClick(btn);
             else triggerEnterOnComposer(comp);
-            markOutboxCompletedInTab(outboxId);
+            verifySentAndComplete(outboxId, comp, '🚀 Mensaje enviado automáticamente por Zentry Tick Tool');
           } else {
-            isDispatchingInTab = false;
+            showOverlayToast('⚠️ Tiempo agotado esperando chat en WhatsApp Web');
+            markOutboxFailedInTab(outboxId, 'WAIT_TIMEOUT');
           }
         }
         return;
@@ -1289,16 +1490,10 @@
         ) {
           clearInterval(activeDispatchInterval);
           activeDispatchInterval = null;
-          isDispatchingInTab = false;
-          cleanWhatsAppSendUrlParams();
           const okBtn = modalDialog.querySelector('button');
           if (okBtn) simulateSafeUserClick(okBtn);
-          safeRuntimeSendMessage({
-            type: 'TICKTOOL_DISPATCH_FAILED',
-            outboxId,
-            reason: 'INVALID_PHONE_NUMBER'
-          });
           showOverlayToast('⚠️ Número de teléfono no válido en WhatsApp Web.');
+          markOutboxFailedInTab(outboxId, 'INVALID_PHONE_NUMBER');
           return;
         }
       }
@@ -1320,8 +1515,9 @@
         dispatched = true;
         clearInterval(activeDispatchInterval);
         activeDispatchInterval = null;
-        dispatchAttachmentsAndTextInActiveChat(attachments, expectedText || composerText, () => {
-          markOutboxCompletedInTab(outboxId);
+        dispatchAttachmentsAndTextInActiveChat(attachments, expectedText || composerText, ok => {
+          if (ok) markOutboxCompletedInTab(outboxId);
+          else markOutboxFailedInTab(outboxId, 'ATTACHMENT_SEND_FAILED');
         });
         return;
       }
@@ -1339,30 +1535,16 @@
           } else if (composer) {
             triggerEnterOnComposer(composer);
           }
-
-          // Verificación de respaldo a los 400ms para asegurar que el mensaje nunca quede en borrador
-          setTimeout(() => {
-            const compAfter = findActiveComposer();
-            const textRemaining = (compAfter?.innerText || '').trim();
-            if (textRemaining.length > 0) {
-              const retryBtn = findSendButton();
-              if (retryBtn) {
-                simulateSafeUserClick(retryBtn);
-              } else if (compAfter) {
-                triggerEnterOnComposer(compAfter);
-              }
-            }
-            showOverlayToast('🚀 Mensaje enviado automáticamente por Zentry Tick Tool (0 marcas de agua)');
-            markOutboxCompletedInTab(outboxId);
-          }, 400);
+          verifySentAndComplete(outboxId, composer, '🚀 Mensaje enviado automáticamente por Zentry Tick Tool (0 marcas de agua)');
         }, 320);
       } else if (composer && (composerText.length > 0 || expectedText)) {
         if (!composerText && expectedText) {
           dispatched = true;
           clearInterval(activeDispatchInterval);
           activeDispatchInterval = null;
-          typeAndSendInActiveChat(expectedText, attachments, () => {
-            markOutboxCompletedInTab(outboxId);
+          typeAndSendInActiveChat(expectedText, attachments, ok => {
+            if (ok) markOutboxCompletedInTab(outboxId);
+            else markOutboxFailedInTab(outboxId, 'COMPOSER_NOT_CLEARED');
           });
         } else if (composerText.length > 0) {
           dispatched = true;
@@ -1375,16 +1557,7 @@
           } else {
             triggerEnterOnComposer(composer);
           }
-          setTimeout(() => {
-            const compAfter = findActiveComposer();
-            if ((compAfter?.innerText || '').trim().length > 0) {
-              const retryBtn2 = findSendButton();
-              if (retryBtn2) simulateSafeUserClick(retryBtn2);
-              else if (compAfter) triggerEnterOnComposer(compAfter);
-            }
-            showOverlayToast('🚀 Mensaje enviado automáticamente (Enter)');
-            markOutboxCompletedInTab(outboxId);
-          }, 400);
+          verifySentAndComplete(outboxId, composer, '🚀 Mensaje enviado automáticamente (Enter)');
         }
       }
     }, 300);
@@ -1398,14 +1571,23 @@
       return;
     }
     const contacts = scrapeWhatsAppAgendaContacts();
+    const identity = getDetectedWhatsAppIdentity();
+    const browserInfo = detectCurrentBrowser();
+    if (!identity.phone) {
+      window.postMessage({ type: 'ZENTRY_WA_IDENTITY_PROBE_REQUEST' }, '*');
+    }
     safeRuntimeSendMessage(
       {
         type: 'TICKTOOL_WA_HEARTBEAT',
-        contacts
+        contacts,
+        identity,
+        sessionPhone: identity.phone || '',
+        browserType: browserInfo.browser,
+        browserLabel: browserInfo.label
       },
       response => {
         // Si ya hay un despacho activo en esta pestaña, NO volver a disparar desde el heartbeat
-        if (isDispatchingInTab) return;
+        if (isTabCurrentlyDispatching()) return;
 
         const inFlight = response?.inFlightDispatch;
         const hasUrlSendParams =
@@ -1418,6 +1600,21 @@
 
         // Solo actuar en el heartbeat si realmente venimos de una recarga por URL (`/send?phone=...`)
         if (hasUrlSendParams && inFlight) {
+          const gate = verifyDispatchAccountGate(
+            inFlight.expectedSenderBrowser,
+            inFlight.expectedSenderPhone
+          );
+          if (!gate.ok) {
+            showOverlayToast(`🛑 ${gate.detail}`);
+            safeRuntimeSendMessage({
+              type: 'TICKTOOL_DISPATCH_BLOCKED_ACCOUNT_GATE',
+              outboxId: inFlight.outboxId,
+              reason: gate.reason,
+              detail: gate.detail
+            });
+            cleanWhatsAppSendUrlParams();
+            return;
+          }
           const normPhone = String(inFlight?.phone || '').replace(/\D/g, '');
           if (normPhone) {
             window.__zentryLastNavigated = {
@@ -1451,12 +1648,21 @@
   if (isExtensionContextValid()) {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       if (!isExtensionContextValid()) return false;
+      if (message?.type === 'TICKTOOL_GET_WA_IDENTITY') {
+        window.postMessage({ type: 'ZENTRY_WA_IDENTITY_PROBE_REQUEST' }, '*');
+        const identity = getDetectedWhatsAppIdentity();
+        const browserInfo = detectCurrentBrowser();
+        sendResponse({ ok: true, identity, browser: browserInfo });
+        return true;
+      }
+
       if (
         message?.type === 'TICKTOOL_COLLECT_WA_CONTACTS' ||
         message?.type === 'TICKTOOL_SCRAPE_CONTACTS_NOW'
       ) {
         const contacts = scrapeWhatsAppAgendaContacts();
-        sendResponse({ contacts });
+        const identity = getDetectedWhatsAppIdentity();
+        sendResponse({ contacts, identity });
         return true;
       }
 
@@ -1464,6 +1670,22 @@
         const payloadData = message.payload || {};
         if (payloadData.status === 'cancelled' || payloadData.campaignStatus === 'paused') {
           sendResponse({ accepted: false, reason: 'CANCELLED_OR_PAUSED' });
+          return true;
+        }
+        // Candado final en la pestaña de WhatsApp Web: validar Criterio 1 (Navegador) + Criterio 2 (Número de Cuenta)
+        const gateCheck = verifyDispatchAccountGate(
+          payloadData.expectedSenderBrowser,
+          payloadData.expectedSenderPhone
+        );
+        if (!gateCheck.ok) {
+          showOverlayToast(`🛑 ${gateCheck.detail}`);
+          safeRuntimeSendMessage({
+            type: 'TICKTOOL_DISPATCH_BLOCKED_ACCOUNT_GATE',
+            outboxId: payloadData.outboxId,
+            reason: gateCheck.reason,
+            detail: gateCheck.detail
+          });
+          sendResponse({ accepted: false, blockedByAccountGate: true, reason: gateCheck.reason, detail: gateCheck.detail });
           return true;
         }
         const {
@@ -1475,9 +1697,14 @@
           mode
         } = message.payload || {};
 
-        // Candado anti-duplicado: si este outboxId ya fue enviado o ya estamos despachando en la pestaña, ignorar
-        if ((outboxId && completedOutboxIds.has(outboxId)) || isDispatchingInTab) {
+        // Candado anti-duplicado: solo deduplicar si ESTE mismo outboxId ya se completó
+        if (outboxId && completedOutboxIds.has(outboxId)) {
           sendResponse({ accepted: true, deduplicated: true });
+          return true;
+        }
+        // Si la pestaña está ocupada enviando OTRO mensaje, responder busy:true (NUNCA descartar silenciosamente)
+        if (isTabCurrentlyDispatching()) {
+          sendResponse({ accepted: false, busy: true, reason: 'TAB_BUSY' });
           return true;
         }
 
@@ -1489,6 +1716,7 @@
         }
 
         isDispatchingInTab = true;
+        dispatchStartedAtMs = Date.now();
         const activePhone = extractActiveChatPhone();
         const activeHeader = extractActiveChatHeaderName();
         const normalizedTarget = String(phone || '').replace(/\D/g, '');
@@ -1500,8 +1728,9 @@
 
         // Caso 1: Ya estamos en el chat de ese contacto -> escribir/adjuntar y enviar directo en ~1 seg
         if (isSameActiveChat && findActiveComposer()) {
-          typeAndSendInActiveChat(cleanText, attachments, () => {
-            markOutboxCompletedInTab(outboxId);
+          typeAndSendInActiveChat(cleanText, attachments, ok => {
+            if (ok) markOutboxCompletedInTab(outboxId);
+            else markOutboxFailedInTab(outboxId, 'COMPOSER_NOT_CLEARED');
           });
           sendResponse({ accepted: true, directComposer: true });
           return true;
@@ -1509,8 +1738,9 @@
 
         // Caso 2: El contacto proviene de la Agenda de WhatsApp Web por nombre (sin número visible)
         if (!normalizedTarget && leadName) {
-          searchAndOpenContactByNameAndSend(leadName, cleanText, outboxId, attachments, () => {
-            markOutboxCompletedInTab(outboxId);
+          searchAndOpenContactByNameAndSend(leadName, cleanText, outboxId, attachments, ok => {
+            if (ok) markOutboxCompletedInTab(outboxId);
+            else markOutboxFailedInTab(outboxId, 'CONTACT_NOT_FOUND');
           });
           sendResponse({ accepted: true, byContactName: true });
           return true;
@@ -1518,39 +1748,28 @@
 
         if (!normalizedTarget) {
           isDispatchingInTab = false;
+          dispatchStartedAtMs = 0;
           sendResponse({ accepted: false });
           return false;
         }
 
-        // Caso 3: Tenemos el teléfono (+51...) -> PRIORIDAD ABSOLUTA AL NÚMERO TELEFÓNICO (Phone-First)
-        // JAMÁS buscar por nombre de lead si tenemos el teléfono, ya que la agenda de WhatsApp puede tener otro nombre
-        // o no estar guardado aún, lo que provocaría abrir y enviar al chat incorrecto.
-        searchAndOpenContactByNameAndSend(
-          normalizedTarget,
-          cleanText,
-          outboxId,
-          attachments,
-          foundAndSent => {
-            if (foundAndSent) {
-              markOutboxCompletedInTab(outboxId);
-            } else {
-              isDispatchingInTab = false;
-              window.__zentryLastNavigated = {
-                phone: normalizedTarget,
-                timestamp: Date.now()
-              };
-              const tempLink = document.createElement('a');
-              tempLink.href = `https://web.whatsapp.com/send?phone=${encodeURIComponent(normalizedTarget)}&text=${encodeURIComponent(cleanText)}`;
-              tempLink.style.display = 'none';
-              document.body.appendChild(tempLink);
-              tempLink.click();
-              document.body.removeChild(tempLink);
-              waitForSendButtonAndDispatch(outboxId, cleanText, attachments, normalizedTarget, leadName);
-            }
-          }
-        );
+        // Caso 3: Tenemos el teléfono (+51...) -> Ir directo por enlace SPA `/send?phone=...&text=...`
+        // (Evita perder 4s-14min buscando en la barra lateral contactos nuevos que aún no tienen chat)
+        isDispatchingInTab = false;
+        dispatchStartedAtMs = 0;
+        window.__zentryLastNavigated = {
+          phone: normalizedTarget,
+          timestamp: Date.now()
+        };
+        const tempLink = document.createElement('a');
+        tempLink.href = `https://web.whatsapp.com/send?phone=${encodeURIComponent(normalizedTarget)}&text=${encodeURIComponent(cleanText)}`;
+        tempLink.style.display = 'none';
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+        waitForSendButtonAndDispatch(outboxId, cleanText, attachments, normalizedTarget, leadName);
 
-        sendResponse({ accepted: true, fastSpaOrUrlFallback: true });
+        sendResponse({ accepted: true, directPhoneUrlSpa: true });
         return true;
       }
       return false;
@@ -2302,6 +2521,7 @@
   // se detengan todos los timers/observers antiguos sin lanzar 'Extension context invalidated'.
   window.__zentryTickToolCleanup = () => {
     try {
+      window.removeEventListener('message', waIdentityReportListener);
       clearInterval(heartbeatIntervalId);
       clearInterval(overlayIntervalId);
       if (activeDispatchInterval) clearInterval(activeDispatchInterval);

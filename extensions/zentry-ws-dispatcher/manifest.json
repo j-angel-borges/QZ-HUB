@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Zentry Tick Tool — WhatsApp Campaign Dispatcher",
   "short_name": "Tick Tool WS",
-  "version": "1.4.0",
-  "description": "Motor despachador ultra-liviano de campañas con archivos adjuntos (Imágenes, PDF, Video), envíos individuales con agenda de contactos y árboles de follow-up en WhatsApp Web para ZentryOS & QZ-Hub. Cero marcas de agua, jitter anti-baneo y parada automática por respuesta.",
+  "version": "1.5.0",
+  "description": "Motor despachador multi-navegador (Chrome/Edge) con doble validación de navegador y cuenta WhatsApp Web, archivos adjuntos y árboles de follow-up para ZentryOS & QZ-Hub.",
   "permissions": [
     "storage",
     "unlimitedStorage",
@@ -19,8 +19,8 @@
     "https://qz-hub-app.firebaseapp.com/*",
     "https://quarz-group.web.app/*",
     "https://quarz-group.firebaseapp.com/*",
-    "https://zentry-prospecc.web.app/*",
-    "https://zentry-prospecc.firebaseapp.com/*",
+    "https://zentry-erp.web.app/*",
+    "https://zentry-erp.firebaseapp.com/*",
     "https://zentry-prospect.web.app/*",
     "https://zentry-prospect.firebaseapp.com/*",
     "https://zentryos.web.app/*",
@@ -44,6 +44,16 @@
         "https://web.whatsapp.com/*"
       ],
       "js": [
+        "main-world-bridge.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
         "content.js"
       ],
       "run_at": "document_idle"
@@ -55,6 +65,8 @@
         "https://qz-hub-app.firebaseapp.com/*",
         "https://quarz-group.web.app/*",
         "https://quarz-group.firebaseapp.com/*",
+        "https://zentry-erp.web.app/*",
+        "https://zentry-erp.firebaseapp.com/*",
         "https://zentry-prospecc.web.app/*",
         "https://zentry-prospecc.firebaseapp.com/*",
         "https://zentry-prospect.web.app/*",

@@ -8,6 +8,10 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const browserBadge = document.getElementById('browserBadge');
+  const browserLabelText = document.getElementById('browserLabelText');
+  const expectedAccountLabel = document.getElementById('expectedAccountLabel');
+  const gateAlertBox = document.getElementById('gateAlertBox');
   const waConnectionBadge = document.getElementById('waConnectionBadge');
   const waConnectionText = document.getElementById('waConnectionText');
   const activeCampaignLabel = document.getElementById('activeCampaignLabel');
@@ -31,17 +35,55 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderState(state) {
     if (!state) return;
 
-    // 1. Estado de conexión con WhatsApp Web
-    if (state.waConnected) {
+    // 1. Criterio 1 (Navegador) + Criterio 2 (Cuenta Asignada vs Detectada)
+    const browserLabel = state.browserLabel || 'Navegador';
+    if (browserLabelText) browserLabelText.textContent = browserLabel;
+    if (browserBadge) {
+      browserBadge.className =
+        state.browserType === 'chrome' || state.browserType === 'edge'
+          ? 'status-pill browser-pill'
+          : 'status-pill blocked';
+    }
+    if (expectedAccountLabel) {
+      expectedAccountLabel.textContent = state.expectedPhoneDisplay
+        ? `${state.expectedPhoneDisplay}`
+        : 'Sin cuenta asignada';
+    }
+
+    if (state.verificationStatus === 'verified') {
       waConnectionBadge.className = 'status-pill connected';
-      waConnectionText.textContent = 'WhatsApp Web Conectado';
+      waConnectionText.textContent = `✓ ${state.sessionPhoneDisplay || state.expectedPhoneDisplay}`;
+      if (gateAlertBox) {
+        gateAlertBox.className = 'gate-alert';
+        gateAlertBox.textContent = '';
+      }
+    } else if (state.verificationStatus === 'mismatch' || state.verificationStatus === 'unsupported_browser') {
+      waConnectionBadge.className = 'status-pill blocked';
+      waConnectionText.textContent = state.sessionPhoneDisplay
+        ? `🛑 ${state.sessionPhoneDisplay}`
+        : '🛑 Cuenta Incorrecta';
+      if (gateAlertBox) {
+        gateAlertBox.className = 'gate-alert visible';
+        gateAlertBox.textContent = `🛑 ${state.verificationReason || 'Bloqueo anti-cruce activo.'}`;
+      }
+    } else if (state.waConnected) {
+      waConnectionBadge.className = 'status-pill disconnected';
+      waConnectionText.textContent = '⏳ Detectando número...';
+      if (gateAlertBox) {
+        gateAlertBox.className = 'gate-alert';
+        gateAlertBox.textContent = '';
+      }
     } else {
       waConnectionBadge.className = 'status-pill disconnected';
       waConnectionText.textContent = 'WhatsApp Web No Abierto';
+      if (gateAlertBox) {
+        gateAlertBox.className = 'gate-alert';
+        gateAlertBox.textContent = '';
+      }
     }
 
     // 2. Campaña Activa
-    activeCampaignLabel.textContent = state.activeCampaignName || 'Campaña Activa QZ-Hub';
+    activeCampaignLabel.textContent = state.activeCampaignName || 'Sin campaña activa';
 
     // 3. Lote en Progreso (X/35)
     const sentToday = Number(state.dailyDispatchedCount) || 0;
@@ -58,9 +100,13 @@ document.addEventListener('DOMContentLoaded', () => {
       lastJitterLabel.textContent = 'Jitter: 45s-110s';
     }
 
-    // 4. Conteo de estados en `whatsapp_outbox`
+    // 4. Conteo de estados en `whatsapp_outbox` (pendientes filtrados por este navegador)
     const queue = Array.isArray(state.outboxQueue) ? state.outboxQueue : [];
-    countPending.textContent = queue.filter(i => i.status === 'pending').length;
+    const thisBrowserPending =
+      typeof state.pendingForThisBrowserCount === 'number'
+        ? state.pendingForThisBrowserCount
+        : queue.filter(i => i.status === 'pending').length;
+    countPending.textContent = thisBrowserPending;
     countDispatched.textContent = queue.filter(i => i.status === 'dispatched').length;
     countReplied.textContent = queue.filter(i => i.status === 'replied').length;
     countCancelled.textContent = queue.filter(i => i.status === 'cancelled').length;
@@ -103,26 +149,37 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   syncFirestoreBtn.addEventListener('click', () => {
-    footerStatusText.textContent = 'Sincronizando whatsapp_outbox desde Firestore...';
+    footerStatusText.textContent = 'Sincronizando cola...';
     chrome.runtime.sendMessage({ type: 'TICKTOOL_SYNC_NOW' }, response => {
       if (response && response.state) {
         renderState(response.state);
-        footerStatusText.textContent = `✅ Sincronizados ${response.count || 0} registros desde Firestore.`;
+        if (response.source === 'web') {
+          footerStatusText.textContent = `✅ Sincronizados ${response.count || 0} registros en vivo desde zentry-erp.web.app.`;
+        } else if (response.firestoreError) {
+          footerStatusText.textContent = `⚠️ Cuota diaria Firebase (${response.firestoreError}). Abre zentry-erp.web.app para sincronizar en vivo.`;
+        } else {
+          footerStatusText.textContent = `✅ Sincronizados ${response.count || 0} registros desde zentryos.`;
+        }
       }
     });
   });
 
   dispatchNextBtn.addEventListener('click', () => {
-    footerStatusText.textContent = 'Despachando siguiente mensaje limpio en WhatsApp Web...';
+    footerStatusText.textContent = 'Verificando navegador y cuenta antes de despachar...';
     chrome.runtime.sendMessage({ type: 'TICKTOOL_DISPATCH_NEXT_NOW' }, response => {
       if (response && response.state) {
         renderState(response.state);
+      }
+      if (response && response.blockedByAccountGate) {
+        footerStatusText.textContent = `🛑 ${response.detail || 'Bloqueado por verificación de cuenta.'}`;
+      } else if (response && !response.ok && response.reason === 'NO_READY_ITEMS') {
+        footerStatusText.textContent = 'Sin mensajes pendientes listos para este navegador.';
       }
     });
   });
 
   openHubBtn.addEventListener('click', () => {
-    chrome.tabs.create({ url: 'https://hub.quarz.online/#prospeccion' });
+    chrome.tabs.create({ url: 'https://zentry-erp.web.app/' });
   });
 
   refreshStatus();
