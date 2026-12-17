@@ -92,6 +92,22 @@
             '*'
           );
         });
+      } else if (type === 'ZENTRY_SYNC_SENDER_CONFIG' || type === 'ZENTRY_SYNC_OPERATOR_CONFIG') {
+        safeRuntimeSendMessage(
+          {
+            type: 'TICKTOOL_SYNC_SENDER_CONFIG',
+            payload: payload || event.data
+          },
+          response => {
+            window.postMessage(
+              {
+                type: 'ZENTRY_TICKTOOL_STATUS_UPDATED',
+                state: response?.state || null
+              },
+              '*'
+            );
+          }
+        );
       } else if (type === 'ZENTRY_TICKTOOL_SCRAPE_CONTACTS') {
         safeRuntimeSendMessage({ type: 'TICKTOOL_SCRAPE_CONTACTS_NOW' }, response => {
           window.postMessage(
@@ -1785,6 +1801,34 @@
     return match ? match[1] : null;
   }
 
+  function parsePrePlainTextTimestamp(rawAttr) {
+    if (!rawAttr || typeof rawAttr !== 'string') return 0;
+    const match = rawAttr.match(/\[(\d{1,2}):(\d{2})(?:\s*(a\.?\s*m\.?|p\.?\s*m\.?|AM|PM))?,\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})\]/i);
+    if (!match) return 0;
+    let hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const meridiem = (match[3] || '').toLowerCase().replace(/[\s.]/g, '');
+    const p1 = Number(match[4]);
+    const p2 = Number(match[5]);
+    let year = Number(match[6]);
+    if (year < 100) year += 2000;
+    if (meridiem === 'pm' && hours < 12) hours += 12;
+    if (meridiem === 'am' && hours === 12) hours = 0;
+    const day = p2 > 12 ? p2 : p1;
+    const month = p2 > 12 ? p1 : p2;
+    const dt = new Date(year, month - 1, day, hours, minutes, 0, 0);
+    return Number.isNaN(dt.getTime()) ? 0 : dt.getTime();
+  }
+
+  function extractInboundMessageText(node) {
+    if (!node) return '';
+    const textEl =
+      node.querySelector('span.selectable-text.copyable-text') ||
+      node.querySelector('span.selectable-text') ||
+      node.querySelector('div.copyable-text span[dir="ltr"], div.copyable-text span[dir="auto"]');
+    return String(textEl?.innerText || textEl?.textContent || '').trim();
+  }
+
   function inspectInboundMessages() {
     if (!isExtensionContextValid()) return;
     const inboundNodes = document.querySelectorAll('div.message-in, div[data-id^="false_"]');
@@ -1799,12 +1843,19 @@
 
       const senderPhone = extractPhoneFromDataId(dataId);
       const chatTitle = extractActiveChatHeaderName();
+      const copyable = node.querySelector('[data-pre-plain-text]') || node.closest('[data-pre-plain-text]');
+      const prePlainText = copyable?.getAttribute('data-pre-plain-text') || '';
+      const parsedTs = parsePrePlainTextTimestamp(prePlainText);
+      const replyText = extractInboundMessageText(node);
 
       if (senderPhone || chatTitle) {
         safeRuntimeSendMessage({
           type: 'TICKTOOL_INBOUND_REPLY',
           phone: senderPhone || chatTitle,
-          leadName: chatTitle
+          leadName: chatTitle,
+          text: replyText,
+          messageId: dataId,
+          timestamp: parsedTs || Date.now()
         });
       }
     });
