@@ -2975,7 +2975,7 @@ const renderers = {
             </a>
 
             <!-- 2. Slides - DEMO -->
-            <a href="https://demobook.quarz.online/" target="_blank" rel="noopener noreferrer" class="demobook-card-link">
+            <a href="https://z-slides.web.app/" target="_blank" rel="noopener noreferrer" class="demobook-card-link">
               <div class="demobook-card-minimal glass-panel">
                 <div class="demobook-card-content">
                   <div class="demobook-card-icon-wrapper" style="background: rgba(16, 185, 129, 0.1); color: #059669;">
@@ -3353,7 +3353,7 @@ const renderers = {
               </div>
 
               <div class="precierre-actions-bar" style="margin-top: 14px;">
-                <a href="https://demobook.quarz.online/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size: 12px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+                <a href="https://z-slides.web.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size: 12px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
                   <span>🚀 Probar en Diapositivas Interactivas (Slide 4)</span>
                 </a>
               </div>
