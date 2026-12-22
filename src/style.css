@@ -33,6 +33,34 @@
   --success-glow: rgba(194, 244, 231, 0.35);
   --neutral-grey: #4a5160;
   --purple-zentry: #533b87;
+
+  /* Responsive Viewport, Safe-Area & Layout Tokens */
+  --app-height: 100vh;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --topbar-h: 56px;
+  --bottombar-h: 0px;
+  --sidebar-w: 260px;
+
+  /* Semantic Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 100;
+  --z-topbar: 200;
+  --z-fab: 300;
+  --z-sidebar-backdrop: 1040;
+  --z-sidebar: 1050;
+  --z-dropdown: 1100;
+  --z-modal-backdrop: 2000;
+  --z-modal: 2100;
+  --z-toast: 3000;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --app-height: 100dvh;
+  }
 }
 
 * {
@@ -71,8 +99,10 @@ body[data-module="zentry"] .sidebar-nav .nav-link.active {
 /* Layout Notion */
 .notion-layout {
   display: flex;
-  height: 100vh;
-  width: 100vw;
+  height: var(--app-height);
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
 }
 
 /* Sidebar */
@@ -1332,7 +1362,7 @@ body[data-module="zentry"] .workspace-banner {
 .brick-wall-wrapper {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 140px);
+  height: calc(var(--app-height) - 140px);
   width: 100%;
   border-radius: 16px;
   background: var(--surface-light);
@@ -1488,7 +1518,7 @@ body[data-module="zentry"] .workspace-banner {
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100vh;
+  height: var(--app-height);
   background-color: rgba(74, 81, 96, 0.2);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -1586,7 +1616,7 @@ body[data-module="zentry"] .workspace-banner {
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100vh;
+  height: var(--app-height);
   background-color: rgba(74, 81, 96, 0.3);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -2330,7 +2360,7 @@ body[data-module="zentry"] .workspace-banner {
 .espacio-personal-layout {
   display: block;
   padding: 0 8px;
-  min-height: calc(100vh - 120px);
+  min-height: calc(var(--app-height) - 120px);
 }
 
 .espacio-personal-header {
@@ -5573,7 +5603,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: calc(100vh - 270px);
+  min-height: calc(var(--app-height) - 270px);
   height: 650px;
   background: #0a0e17;
   border: 1px solid rgba(245, 158, 11, 0.25);
@@ -5691,7 +5721,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
     justify-content: flex-start;
   }
   .terminal-frame-container {
-    min-height: calc(100vh - 320px);
+    min-height: calc(var(--app-height) - 320px);
     height: 500px;
   }
 }
@@ -6875,7 +6905,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
 .journal-fullpage-container {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 40px);
+  height: calc(var(--app-height) - 40px);
   max-width: 1400px;
   margin: 0 auto;
   gap: 12px;
@@ -10068,16 +10098,16 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
 
 .workspace.repertorio-view-active {
   overflow: hidden !important;
-  height: 100vh !important;
-  max-height: 100vh !important;
+  height: var(--app-height) !important;
+  max-height: var(--app-height) !important;
   padding-top: 0 !important;
 }
 
 .workspace.repertorio-view-active.scrollable-repertorio {
   overflow-y: auto !important;
   overflow-x: hidden !important;
-  height: 100vh !important;
-  max-height: 100vh !important;
+  height: var(--app-height) !important;
+  max-height: var(--app-height) !important;
   padding-top: 0 !important;
 }
 
@@ -12794,7 +12824,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 190px);
+  max-height: calc(var(--app-height) - 190px);
 }
 
 .custom-summary-header {
@@ -17831,4 +17861,237 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11px;
   color: #64748b;
   line-height: 1.5;
+}
+
+
+/* ==========================================================================
+   RESPONSIVE, CROSS-BROWSER & LAYERING HARDENING (QZ-HUB)
+   - Safe-area insets (iOS Notch / Dynamic Island / Home Indicator / PWA)
+   - Dynamic viewport height (100dvh via --app-height)
+   - Semantic z-index hierarchy (prevents bar & modal collisions)
+   - Cross-browser scrollbars & overscroll containment (Safari / Firefox / Chrome)
+   ========================================================================== */
+
+html {
+  height: var(--app-height);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  height: var(--app-height);
+  overscroll-behavior: none;
+}
+
+/* Prevent horizontal overflow without breaking position: sticky */
+.main-content,
+.workspace-content,
+.view-container {
+  min-width: 0;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Firefox + WebKit consistent thin scrollbars */
+.sidebar-nav,
+.main-content,
+.kanban-board,
+.modal-content,
+.modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.22) transparent;
+}
+
+/* Safe-area protection for fixed/full-height navigation & bars */
+.sidebar {
+  z-index: var(--z-sidebar);
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  overscroll-behavior: contain;
+}
+
+.sidebar-backdrop {
+  z-index: var(--z-sidebar-backdrop);
+  touch-action: none;
+}
+
+.topbar,
+.mobile-header,
+.view-topbar {
+  z-index: var(--z-topbar);
+  padding-top: max(8px, var(--safe-top));
+}
+
+/* Prevent modals & overlays from colliding with sidebar or being clipped by viewport */
+.modal-overlay,
+.modal-backdrop {
+  z-index: var(--z-modal-backdrop);
+  overscroll-behavior: contain;
+  padding:
+    max(12px, var(--safe-top))
+    max(12px, var(--safe-right))
+    max(12px, var(--safe-bottom))
+    max(12px, var(--safe-left));
+}
+
+.modal-content,
+.modal-dialog,
+.modal-card {
+  z-index: var(--z-modal);
+  max-height: calc(var(--app-height) - 24px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Prevent flex/grid children from overflowing horizontally on narrow screens */
+.card,
+.kanban-card,
+.task-card,
+.bento-card {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Mobile & Tablet Breakpoints (<= 1024px) */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-w: min(86vw, 300px);
+  }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    max-width: 86vw;
+  }
+}
+
+/* Mobile Breakpoint (<= 640px) */
+@media (max-width: 640px) {
+  /* Prevent iOS Safari forced auto-zoom when focusing inputs */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Ensure scrollable views have breathing room above safe-area / bottom bars */
+  .main-content,
+  .view-container {
+    padding-bottom: calc(24px + var(--bottombar-h) + var(--safe-bottom));
+  }
+
+  /* Horizontal scroll containers (tables, filter bars, Kanban) */
+  .kanban-board,
+  .table-responsive,
+  .filters-bar {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+}
+
+/* Touch Device Ergonomics (Apple HIG / Material min touch targets) */
+@media (pointer: coarse) {
+  .sidebar-header-toggle-btn,
+  .nav-link,
+  .modal-close,
+  .close-btn {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+/* Landscape Mobile Protection (e.g. phones rotated horizontally) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .modal-content,
+  .modal-dialog,
+  .modal-card {
+    max-height: calc(var(--app-height) - 16px);
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+
+/* ==========================================================================
+   ZENTRY OFFICIAL LOGO ICONS & iOS SIDEBAR MENU FIX
+   ========================================================================== */
+.zentry-logo-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  border-radius: 5px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.zentry-logo-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+  padding: 2px;
+}
+
+/* Fix iOS / Mobile Sidebar Toggle Overlap (beats desktop .notion-layout.sidebar-collapsed specificity) */
+@media (max-width: 768px) {
+  #sidebar-toggle,
+  .sidebar-toggle-btn,
+  .notion-layout.sidebar-collapsed .sidebar-toggle-btn,
+  .notion-layout.sidebar-collapsed #sidebar-toggle,
+  .workspace.repertorio-view-active #sidebar-toggle {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .mobile-header-bar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: var(--z-topbar) !important;
+    padding-top: calc(10px + var(--safe-top)) !important;
+    min-height: calc(52px + var(--safe-top));
+  }
+
+  /* Ensure mobile drawer works cleanly even if .sidebar-collapsed is present */
+  .notion-layout.sidebar-collapsed .sidebar,
+  .sidebar {
+    margin-left: 0 !important;
+    opacity: 1 !important;
+    z-index: var(--z-sidebar) !important;
+    padding-top: var(--safe-top) !important;
+    padding-bottom: var(--safe-bottom) !important;
+  }
+
+  .notion-layout.sidebar-mobile-open .sidebar {
+    transform: translateX(0) !important;
+    pointer-events: auto !important;
+  }
+
+  .notion-layout:not(.sidebar-mobile-open) .sidebar {
+    transform: translateX(-100%) !important;
+    pointer-events: none !important;
+  }
+
+  .sidebar-backdrop {
+    z-index: var(--z-sidebar-backdrop) !important;
+  }
+
+  .notion-layout.sidebar-mobile-open .sidebar-backdrop {
+    display: block !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
 }

@@ -1969,16 +1969,42 @@
     if (!headerName && !jidPhone) return;
 
     const disappearingMessages = detectDisappearingMessagesInMain(mainEl);
-    const msgNodes = Array.from(mainEl.querySelectorAll('div.message-in, div.message-out')).slice(-30);
+    let msgNodes = Array.from(mainEl.querySelectorAll('div.message-in, div.message-out'));
+    if (msgNodes.length === 0) {
+      msgNodes = Array.from(mainEl.querySelectorAll('[role="row"]')).filter(r =>
+        Boolean(r.querySelector('[data-pre-plain-text]') || r.getAttribute('data-id') || r.querySelector('[data-id]'))
+      );
+    }
+    msgNodes = msgNodes.slice(-30);
+
+    const cleanNormHeader = headerName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
     const messages = msgNodes.map(node => {
-      const direction = node.classList.contains('message-out') ? 'outbound' : 'inbound';
+      const copyable = node.querySelector('[data-pre-plain-text]') || node.closest('[data-pre-plain-text]');
+      const prePlainText = copyable?.getAttribute('data-pre-plain-text') || '';
+      let direction = 'inbound';
+      if (
+        node.classList.contains('message-out') ||
+        node.querySelector('.message-out, [data-icon="tail-out"], [data-icon="msg-check"], [data-icon="msg-dblcheck"], [data-icon="msg-time"]')
+      ) {
+        direction = 'outbound';
+      } else if (
+        node.classList.contains('message-in') ||
+        node.querySelector('.message-in, [data-icon="tail-in"]')
+      ) {
+        direction = 'inbound';
+      } else if (prePlainText && cleanNormHeader) {
+        const senderMatch = prePlainText.match(/\]\s*(.+?):\s*$/);
+        if (senderMatch) {
+          const senderClean = senderMatch[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+          direction = senderClean === cleanNormHeader ? 'inbound' : 'outbound';
+        }
+      }
       const dataId =
         node.getAttribute('data-id') ||
         node.closest('[data-id]')?.getAttribute('data-id') ||
         '';
-      const copyable = node.querySelector('[data-pre-plain-text]') || node.closest('[data-pre-plain-text]');
-      const prePlainText = copyable?.getAttribute('data-pre-plain-text') || '';
+
       const timestamp = parsePrePlainTextTimestamp(prePlainText);
       const text = extractInboundMessageText(node);
       const hasMedia = extractMessageHasMedia(node);
@@ -2355,7 +2381,7 @@
     const openHubBtn = bar.querySelector('#ztt-wa-open-qzhub');
     if (openHubBtn) {
       openHubBtn.addEventListener('click', () => {
-        window.open('https://qz-hub-app.web.app/#prospeccion', '_blank');
+        window.open('https://qzhub.web.app/#prospeccion', '_blank');
       });
     }
   }

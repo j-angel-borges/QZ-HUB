@@ -15,8 +15,8 @@
     "https://web.whatsapp.com/*",
     "https://firestore.googleapis.com/*",
     "https://hub.quarz.online/*",
-    "https://qz-hub-app.web.app/*",
-    "https://qz-hub-app.firebaseapp.com/*",
+    "https://qzhub.web.app/*",
+    "https://qzhub.firebaseapp.com/*",
     "https://quarz-group.web.app/*",
     "https://quarz-group.firebaseapp.com/*",
     "https://zentry-erp.web.app/*",
@@ -61,8 +61,8 @@
     {
       "matches": [
         "https://hub.quarz.online/*",
-        "https://qz-hub-app.web.app/*",
-        "https://qz-hub-app.firebaseapp.com/*",
+        "https://qzhub.web.app/*",
+        "https://qzhub.firebaseapp.com/*",
         "https://quarz-group.web.app/*",
         "https://quarz-group.firebaseapp.com/*",
         "https://zentry-erp.web.app/*",

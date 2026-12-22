@@ -2463,7 +2463,7 @@ const renderers = {
                 </a>
 
                 <a href="#backlog/zentry" class="dropdown-board-item zentry-item">
-                  <span class="dropdown-zentry-badge">Z</span>
+                  <span class="dropdown-zentry-badge"><img src="/assets/zentry/zentry_logo_192.png" alt="Zentry" class="zentry-logo-badge-img" /></span>
                   <div class="dropdown-item-info">
                     <strong>Tablero ZENTRY</strong>
                     <small>Roadmap comercial, MVP y prospectos</small>
@@ -2491,12 +2491,7 @@ const renderers = {
               </div>
             </div>
 
-            <!-- 2. SPRINTER: HERRAMIENTA DE 3 DÍAS INTERCONECTADA -->
-            <div class="sprinter-mount" id="sprinter-mount">
-              ${renderSprinterCardHTML()}
-            </div>
-
-            <!-- 3. BANCO DE IDEAS (GOOGLE KEEP) -->
+            <!-- 2. BANCO DE IDEAS (GOOGLE KEEP) -->
             <div class="keep-entry-mount" id="keep-entry-mount">
               ${renderKeepEntryCardHTML()}
             </div>
@@ -2526,9 +2521,6 @@ const renderers = {
           }
         });
       }
-
-      // Eventos de Sprinter
-      setupSprinterEvents(container);
 
       // Eventos de Bio-Tracker
       setupHabitTrackerEvents(container);
@@ -2792,7 +2784,7 @@ const renderers = {
 
     let html = `
       <div class="markdown-body">
-        <h2>☄️ Sistema de Marca: ZentryOS (Producto Flagship)</h2>
+        <h2 style="display:flex;align-items:center;gap:10px;"><img src="/assets/zentry/zentry_logo_192.png" alt="Zentry" class="zentry-logo-icon" style="width:28px;height:28px;" /> Sistema de Marca: ZentryOS (Producto Flagship)</h2>
         <p>Paleta gráfica oficial del ecosistema de gobernanza activa, launcher Android y PWA ZentryOS. Haz clic en cualquier tarjeta para copiar su código HEX.</p>
         <div class="color-swatch-grid">
     `;
@@ -3204,7 +3196,7 @@ const renderers = {
             <div class="demobook-card-minimal glass-panel" style="padding: 22px 24px; border-radius: 14px; border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff;">
               <div class="demobook-card-content" style="gap: 16px;">
                 <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
-                  ☄️
+                  <img src="/assets/zentry/zentry_logo_192.png" alt="ZentryOS" style="width: 28px; height: 28px; object-fit: contain; border-radius: 6px;" />
                 </div>
                 <div>
                   <div class="demobook-card-title" style="font-size: 15.5px; margin-bottom: 3px; color: #0f172a;">ZentryOS Web</div>

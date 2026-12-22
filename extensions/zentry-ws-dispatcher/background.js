@@ -1575,8 +1575,8 @@ async function reinjectContentScriptIntoOpenTabs() {
       url: [
         'https://web.whatsapp.com/*',
         'https://hub.quarz.online/*',
-        'https://qz-hub-app.web.app/*',
-        'https://qz-hub-app.firebaseapp.com/*',
+        'https://qzhub.web.app/*',
+        'https://qzhub.firebaseapp.com/*',
         'https://quarz-group.web.app/*',
         'https://quarz-group.firebaseapp.com/*',
         'https://zentry-erp.web.app/*',
