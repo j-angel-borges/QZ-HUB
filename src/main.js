@@ -27,6 +27,7 @@ function processLocalSsotQuery(query) {
 
 import { manifestMarkdown, circadianoMarkdown, metricasMarkdown, dispositivosData } from './herramientas-data.js';
 import './style.css';
+import './styles/wt-copy.css';
 import db from './ssot-db.json';
 import {
   renderProtocoloPreviewHTML,
@@ -2439,10 +2440,9 @@ const renderers = {
                 </div>
                 <div class="hero-card-content">
                   <h3 class="hero-card-title">TIMEBLOCKING</h3>
-                  <p class="hero-card-desc">Timeblocking diario, 3 indispensables M.I.T. y rutina circadiana.</p>
                 </div>
               </div>
-              <button type="button" class="btn-hero-enter">Entrar a Timeblocking</button>
+              <button type="button" class="btn-hero-enter">Abrir</button>
             </a>
 
             <!-- RECUADRO 2: BIO-TRACKER GAMIFICADO (CON HISTORIAL & SVGS) -->
@@ -2460,11 +2460,10 @@ const renderers = {
                   <span class="consolidated-single-icon">🗂️</span>
                 </div>
                 <div class="consolidated-header-text">
-                  <h4 class="consolidated-title">TABLEROS DE TRABAJO</h4>
-                  <p class="consolidated-subtitle">Quarz • Zentry • Personal • Global</p>
+                  <h4 class="consolidated-title">TABLEROS</h4>
                 </div>
                 <button type="button" class="btn-toggle-boards">
-                  <span>Ver Tableros</span>
+                  <span>Ver</span>
                   <span class="dropdown-chevron">▼</span>
                 </button>
               </div>
@@ -2474,8 +2473,7 @@ const renderers = {
                 <a href="#backlog/quarz" class="dropdown-board-item quarz-item">
                   <img src="/assets/quarz/QUARZ_3D_Cuarzo_Vertical_QZ-removebg-preview.png" alt="QUARZ" class="dropdown-item-icon-img" style="width: 20px; height: 20px; max-width: 20px; max-height: 20px; object-fit: contain;" />
                   <div class="dropdown-item-info">
-                    <strong>Tablero QUARZ</strong>
-                    <small>Gobernanza de holding y decisiones estratégicas</small>
+                    <strong>QUARZ</strong>
                   </div>
                   <span class="dropdown-arrow">➔</span>
                 </a>
@@ -2483,8 +2481,7 @@ const renderers = {
                 <a href="#backlog/zentry" class="dropdown-board-item zentry-item">
                   <span class="dropdown-zentry-badge"><img src="/assets/zentry/zentry_logo_192.png" alt="Zentry" class="zentry-logo-badge-img" /></span>
                   <div class="dropdown-item-info">
-                    <strong>Tablero ZENTRY</strong>
-                    <small>Roadmap comercial, MVP y prospectos</small>
+                    <strong>ZENTRY</strong>
                   </div>
                   <span class="dropdown-arrow">➔</span>
                 </a>
@@ -2492,8 +2489,7 @@ const renderers = {
                 <a href="#backlog/personal-board" class="dropdown-board-item personal-item">
                   <span class="dropdown-personal-badge">👤</span>
                   <div class="dropdown-item-info">
-                    <strong>Tablero PERSONAL</strong>
-                    <small>Tareas individuales, notas y objetivos personales</small>
+                    <strong>PERSONAL</strong>
                   </div>
                   <span class="dropdown-arrow">➔</span>
                 </a>
@@ -2501,8 +2497,7 @@ const renderers = {
                 <a href="#backlog/global" class="dropdown-board-item global-item">
                   <span class="dropdown-global-badge" style="font-size: 16px;">🌐</span>
                   <div class="dropdown-item-info">
-                    <strong>Tablero GLOBAL</strong>
-                    <small>Vista consolidada con todas las tareas y objetivos</small>
+                    <strong>GLOBAL</strong>
                   </div>
                   <span class="dropdown-arrow">➔</span>
                 </a>
@@ -2759,7 +2754,7 @@ const renderers = {
 
     document.getElementById('page-banner').style.background = 'linear-gradient(135deg, #fef9c3 0%, #fef08a 50%, #fef3c7 100%)';
     document.getElementById('page-icon').textContent = '💡';
-    document.getElementById('page-title').textContent = 'Banco de Ideas (Google Keep)';
+    document.getElementById('page-title').textContent = 'Banco de Ideas';
     document.getElementById('properties-block').style.display = 'none';
 
     const container = document.getElementById('workspace-content');
@@ -3185,24 +3180,22 @@ const renderers = {
     const container = document.getElementById('workspace-content');
     container.innerHTML = `
       <div class="demobook-minimal-container">
-        <div style="margin-bottom: 20px;">
-          <h2 style="font-family: var(--font-family-title); font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 6px 0;">Plataformas & Portales ZentryOS</h2>
-          <p style="font-size: 13px; color: #64748b; margin: 0;">Accesos directos a los entornos web, consolas de administración y dashboards del ecosistema ZentryOS.</p>
+        <div class="wt-section-header">
+          <h2 style="font-family: var(--font-family-title); font-size: 20px; font-weight: 700; color: #0f172a; margin: 0;">Plataformas & Portales ZentryOS</h2>
         </div>
 
         <div class="demobook-grid">
           
           <!-- 1. ZENTRY PARENT DASHBOARD -->
           <a href="https://zentry-parent-dashboard.vercel.app/" target="_blank" rel="noopener noreferrer" class="demobook-card-link">
-            <div class="demobook-card-minimal glass-panel" style="padding: 22px 24px; border-radius: 14px; border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff;">
-              <div class="demobook-card-content" style="gap: 16px;">
-                <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
+            <div class="demobook-card-minimal glass-panel wt-compact-card">
+              <div class="demobook-card-content" style="gap: 14px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
                   🛡️
                 </div>
                 <div>
-                  <div class="demobook-card-title" style="font-size: 15.5px; margin-bottom: 3px; color: #0f172a;">Zentry Parent Dashboard</div>
+                  <div class="demobook-card-title" style="font-size: 15px; margin-bottom: 2px; color: #0f172a;">Zentry Parent Dashboard</div>
                   <div style="font-size: 11.5px; color: #3b82f6; font-family: monospace;">zentry-parent-dashboard.vercel.app</div>
-                  <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Portal de supervisión y control parental para tutores.</div>
                 </div>
               </div>
               <span class="demobook-card-arrow" style="font-size: 16px; margin-left: 10px;">➔</span>
@@ -3211,15 +3204,14 @@ const renderers = {
 
           <!-- 2. ZENTRYOS WEB -->
           <a href="https://zentryos.web.app/" target="_blank" rel="noopener noreferrer" class="demobook-card-link">
-            <div class="demobook-card-minimal glass-panel" style="padding: 22px 24px; border-radius: 14px; border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff;">
-              <div class="demobook-card-content" style="gap: 16px;">
-                <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
-                  <img src="/assets/zentry/zentry_logo_192.png" alt="ZentryOS" style="width: 28px; height: 28px; object-fit: contain; border-radius: 6px;" />
+            <div class="demobook-card-minimal glass-panel wt-compact-card">
+              <div class="demobook-card-content" style="gap: 14px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                  <img src="/assets/zentry/zentry_logo_192.png" alt="ZentryOS" style="width: 26px; height: 26px; object-fit: contain; border-radius: 6px;" />
                 </div>
                 <div>
-                  <div class="demobook-card-title" style="font-size: 15.5px; margin-bottom: 3px; color: #0f172a;">ZentryOS Web</div>
+                  <div class="demobook-card-title" style="font-size: 15px; margin-bottom: 2px; color: #0f172a;">ZentryOS Web</div>
                   <div style="font-size: 11.5px; color: #10b981; font-family: monospace;">zentryos.web.app</div>
-                  <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Web App principal y entorno launcher de ZentryOS.</div>
                 </div>
               </div>
               <span class="demobook-card-arrow" style="font-size: 16px; margin-left: 10px;">➔</span>
@@ -3228,15 +3220,14 @@ const renderers = {
 
           <!-- 3. ZENTRYOS ADMIN -->
           <a href="https://zentryos-admin.web.app/" target="_blank" rel="noopener noreferrer" class="demobook-card-link">
-            <div class="demobook-card-minimal glass-panel" style="padding: 22px 24px; border-radius: 14px; border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff;">
-              <div class="demobook-card-content" style="gap: 16px;">
-                <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
+            <div class="demobook-card-minimal glass-panel wt-compact-card">
+              <div class="demobook-card-content" style="gap: 14px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
                   ⚡
                 </div>
                 <div>
-                  <div class="demobook-card-title" style="font-size: 15.5px; margin-bottom: 3px; color: #0f172a;">ZentryOS Admin</div>
+                  <div class="demobook-card-title" style="font-size: 15px; margin-bottom: 2px; color: #0f172a;">ZentryOS Admin</div>
                   <div style="font-size: 11.5px; color: #8b5cf6; font-family: monospace;">zentryos-admin.web.app</div>
-                  <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Consola administrativa y gestión de licencias / usuarios.</div>
                 </div>
               </div>
               <span class="demobook-card-arrow" style="font-size: 16px; margin-left: 10px;">➔</span>
@@ -3427,24 +3418,22 @@ const renderers = {
     container.innerHTML = `
       <div class="gestion-comercial-container" style="display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 1300px; margin: 0 auto; padding-bottom: 40px;">
         
-        <!-- Header descriptivo -->
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-          <h2 style="font-family: var(--font-family-title); font-size: 20px; font-weight: 700; color: #0f172a; margin: 0;">Plataforma de Captación & CRM Comercial</h2>
-          <p style="font-size: 13px; color: #64748b; margin: 0;">Herramientas operativas de campo para captura de prospectos y administración integral de leads.</p>
+        <!-- Header -->
+        <div class="wt-section-header">
+          <h2 style="font-family: var(--font-family-title); font-size: 20px; font-weight: 700; color: #0f172a; margin: 0;">Captación & CRM Comercial</h2>
         </div>
 
         <!-- Tarjeta de Prospección -->
         <div class="demobook-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
           <a href="https://zentry-erp.web.app/" target="_blank" rel="noopener noreferrer" class="demobook-card-link" style="text-decoration: none;">
-            <div class="demobook-card-minimal glass-panel" style="padding: 20px 24px; border-radius: 14px; border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease; box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
-              <div class="demobook-card-content" style="display: flex; align-items: center; gap: 16px;">
-                <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(83, 59, 135, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
+            <div class="demobook-card-minimal glass-panel wt-compact-card">
+              <div class="demobook-card-content" style="display: flex; align-items: center; gap: 14px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(83, 59, 135, 0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
                   🎯
                 </div>
                 <div>
-                  <div class="demobook-card-title" style="font-size: 15.5px; font-weight: 700; margin-bottom: 3px; color: #0f172a;">ZentryOS-Prospect (Evaluación)</div>
+                  <div class="demobook-card-title" style="font-size: 15px; font-weight: 700; margin-bottom: 2px; color: #0f172a;">ZentryOS-Prospect</div>
                   <div style="font-size: 11.5px; color: #533b87; font-family: monospace;">zentry-erp.web.app</div>
-                  <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Web app de captación y diagnóstico familiar en campo.</div>
                 </div>
               </div>
               <span class="demobook-card-arrow" style="font-size: 18px; color: #533b87; margin-left: 12px;">➔</span>
@@ -3815,27 +3804,36 @@ const renderers = {
       <div class="demobook-minimal-container">
         <div class="demobook-grid">
           <a href="#zentryos" class="demobook-card-link">
-            <div class="demobook-card-minimal">
+            <div class="demobook-card-minimal wt-compact-card">
               <div class="demobook-card-content">
-                <span class="demobook-card-icon" style="font-size: 2rem;">🧱</span>
-                <span class="demobook-card-title">ZentryOS</span>
+                <span class="demobook-card-icon" style="font-size: 1.75rem;">🧱</span>
+                <div class="wt-card-title-group">
+                  <span class="demobook-card-title">ZentryOS</span>
+                  <span class="wt-status-pill wt-status-active">Activo</span>
+                </div>
               </div>
               <span class="demobook-card-arrow">➔</span>
             </div>
           </a>
           <a href="javascript:void(0)" class="demobook-card-link" style="opacity: 0.5; cursor: default;">
-            <div class="demobook-card-minimal">
+            <div class="demobook-card-minimal wt-compact-card">
               <div class="demobook-card-content">
-                <span class="demobook-card-icon" style="font-size: 2rem;">🔒</span>
-                <span class="demobook-card-title">Próximamente</span>
+                <span class="demobook-card-icon" style="font-size: 1.75rem;">🔒</span>
+                <div class="wt-card-title-group">
+                  <span class="demobook-card-title">Módulo 02</span>
+                  <span class="wt-status-pill wt-status-soon">Próximamente</span>
+                </div>
               </div>
             </div>
           </a>
           <a href="javascript:void(0)" class="demobook-card-link" style="opacity: 0.5; cursor: default;">
-            <div class="demobook-card-minimal">
+            <div class="demobook-card-minimal wt-compact-card">
               <div class="demobook-card-content">
-                <span class="demobook-card-icon" style="font-size: 2rem;">🔒</span>
-                <span class="demobook-card-title">Próximamente</span>
+                <span class="demobook-card-icon" style="font-size: 1.75rem;">🔒</span>
+                <div class="wt-card-title-group">
+                  <span class="demobook-card-title">Módulo 03</span>
+                  <span class="wt-status-pill wt-status-soon">Próximamente</span>
+                </div>
               </div>
             </div>
           </a>

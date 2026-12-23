@@ -310,18 +310,16 @@ export function renderKeepEntryCardHTML() {
         <div class="keep-entry-icon-box">💡</div>
         <div class="keep-entry-info">
           <div class="keep-entry-meta-row">
-            <span class="keep-entry-brand-badge">GOOGLE KEEP</span>
             <span class="keep-entry-stat-pill">${totalCount} Notas</span>
-            ${pinnedCount > 0 ? `<span class="keep-entry-pinned-pill">📌 ${pinnedCount} Fijadas</span>` : ''}
-            ${reminderCount > 0 ? `<span class="keep-entry-reminder-pill">🔔 ${reminderCount} Recordatorios</span>` : ''}
+            ${pinnedCount > 0 ? `<span class="keep-entry-pinned-pill">📌 ${pinnedCount}</span>` : ''}
+            ${reminderCount > 0 ? `<span class="keep-entry-reminder-pill">🔔 ${reminderCount}</span>` : ''}
           </div>
-          <h3 class="keep-entry-title">Banco de Ideas & Notas Rápidas</h3>
-          <p class="keep-entry-desc">Captura inmediata de conceptos, recordatorios integrados al calendario y etiquetas personalizables.</p>
+          <h3 class="keep-entry-title">Banco de Ideas</h3>
         </div>
       </div>
       <div class="keep-entry-right">
         <a href="#ideas" class="btn-open-keep-backpage">
-          Abrir Banco de Ideas ➔
+          Abrir ➔
         </a>
       </div>
     </div>
@@ -482,11 +480,10 @@ export function renderKeepNotesHTML() {
       <!-- BARRA DE NAVEGACIÓN SUPERIOR / BREADCRUMB -->
       <div class="keep-nav-header">
         <a href="#backlog" class="btn-back-to-backlog">
-          ⬅️ Volver a Backlog
+          ⬅️ Backlog
         </a>
         <div class="keep-header-title-box">
-          <h2 class="keep-view-title">💡 Banco de Ideas (Google Keep)</h2>
-          <span class="keep-view-subtitle">${allNotes.filter(n => !n.trashed).length} notas · Recordatorios y Etiquetas dinámicas</span>
+          <span class="keep-count-pill">${allNotes.filter(n => !n.trashed).length} notas</span>
         </div>
         <button type="button" class="btn-keep-drawer-toggle" id="btn-keep-drawer-toggle" title="Abrir barra de secciones y etiquetas">
           ☰ Secciones
