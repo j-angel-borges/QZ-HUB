@@ -19183,10 +19183,27 @@ body {
   }
 
   /* Fluid heights for embedded CRM / Tick Tool iframes so landscape never clips */
+  .crm-embedded-section {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
   .crm-embedded-section > div:last-child,
+  .crm-iframe-wrapper,
   #tick-tool-root {
-    height: clamp(360px, calc(var(--app-height) - 180px), 780px) !important;
-    min-height: 320px !important;
+    position: relative !important;
+    width: 100% !important;
+    height: clamp(420px, calc(var(--app-height) - 160px), 820px) !important;
+    min-height: 420px !important;
+  }
+
+  #crm-embedded-iframe {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
   }
 }
 

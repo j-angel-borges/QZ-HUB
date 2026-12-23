@@ -3469,13 +3469,12 @@ const renderers = {
           </div>
 
           <!-- Contenedor del Iframe -->
-          <div style="position: relative; width: 100%; height: 750px; min-height: 550px; background: #f8fafc;">
+          <div class="crm-iframe-wrapper" style="position: relative; width: 100%; height: 750px; min-height: 550px; background: #f8fafc; overflow: hidden;">
             <iframe
               id="crm-embedded-iframe"
               src="https://zentry-erp.web.app/crm"
               title="CRM Gestión Comercial - ZentryOS"
-              style="width: 100%; height: 100%; border: none; display: block;"
-              loading="lazy"
+              style="position: absolute; inset: 0; width: 100%; height: 100%; min-width: 100%; min-height: 100%; border: none; display: block;"
               allow="clipboard-read; clipboard-write;"
             ></iframe>
           </div>
