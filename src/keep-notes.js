@@ -481,9 +481,6 @@ export function renderKeepNotesHTML() {
       
       <!-- BARRA DE NAVEGACIÓN SUPERIOR / BREADCRUMB -->
       <div class="keep-nav-header">
-        <a href="#backlog" class="btn-back-to-backlog">
-          ⬅️ Volver a Backlog
-        </a>
         <div class="keep-header-title-box">
           <h2 class="keep-view-title">💡 Banco de Ideas (Google Keep)</h2>
           <span class="keep-view-subtitle">${allNotes.filter(n => !n.trashed).length} notas · Recordatorios y Etiquetas dinámicas</span>

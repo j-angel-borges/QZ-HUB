@@ -117,10 +117,66 @@
 
     <!-- Main Workspace -->
     <main class="workspace">
-      <!-- Persistent Top Bar (Visible on inner pages; opens 80% Translucent Rhizome Popup) -->
+      <!-- Persistent Navigation Bar (Top Bar on Tablet, Bottom Dock on Smartphone) -->
       <div class="mobile-header-bar">
-        <button type="button" id="sidebar-toggle-mobile" class="mobile-hamburger-btn rhizome-icon-trigger" title="Abrir Mapa QZ-Hub" aria-label="Abrir Mapa QZ-Hub">
-          <svg class="qz-rhizome-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+        <span class="mobile-app-title">QZ-Hub</span>
+        <div class="nav-explorer-group" role="navigation" aria-label="Navegación QZ-Hub">
+          <button type="button" class="nav-explorer-btn" data-nav-action="back" title="Atrás" aria-label="Atrás" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <line x1="19" y1="12" x2="6" y2="12" />
+              <polyline points="12 6 6 12 12 18" />
+            </svg>
+          </button>
+          <button type="button" class="nav-explorer-btn" data-nav-action="forward" title="Adelante" aria-label="Adelante" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <line x1="5" y1="12" x2="18" y2="12" />
+              <polyline points="12 6 18 12 12 18" />
+            </svg>
+          </button>
+          <button type="button" id="sidebar-toggle-mobile" class="mobile-hamburger-btn rhizome-icon-trigger" title="Abrir Mapa QZ-Hub" aria-label="Abrir Mapa QZ-Hub">
+            <svg class="qz-rhizome-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <line x1="12" y1="12" x2="12" y2="4" />
+              <line x1="12" y1="12" x2="19" y2="7" />
+              <line x1="12" y1="12" x2="18" y2="18" />
+              <line x1="12" y1="12" x2="6" y2="18" />
+              <line x1="12" y1="12" x2="5" y2="8" />
+              <rect x="9.5" y="9.5" width="5" height="5" fill="currentColor" stroke="none" />
+              <rect x="10.5" y="2.5" width="3" height="3" fill="currentColor" stroke="none" />
+              <rect x="17.5" y="5.5" width="3" height="3" fill="currentColor" stroke="none" />
+              <rect x="16.5" y="16.5" width="3" height="3" fill="currentColor" stroke="none" />
+              <rect x="4.5" y="16.5" width="3" height="3" fill="currentColor" stroke="none" />
+              <rect x="3.5" y="6.5" width="3" height="3" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <button type="button" class="nav-explorer-btn" data-nav-action="up" title="Subir nivel" aria-label="Subir nivel" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <line x1="12" y1="19" x2="12" y2="6" />
+              <polyline points="6 12 12 6 18 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="mobile-header-right">
+          <button type="button" id="mobile-fullscreen-btn" class="mobile-fullscreen-btn" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+          <button id="pwa-install-btn" class="pwa-install-btn" title="Instalar App QZ-Hub">📱 Instalar</button>
+        </div>
+      </div>
+
+      <!-- Desktop Floating QUARZ Explorer Capsule (← → [Rizoma] ↑) -->
+      <div id="desktop-nav-explorer" class="desktop-nav-explorer" role="navigation" aria-label="Navegación QZ-Hub">
+        <button type="button" class="nav-explorer-btn" data-nav-action="back" title="Atrás" aria-label="Atrás" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="19" y1="12" x2="6" y2="12" />
+            <polyline points="12 6 6 12 12 18" />
+          </svg>
+        </button>
+        <button type="button" class="nav-explorer-btn" data-nav-action="forward" title="Adelante" aria-label="Adelante" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="5" y1="12" x2="18" y2="12" />
+            <polyline points="12 6 18 12 12 18" />
+          </svg>
+        </button>
+        <button type="button" id="desktop-rhizome-pill" class="desktop-rhizome-pill rhizome-icon-trigger" title="Abrir Mapa QZ-Hub" aria-label="Abrir Mapa QZ-Hub">
+          <svg class="qz-rhizome-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
             <line x1="12" y1="12" x2="12" y2="4" />
             <line x1="12" y1="12" x2="19" y2="7" />
             <line x1="12" y1="12" x2="18" y2="18" />
@@ -134,29 +190,13 @@
             <rect x="3.5" y="6.5" width="3" height="3" fill="currentColor" stroke="none" />
           </svg>
         </button>
-        <span class="mobile-app-title">QZ-Hub</span>
-        <div class="mobile-header-right">
-          <button type="button" id="mobile-fullscreen-btn" class="mobile-fullscreen-btn" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
-          <button id="pwa-install-btn" class="pwa-install-btn" title="Instalar App QZ-Hub">📱 Instalar</button>
-        </div>
+        <button type="button" class="nav-explorer-btn" data-nav-action="up" title="Subir nivel" aria-label="Subir nivel" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="12" y1="19" x2="12" y2="6" />
+            <polyline points="6 12 12 6 18 12" />
+          </svg>
+        </button>
       </div>
-
-      <!-- Desktop Floating QUARZ Straight-Line SVG Trigger (Icon Only, Opens 80% Popup) -->
-      <button type="button" id="desktop-rhizome-pill" class="desktop-rhizome-pill rhizome-icon-trigger" title="Abrir Mapa QZ-Hub" aria-label="Abrir Mapa QZ-Hub">
-        <svg class="qz-rhizome-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-          <line x1="12" y1="12" x2="12" y2="4" />
-          <line x1="12" y1="12" x2="19" y2="7" />
-          <line x1="12" y1="12" x2="18" y2="18" />
-          <line x1="12" y1="12" x2="6" y2="18" />
-          <line x1="12" y1="12" x2="5" y2="8" />
-          <rect x="9.5" y="9.5" width="5" height="5" fill="currentColor" stroke="none" />
-          <rect x="10.5" y="2.5" width="3" height="3" fill="currentColor" stroke="none" />
-          <rect x="17.5" y="5.5" width="3" height="3" fill="currentColor" stroke="none" />
-          <rect x="16.5" y="16.5" width="3" height="3" fill="currentColor" stroke="none" />
-          <rect x="4.5" y="16.5" width="3" height="3" fill="currentColor" stroke="none" />
-          <rect x="3.5" y="6.5" width="3" height="3" fill="currentColor" stroke="none" />
-        </svg>
-      </button>
 
       <!-- 80% Translucent Rhizome Popup Overlay (Leaves all 4 outer margins visible) -->
       <div id="rhizome-popup-overlay" class="rhizome-popup-overlay" role="dialog" aria-modal="true" aria-label="Menú Rizomático QZ-Hub">

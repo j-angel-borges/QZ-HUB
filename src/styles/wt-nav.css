@@ -1,0 +1,231 @@
+/* ==============================================================================
+   QZ-HUB — NAV EXPLORER DOCK (Desktop Top Capsule, Tablet Top Bar, Mobile Bottom Dock)
+   ============================================================================== */
+
+/* Botones de navegación estilo Explorador de Windows (QUARZ straight-line geometry) */
+.nav-explorer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f172a;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease, opacity 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-explorer-btn:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.07);
+  border-color: rgba(15, 23, 42, 0.18);
+  transform: translateY(-1px);
+}
+
+.nav-explorer-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.nav-explorer-btn:disabled,
+.nav-explorer-btn[aria-disabled="true"] {
+  opacity: 0.28;
+  cursor: default;
+  pointer-events: none;
+}
+
+.nav-explorer-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+body[data-module="zentry"] .nav-explorer-btn {
+  color: #3b2467;
+  border-color: rgba(83, 59, 135, 0.14);
+}
+
+body[data-module="zentry"] .nav-explorer-btn:hover:not(:disabled) {
+  background: rgba(83, 59, 135, 0.09);
+  border-color: rgba(83, 59, 135, 0.28);
+}
+
+/* ==============================================================================
+   DESKTOP (>= 1181px): Cápsula superior centrada
+   ============================================================================== */
+.desktop-nav-explorer {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body[data-module="zentry"] .desktop-nav-explorer {
+  background: rgba(252, 250, 255, 0.86);
+  border-color: rgba(83, 59, 135, 0.16);
+}
+
+/* Mantener el botón de rizoma inline dentro de la cápsula */
+.desktop-nav-explorer .desktop-rhizome-pill.rhizome-icon-trigger {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  margin: 0 2px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+
+.desktop-nav-explorer .desktop-rhizome-pill.rhizome-icon-trigger:hover {
+  transform: translateY(-1px) scale(1.04) !important;
+}
+
+/* Ocultar cápsula en Rhizome Home (pantalla de inicio) */
+.workspace.rhizome-home-active .desktop-nav-explorer {
+  display: none !important;
+}
+
+/* En Repertorio, mantener visible la cápsula para permitir ↑ y ← */
+.workspace.repertorio-view-active .desktop-nav-explorer {
+  display: inline-flex !important;
+}
+
+.workspace.repertorio-view-active .desktop-nav-explorer .desktop-rhizome-pill {
+  display: inline-flex !important;
+}
+
+/* ==============================================================================
+   TABLETS (641px – 1180px): Barra superior centrada con grupo Explorador
+   ============================================================================== */
+@media (max-width: 1180px), (pointer: coarse) and (max-width: 1366px) {
+  .desktop-nav-explorer {
+    display: none !important;
+  }
+
+  .mobile-header-bar .nav-explorer-group {
+    grid-row: 1 !important;
+    grid-column: 2 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 4px 8px !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  .mobile-header-bar .nav-explorer-group #sidebar-toggle-mobile.rhizome-icon-trigger {
+    position: static !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    margin: 0 2px !important;
+  }
+}
+
+/* ==============================================================================
+   SMARTPHONES (<= 640px): Bottom Dock fijo con glassmorphism y safe-area-inset-bottom
+   ============================================================================== */
+@media (max-width: 640px) {
+  .mobile-header-bar {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 1250 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 62px !important;
+    padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px)) 14px !important;
+    background: rgba(255, 255, 255, 0.84) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.1) !important;
+    border-bottom: none !important;
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.09) !important;
+  }
+
+  body[data-module="zentry"] .mobile-header-bar {
+    background: rgba(250, 248, 255, 0.88) !important;
+    border-top-color: rgba(83, 59, 135, 0.16) !important;
+  }
+
+  .mobile-header-bar .mobile-app-title {
+    display: none !important;
+  }
+
+  .mobile-header-bar .nav-explorer-group {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .mobile-header-bar .nav-explorer-btn {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 12px !important;
+    background: rgba(15, 23, 42, 0.04) !important;
+  }
+
+  .mobile-header-bar .nav-explorer-group #sidebar-toggle-mobile.rhizome-icon-trigger {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+    border-radius: 14px !important;
+  }
+
+  .mobile-header-bar .mobile-header-right {
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  /* Reservar espacio inferior en el workspace para que el Bottom Dock no tape el contenido */
+  .workspace {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .workspace.rhizome-home-active {
+    padding-bottom: 0 !important;
+  }
+
+  /* En Repertorio móvil, mantener el Bottom Dock visible */
+  .workspace.repertorio-view-active .mobile-header-bar {
+    display: flex !important;
+  }
+}
