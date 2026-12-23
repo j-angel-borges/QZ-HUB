@@ -132,6 +132,14 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // --- MARK TWAIN SCHOOL ECOSYSTEM (DISPATCHER + CRM SYNC) ---
+    match /mts_dispatcher_meta/{docId} {
+      allow read, write: if true;
+    }
+    match /mts_outbox/{docId} {
+      allow read, write: if true;
+    }
+
     // Deny all other unmatched paths by default
     match /{document=**} {
       allow read, write: if false;

@@ -34,6 +34,7 @@ import {
   setupProtocoloEvents
 } from './protocolo-30dias.js';
 import { renderRepertorioView, repertorioState } from './repertorio-view.js';
+import { renderRhizomeHome, resetRhizomeState, openRhizomePopup, closeRhizomePopup } from './rhizome-home.js';
 import {
   renderKeepNotesHTML,
   setupKeepNotesEvents,
@@ -275,27 +276,27 @@ function initSyncUI() {
     if (modalDot) modalDot.className = `modal-sync-dot ${dotClass}`;
 
     if (sidebarText) {
-      if (isSynced) sidebarText.textContent = '☁️ GCP Sincronizado';
-      else if (isSyncing) sidebarText.textContent = '🔄 Guardando en GCP...';
+      if (isSynced) sidebarText.textContent = '☁️ Sincronizado';
+      else if (isSyncing) sidebarText.textContent = '🔄 Guardando...';
       else if (isOffline) sidebarText.textContent = '⚠️ Modo Local';
-      else if (isError) sidebarText.textContent = '❌ Error Sync GCP';
-      else sidebarText.textContent = '☁️ Conectando GCP...';
+      else if (isError) sidebarText.textContent = '❌ Error de Sync';
+      else sidebarText.textContent = '☁️ Conectando...';
     }
 
     if (mobileText) {
-      if (isSynced) mobileText.textContent = 'GCP ✓';
+      if (isSynced) mobileText.textContent = 'Sync ✓';
       else if (isSyncing) mobileText.textContent = 'Sync...';
       else if (isOffline) mobileText.textContent = 'Offline';
       else if (isError) mobileText.textContent = 'Error';
-      else mobileText.textContent = 'GCP';
+      else mobileText.textContent = 'Sync';
     }
 
     if (modalTitle) {
-      if (isSynced) modalTitle.textContent = 'Sincronizado con GCP Firestore';
-      else if (isSyncing) modalTitle.textContent = 'Transmitiendo a GCP...';
+      if (isSynced) modalTitle.textContent = 'Sincronizado en la nube';
+      else if (isSyncing) modalTitle.textContent = 'Guardando cambios...';
       else if (isOffline) modalTitle.textContent = 'Modo Local (Desconectado)';
       else if (isError) modalTitle.textContent = 'Error de Sincronización';
-      else modalTitle.textContent = 'Conectando a GCP Firestore...';
+      else modalTitle.textContent = 'Conectando...';
     }
 
     if (modalSubtitle) {
@@ -326,7 +327,7 @@ function initSyncUI() {
   if (btnForce) {
     btnForce.addEventListener('click', async () => {
       btnForce.disabled = true;
-      btnForce.innerHTML = '<span>🔄</span> Sincronizando con GCP...';
+      btnForce.innerHTML = '<span>🔄</span> Sincronizando...';
       await forceSyncNow(state.tasks, (cloudData) => {
         if (cloudData && Array.isArray(cloudData.tasks)) {
           state.tasks = cloudData.tasks;
@@ -338,7 +339,7 @@ function initSyncUI() {
       btnForce.innerHTML = '<span>✅</span> ¡Sincronizado!';
       setTimeout(() => {
         btnForce.disabled = false;
-        btnForce.innerHTML = '<span>🔄</span> Sincronizar Ahora con GCP';
+        btnForce.innerHTML = '<span>🔄</span> Sincronizar Ahora';
       }, 1800);
     });
   }
@@ -2381,6 +2382,22 @@ function openHabitTrackerConfigModal(onSaveCallback) {
 }
 
 const renderers = {
+  home: () => {
+    const workspace = document.querySelector('.workspace');
+    if (workspace) {
+      workspace.classList.add('minimal-view', 'full-width-view', 'rhizome-home-active');
+    }
+    document.body.setAttribute('data-module', 'hub');
+    const propBlock = document.getElementById('properties-block');
+    if (propBlock) propBlock.style.display = 'none';
+    const wsHeader = document.querySelector('.workspace-header');
+    if (wsHeader) wsHeader.style.display = 'none';
+    const wsBanner = document.querySelector('.workspace-banner');
+    if (wsBanner) wsBanner.style.display = 'none';
+
+    const container = document.getElementById('workspace-content');
+    renderRhizomeHome(container);
+  },
   // 1. Kanban Backlog View
   backlog: () => {
     // Add backlog-view class to workspace
@@ -2404,6 +2421,7 @@ const renderers = {
     }
 
     if (state.backlogMode === 'selection') {
+      document.querySelector('.workspace')?.classList.add('backlog-home-collage');
       document.getElementById('properties-block').style.display = 'none';
       const trackerData = getHabitTrackerData();
 
@@ -2939,7 +2957,7 @@ const renderers = {
   // 6. Recursos Comerciales View (formerly DEMO / Demobook)
   demo: () => {
     const workspace = document.querySelector('.workspace');
-    if (workspace) workspace.classList.add('minimal-view');
+    if (workspace) workspace.classList.add('minimal-view', 'demobook-tablet-fixed');
 
     document.getElementById('page-title').textContent = 'Recursos Comerciales';
     document.getElementById('page-icon').textContent = '💼';
@@ -3120,7 +3138,7 @@ const renderers = {
           </a>
           <span style="font-size: 11px; font-weight: 700; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
             <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span>
-            6 Micro-PWAs Online (GCP quarz-group)
+            6 Micro-PWAs Online (quarz-group)
           </span>
         </div>
 
@@ -3417,7 +3435,7 @@ const renderers = {
 
         <!-- Tarjeta de Prospección -->
         <div class="demobook-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
-          <a href="https://zentry-prospecc.web.app/" target="_blank" rel="noopener noreferrer" class="demobook-card-link" style="text-decoration: none;">
+          <a href="https://zentry-erp.web.app/" target="_blank" rel="noopener noreferrer" class="demobook-card-link" style="text-decoration: none;">
             <div class="demobook-card-minimal glass-panel" style="padding: 20px 24px; border-radius: 14px; border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease; box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
               <div class="demobook-card-content" style="display: flex; align-items: center; gap: 16px;">
                 <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(83, 59, 135, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
@@ -3425,7 +3443,7 @@ const renderers = {
                 </div>
                 <div>
                   <div class="demobook-card-title" style="font-size: 15.5px; font-weight: 700; margin-bottom: 3px; color: #0f172a;">ZentryOS-Prospect (Evaluación)</div>
-                  <div style="font-size: 11.5px; color: #533b87; font-family: monospace;">zentry-prospecc.web.app</div>
+                  <div style="font-size: 11.5px; color: #533b87; font-family: monospace;">zentry-erp.web.app</div>
                   <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Web app de captación y diagnóstico familiar en campo.</div>
                 </div>
               </div>
@@ -3450,7 +3468,7 @@ const renderers = {
                     <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981; display: inline-block;"></span> En vivo
                   </span>
                 </div>
-                <div style="font-size: 11.5px; color: #64748b; font-family: monospace;">zentry-prospecc.web.app/crm</div>
+                <div style="font-size: 11.5px; color: #64748b; font-family: monospace;">zentry-erp.web.app/crm</div>
               </div>
             </div>
             
@@ -3458,7 +3476,7 @@ const renderers = {
               <button id="reload-crm-btn" type="button" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.12); background: #ffffff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
                 <span>🔄 Recargar</span>
               </button>
-              <a href="https://zentry-prospecc.web.app/crm" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; border: none; background: #533b87; color: #ffffff; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(83, 59, 135, 0.25);">
+              <a href="https://zentry-erp.web.app/crm" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; border: none; background: #533b87; color: #ffffff; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(83, 59, 135, 0.25);">
                 <span>↗ Abrir CRM Completo</span>
               </a>
             </div>
@@ -3468,7 +3486,7 @@ const renderers = {
           <div style="position: relative; width: 100%; height: 750px; min-height: 550px; background: #f8fafc;">
             <iframe
               id="crm-embedded-iframe"
-              src="https://zentry-prospecc.web.app/crm"
+              src="https://zentry-erp.web.app/crm"
               title="CRM Gestión Comercial - ZentryOS"
               style="width: 100%; height: 100%; border: none; display: block;"
               loading="lazy"
@@ -6232,7 +6250,7 @@ function renderKanbanCards() {
 
 // Router Logic
 function handleRouting() {
-  const hash = window.location.hash || '#backlog';
+  const hash = window.location.hash || '#home';
   
   // Set data-module on body to preserve Zentry colorimetry when accessing Zentry views
   const isZentryView = hash.includes('demobook') || hash.includes('demo') || hash.includes('accesos') || hash.includes('precierres') || hash.includes('demofeatures') || hash.includes('repertorio') || hash.includes('prospeccion') || hash.includes('gestion-comercial') || hash.includes('branding') || hash.includes('iacontext') || hash === '#backlog/zentry';
@@ -6249,6 +6267,9 @@ function handleRouting() {
     workspace.classList.remove('backlog-view'); // Reset backlog view full width
     workspace.classList.remove('full-width-view');
     workspace.classList.remove('repertorio-view-active');
+    workspace.classList.remove('backlog-home-collage');
+    workspace.classList.remove('demobook-tablet-fixed');
+    workspace.classList.remove('rhizome-home-active');
   }
 
   // Restore elements that might be hidden by Espacio Personal
@@ -6261,6 +6282,14 @@ function handleRouting() {
   document.querySelectorAll('.nav-link').forEach(link => {
     link.classList.remove('active');
   });
+
+  if (hash === '#home' || hash === '#' || hash === '') {
+    lockPersonalAccess();
+    state.activeView = 'home';
+    resetRhizomeState();
+    renderers.home();
+    return;
+  }
 
   if (hash.startsWith('#doc/')) {
     lockPersonalAccess();
@@ -6333,8 +6362,58 @@ function handleRouting() {
   }
 }
 
+// Smooth View Enter/Exit Transition Orchestrator
+let _routeTransitionTimer = null;
+function applyViewEntranceAnimation() {
+  const container = document.getElementById('workspace-content') || document.querySelector('.workspace-content');
+  if (!container) return;
+
+  container.classList.remove('qz-view-exiting', 'qz-view-entering');
+  void container.offsetWidth; // force reflow for clean replay
+  container.classList.add('qz-view-entering');
+
+  // Stagger first 10 major cards/columns/sections for lush bounce cascade
+  const items = container.querySelectorAll('.demobook-card-minimal, .kanban-column, .keep-card, .bento-card, .consolidated-boards-card, .crm-embedded-section, .keep-entry-card, .glass-panel');
+  items.forEach((el, idx) => {
+    if (idx < 10) {
+      el.style.setProperty('--stagger-i', String(idx));
+      el.classList.remove('qz-stagger-item');
+      void el.offsetWidth;
+      el.classList.add('qz-stagger-item');
+    }
+  });
+}
+
+function handleRoutingWithTransition() {
+  const container = document.getElementById('workspace-content') || document.querySelector('.workspace-content');
+  if (_routeTransitionTimer) {
+    clearTimeout(_routeTransitionTimer);
+    _routeTransitionTimer = null;
+  }
+
+  // Close mobile sidebar drawer gracefully when navigating
+  closeSidebarMobile();
+
+  if (!container || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    handleRouting();
+    applyViewEntranceAnimation();
+    return;
+  }
+
+  container.classList.remove('qz-view-entering');
+  container.classList.add('qz-view-exiting');
+
+  _routeTransitionTimer = setTimeout(() => {
+    _routeTransitionTimer = null;
+    handleRouting();
+    const ws = document.querySelector('.workspace');
+    if (ws) ws.scrollTop = 0;
+    applyViewEntranceAnimation();
+  }, 190);
+}
+
 // Listen to Hash Changes
-window.addEventListener('hashchange', handleRouting);
+window.addEventListener('hashchange', handleRoutingWithTransition);
 
 // PWA Service Worker & Install Handler
 if ('serviceWorker' in navigator) {
@@ -6375,20 +6454,44 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Sidebar Toggle Event Handlers (Desktop & Mobile)
+// Helper to check if current device uses persistent topbar + drawer mode (all smartphones & tablets in portrait or landscape)
+function isTouchOrTabletMode() {
+  return window.innerWidth <= 1180 || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1366);
+}
+
+function syncMobileMenuButtonState() {
+  const app = document.getElementById('app');
+  const btn = document.getElementById('sidebar-toggle-mobile');
+  if (!app || !btn) return;
+  const isOpen = app.classList.contains('sidebar-mobile-open');
+  btn.classList.toggle('is-open', isOpen);
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  const label = btn.querySelector('.qz-menu-btn-label');
+  if (label) label.textContent = isOpen ? 'Cerrar' : 'Menú';
+}
+
+// Sidebar Toggle Event Handlers (Desktop, Tablet & Mobile)
 function toggleSidebarMobile() {
   const app = document.getElementById('app');
-  app.classList.toggle('sidebar-mobile-open');
+  const willOpen = !app.classList.contains('sidebar-mobile-open');
+  app.classList.toggle('sidebar-mobile-open', willOpen);
+  // Mutual exclusion: close Keep right drawer if main sidebar opens
+  if (willOpen) {
+    document.getElementById('keep-right-sidebar')?.classList.remove('drawer-open');
+    document.getElementById('keep-drawer-backdrop')?.classList.remove('open');
+  }
+  syncMobileMenuButtonState();
 }
 
 function closeSidebarMobile() {
   const app = document.getElementById('app');
-  app.classList.remove('sidebar-mobile-open');
+  app?.classList.remove('sidebar-mobile-open');
+  syncMobileMenuButtonState();
 }
 
 const handleToggleSidebar = () => {
   const app = document.getElementById('app');
-  if (window.innerWidth <= 768) {
+  if (isTouchOrTabletMode()) {
     toggleSidebarMobile();
   } else {
     app.classList.toggle('sidebar-collapsed');
@@ -6399,14 +6502,34 @@ const handleToggleSidebar = () => {
 
 document.getElementById('sidebar-toggle')?.addEventListener('click', handleToggleSidebar);
 document.getElementById('sidebar-header-toggle')?.addEventListener('click', handleToggleSidebar);
-document.getElementById('sidebar-toggle-mobile')?.addEventListener('click', toggleSidebarMobile);
+
+// 80% Translucent Rhizome Popup triggers (icon-only QUARZ SVG button on Desktop, Tablet & Mobile)
+document.getElementById('sidebar-toggle-mobile')?.addEventListener('click', openRhizomePopup);
+document.getElementById('desktop-rhizome-pill')?.addEventListener('click', openRhizomePopup);
+document.getElementById('rhizome-popup-overlay')?.addEventListener('click', (e) => {
+  if (e.target && e.target.id === 'rhizome-popup-overlay') {
+    closeRhizomePopup();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeRhizomePopup();
+});
 
 // Sidebar Backdrop Click Event Handler
 document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
   closeSidebarMobile();
-  const app = document.getElementById('app');
-  app.classList.add('sidebar-collapsed');
-  localStorage.setItem('sidebar_collapsed', 'true');
+});
+
+// Recalculate viewport height & keep UI stable on orientation change (iOS/iPadOS/Android)
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    const vh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+    if (vh > 200) {
+      document.documentElement.style.setProperty('--app-height', `${vh}px`);
+    }
+    window.scrollTo(0, 0);
+    syncMobileMenuButtonState();
+  }, 150);
 });
 
 // Auto-close sidebar on mobile when navigating links
@@ -6776,12 +6899,12 @@ function openTaskModalForCreate() {
   taskDeleteBtn.style.display = 'none';
   taskGoRef.style.display = 'none';
   
-  modal.classList.add('show');
+  modal.classList.add('show', 'active');
 }
 
 // Close Modal
 function closeModal() {
-  modal.classList.remove('show');
+  modal.classList.remove('show', 'active');
 }
 
 // Bind Modal Close listeners
@@ -6909,3 +7032,130 @@ taskForm.addEventListener('submit', (e) => {
 checkOAuthCallback();
 buildDocTree();
 handleRouting();
+
+
+// ==============================================================================
+// MOBILE/TABLET FULLSCREEN BUTTON & iOS ANTI-ZOOM / KEYBOARD VIEWPORT GUARD
+// ==============================================================================
+(function initMobileUXGuards() {
+  // 1. Botón de Fullscreen en la barra superior (solo tablets y smartphones)
+  const fsBtn = document.getElementById('mobile-fullscreen-btn');
+  if (fsBtn) {
+    const updateFsIcon = () => {
+      const isFs = Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.body.classList.contains('ios-immersive-fullscreen')
+      );
+      fsBtn.textContent = isFs ? '✕' : '⛶';
+      fsBtn.title = isFs ? 'Salir de pantalla completa' : 'Pantalla completa';
+      fsBtn.classList.toggle('is-active', isFs);
+    };
+
+    fsBtn.addEventListener('click', async () => {
+      const docEl = document.documentElement;
+      const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+      try {
+        if (isNativeFs) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          document.body.classList.remove('ios-immersive-fullscreen');
+        } else if (docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        } else {
+          // Fallback inmersivo para iOS Safari (iPhone)
+          document.body.classList.toggle('ios-immersive-fullscreen');
+          window.scrollTo(0, 1);
+        }
+      } catch (_) {
+        document.body.classList.toggle('ios-immersive-fullscreen');
+        window.scrollTo(0, 1);
+      }
+      updateFsIcon();
+    });
+
+    document.addEventListener('fullscreenchange', updateFsIcon);
+    document.addEventListener('webkitfullscreenchange', updateFsIcon);
+  }
+
+  // 2. Bloquear doble-tap zoom y pinch-zoom accidental en iOS
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+        e.preventDefault();
+      }
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+
+  // 3. Sincronización de visualViewport en iOS para apertura/cierre de teclado sin romper el layout
+  if (window.visualViewport) {
+    const syncViewport = () => {
+      const vh = Math.round(window.visualViewport.height);
+      if (vh > 200) {
+        document.documentElement.style.setProperty('--app-height', `${vh}px`);
+      }
+      if (window.scrollY !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+  }
+
+  // Al salir de un input en iOS, restaurar scroll raíz para evitar desfase de barra superior
+  document.addEventListener('focusout', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+      setTimeout(() => window.scrollTo(0, 0), 60);
+    }
+  });
+})();
+
+
+// ==============================================================================
+// ANTI PULL-TO-REFRESH TOUCH GUARD (iOS SAFARI & ANDROID CHROME)
+// ==============================================================================
+(function initAntiPullToRefresh() {
+  let startY = 0;
+  let scrollEl = null;
+
+  function findScrollableParent(target) {
+    let el = target;
+    while (el && el !== document.body && el !== document.documentElement) {
+      const style = window.getComputedStyle(el);
+      const overflowY = style.overflowY;
+      if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    startY = e.touches[0].clientY;
+    scrollEl = findScrollableParent(e.target);
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return;
+    const currentY = e.touches[0].clientY;
+    const pullingDown = currentY > startY;
+
+    if (pullingDown) {
+      if (!scrollEl || scrollEl.scrollTop <= 0) {
+        e.preventDefault();
+      }
+    }
+  }, { passive: false });
+})();

@@ -394,7 +394,7 @@ export function renderTickToolCardHTML() {
           <button id="tick-toggle-mode-btn" type="button" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(30, 41, 59, 0.9); color: #e2e8f0; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
             ${SVG.zap} <span>Cambiar Vista</span>
           </button>
-          <a href="https://zentry-prospecc.web.app/?view=tick-tool" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; border: none; background: #10b981; color: #052e16; font-size: 11.5px; font-weight: 700; text-decoration: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
+          <a href="https://zentry-erp.web.app/?view=tick-tool" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; border: none; background: #10b981; color: #052e16; font-size: 11.5px; font-weight: 700; text-decoration: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
             <span>↗ Abrir</span>
           </a>
         </div>
@@ -418,7 +418,7 @@ function renderTickToolBody() {
         <button id="tick-back-native-btn" type="button" style="padding:3px 10px; border-radius:6px; border:1px solid #3b82f6; background:#ffffff; color:#1d4ed8; font-weight:600; font-size:11px; cursor:pointer;">Volver a Consola Nativa</button>
       </div>
       <iframe
-        src="https://zentry-prospecc.web.app/?view=tick-tool"
+        src="https://zentry-erp.web.app/?view=tick-tool"
         title="Tick Tool - ZentryOS"
         style="width:100%; flex:1; border:none; display:block;"
         allow="clipboard-read; clipboard-write;"

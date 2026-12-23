@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <!-- PWA Manifest & Mobile Meta Tags -->
@@ -107,9 +107,9 @@
       </nav>
 
       <div class="sidebar-footer">
-        <button type="button" id="sidebar-sync-btn" class="footer-sync-btn" title="Estado de sincronización GCP">
+        <button type="button" id="sidebar-sync-btn" class="footer-sync-btn" title="Estado de sincronización">
           <span id="sidebar-sync-dot" class="sync-indicator-dot"></span>
-          <span class="footer-status" id="sidebar-sync-text">☁️ GCP Conectado</span>
+          <span class="footer-status" id="sidebar-sync-text">☁️ Conectado</span>
         </button>
         <span class="footer-version" id="db-generated-date">QZ-Hub v2.0</span>
       </div>
@@ -117,17 +117,50 @@
 
     <!-- Main Workspace -->
     <main class="workspace">
-      <!-- Mobile Sticky Top Bar -->
+      <!-- Persistent Top Bar (Visible on inner pages; opens 80% Translucent Rhizome Popup) -->
       <div class="mobile-header-bar">
-        <button id="sidebar-toggle-mobile" class="mobile-hamburger-btn" title="Menú QZ-Hub">☰ Menú</button>
+        <button type="button" id="sidebar-toggle-mobile" class="mobile-hamburger-btn rhizome-icon-trigger" title="Abrir Mapa QZ-Hub" aria-label="Abrir Mapa QZ-Hub">
+          <svg class="qz-rhizome-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="12" y1="12" x2="12" y2="4" />
+            <line x1="12" y1="12" x2="19" y2="7" />
+            <line x1="12" y1="12" x2="18" y2="18" />
+            <line x1="12" y1="12" x2="6" y2="18" />
+            <line x1="12" y1="12" x2="5" y2="8" />
+            <rect x="9.5" y="9.5" width="5" height="5" fill="currentColor" stroke="none" />
+            <rect x="10.5" y="2.5" width="3" height="3" fill="currentColor" stroke="none" />
+            <rect x="17.5" y="5.5" width="3" height="3" fill="currentColor" stroke="none" />
+            <rect x="16.5" y="16.5" width="3" height="3" fill="currentColor" stroke="none" />
+            <rect x="4.5" y="16.5" width="3" height="3" fill="currentColor" stroke="none" />
+            <rect x="3.5" y="6.5" width="3" height="3" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
         <span class="mobile-app-title">QZ-Hub</span>
         <div class="mobile-header-right">
-          <button id="mobile-sync-btn" class="mobile-sync-status-btn" title="Sincronización GCP">
-            <span id="mobile-sync-dot" class="sync-indicator-dot"></span>
-            <span id="mobile-sync-text">GCP</span>
-          </button>
-          <button id="pwa-install-btn" class="pwa-install-btn" title="Instalar App QZ-Hub">📱 Instalar PWA</button>
+          <button type="button" id="mobile-fullscreen-btn" class="mobile-fullscreen-btn" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+          <button id="pwa-install-btn" class="pwa-install-btn" title="Instalar App QZ-Hub">📱 Instalar</button>
         </div>
+      </div>
+
+      <!-- Desktop Floating QUARZ Straight-Line SVG Trigger (Icon Only, Opens 80% Popup) -->
+      <button type="button" id="desktop-rhizome-pill" class="desktop-rhizome-pill rhizome-icon-trigger" title="Abrir Mapa QZ-Hub" aria-label="Abrir Mapa QZ-Hub">
+        <svg class="qz-rhizome-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <line x1="12" y1="12" x2="12" y2="4" />
+          <line x1="12" y1="12" x2="19" y2="7" />
+          <line x1="12" y1="12" x2="18" y2="18" />
+          <line x1="12" y1="12" x2="6" y2="18" />
+          <line x1="12" y1="12" x2="5" y2="8" />
+          <rect x="9.5" y="9.5" width="5" height="5" fill="currentColor" stroke="none" />
+          <rect x="10.5" y="2.5" width="3" height="3" fill="currentColor" stroke="none" />
+          <rect x="17.5" y="5.5" width="3" height="3" fill="currentColor" stroke="none" />
+          <rect x="16.5" y="16.5" width="3" height="3" fill="currentColor" stroke="none" />
+          <rect x="4.5" y="16.5" width="3" height="3" fill="currentColor" stroke="none" />
+          <rect x="3.5" y="6.5" width="3" height="3" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+
+      <!-- 80% Translucent Rhizome Popup Overlay (Leaves all 4 outer margins visible) -->
+      <div id="rhizome-popup-overlay" class="rhizome-popup-overlay" role="dialog" aria-modal="true" aria-label="Menú Rizomático QZ-Hub">
+        <div id="rhizome-popup-mount" class="rhizome-popup-shell"></div>
       </div>
 
       <!-- Sidebar Toggle Button (Desktop) -->
@@ -698,7 +731,7 @@
       <div class="modal-header">
         <div class="gcp-sync-header-title">
           <span class="gcp-cloud-icon">☁️</span>
-          <h2>Google Cloud Sync (GCP Firestore)</h2>
+          <h2>Sincronización en la Nube</h2>
         </div>
         <button id="gcp-sync-modal-close" class="modal-close-btn">&times;</button>
       </div>
@@ -713,7 +746,7 @@
           </div>
           <div class="sync-meta-grid">
             <div class="sync-meta-item">
-              <span class="meta-label">Proyecto GCP:</span>
+              <span class="meta-label">Proyecto:</span>
               <span class="meta-val">quarz-group</span>
             </div>
             <div class="sync-meta-item">
@@ -731,7 +764,7 @@
           </div>
           <div class="sync-actions-box">
             <button type="button" id="btn-force-sync" class="btn-sync-action">
-              <span>🔄</span> Sincronizar Ahora con GCP
+              <span>🔄</span> Sincronizar Ahora
             </button>
           </div>
           <div class="sync-hint-text">

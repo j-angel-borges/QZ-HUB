@@ -148,7 +148,7 @@ export function gatherAllLocalData(stateTasks) {
 export async function pushAllToFirestore(stateTasks) {
   if (_isSyncing) return false;
   _isSyncing = true;
-  notifySyncStatus('syncing', 'Guardando cambios en GCP Firestore...');
+  notifySyncStatus('syncing', 'Guardando cambios...');
 
   try {
     const allData = gatherAllLocalData(stateTasks);
@@ -161,11 +161,11 @@ export async function pushAllToFirestore(stateTasks) {
       timeblockDates: Object.keys(allData.timeblocks).length,
       journalEntries: allData.journalHistory.length
     });
-    notifySyncStatus('synced', `Guardado en GCP (${new Date().toLocaleTimeString()})`);
+    notifySyncStatus('synced', `Guardado (${new Date().toLocaleTimeString()})`);
     return allData;
   } catch (err) {
     console.error('🔥 QZ Hub → Firestore push error:', err);
-    notifySyncStatus('error', 'Error al sincronizar con GCP');
+    notifySyncStatus('error', 'Error al sincronizar');
     throw err;
   } finally {
     _isSyncing = false;
@@ -260,7 +260,7 @@ export async function pullFromFirestore() {
   try {
     const snap = await sdkPromise;
     if (snap && typeof snap === 'object') {
-      notifySyncStatus('synced', 'Conectado a GCP Firestore');
+      notifySyncStatus('synced', 'Conectado y sincronizado');
       return snap;
     }
   } catch(e) {}
@@ -365,7 +365,7 @@ export function startRealtimeSync(onDataUpdate) {
       const data = snap.data();
       console.log('🔥 QZ Hub ← Firestore Realtime: Synced from GCP');
       hydrateLocalStorage(data);
-      notifySyncStatus('synced', `Actualizado desde GCP (${new Date().toLocaleTimeString()})`);
+      notifySyncStatus('synced', `Actualizado (${new Date().toLocaleTimeString()})`);
 
       if (_onDataUpdateCallback) {
         _onDataUpdateCallback(data);
@@ -396,13 +396,13 @@ export async function bootstrapFirestoreSync(stateTasks, onDataUpdate) {
 
     if (!cloudData || !cloudData.updatedAt) {
       console.log('🔥 QZ Hub: Primer arranque sin datos en la nube — subiendo datos locales a GCP Firestore...');
-      notifySyncStatus('syncing', 'Subiendo datos iniciales a GCP Firestore...');
+      notifySyncStatus('syncing', 'Subiendo datos iniciales...');
       await pushAllToFirestore(stateTasks);
-      notifySyncStatus('synced', 'Datos sincronizados con GCP Firestore');
+      notifySyncStatus('synced', 'Datos sincronizados');
     } else {
       console.log('🔥 QZ Hub: Datos existentes en GCP Firestore — hidratando almacenamiento local...');
       hydrateLocalStorage(cloudData);
-      notifySyncStatus('synced', `Sincronizado con GCP (${new Date(cloudData.updatedAt).toLocaleTimeString()})`);
+      notifySyncStatus('synced', `Sincronizado (${new Date(cloudData.updatedAt).toLocaleTimeString()})`);
     }
 
     startRealtimeSync(onDataUpdate);
@@ -413,14 +413,14 @@ export async function bootstrapFirestoreSync(stateTasks, onDataUpdate) {
     return cloudData;
   } catch(e) {
     console.warn('Bootstrap Firestore sync completed with warning:', e);
-    notifySyncStatus('offline', 'Modo sin conexión GCP');
+    notifySyncStatus('offline', 'Modo sin conexión');
     return null;
   }
 }
 
 // ─── FORCE MANUAL SYNC ON DEMAND ─────────────────────────────────────────────
 export async function forceSyncNow(stateTasks, onDataUpdate) {
-  notifySyncStatus('syncing', 'Forzando sincronización con GCP...');
+  notifySyncStatus('syncing', 'Forzando sincronización...');
   try {
     const cloudData = await pullFromFirestore();
     if (cloudData && cloudData.updatedAt) {
@@ -430,12 +430,12 @@ export async function forceSyncNow(stateTasks, onDataUpdate) {
       return true;
     } else {
       await pushAllToFirestore(stateTasks);
-      notifySyncStatus('synced', `Datos locales respaldados en GCP (${new Date().toLocaleTimeString()})`);
+      notifySyncStatus('synced', `Datos locales respaldados (${new Date().toLocaleTimeString()})`);
       return true;
     }
   } catch (err) {
     console.error('Manual force sync failed:', err);
-    notifySyncStatus('error', 'Fallo al sincronizar con GCP');
+    notifySyncStatus('error', 'Fallo al sincronizar');
     return false;
   }
 }
@@ -447,10 +447,10 @@ export async function syncTasks(tasks) {
       tasks: tasks,
       updatedAt: new Date().toISOString()
     });
-    notifySyncStatus('synced', 'Tareas guardadas en GCP');
+    notifySyncStatus('synced', 'Tareas guardadas');
   } catch (err) {
     await setDoc(masterDocRef(), { tasks, updatedAt: new Date().toISOString() }, { merge: true });
-    notifySyncStatus('synced', 'Tareas guardadas en GCP');
+    notifySyncStatus('synced', 'Tareas guardadas');
   }
 }
 
@@ -462,12 +462,12 @@ export async function syncMIT(mit, mode = 'quarz') {
     };
     if (mode) payload[`mit_${mode}`] = mit;
     await updateDoc(masterDocRef(), payload);
-    notifySyncStatus('synced', 'M.I.T. guardado en GCP');
+    notifySyncStatus('synced', 'M.I.T. guardado');
   } catch (err) {
     const setPayload = { mit, updatedAt: new Date().toISOString() };
     if (mode) setPayload[`mit_${mode}`] = mit;
     await setDoc(masterDocRef(), setPayload, { merge: true });
-    notifySyncStatus('synced', 'M.I.T. guardado en GCP');
+    notifySyncStatus('synced', 'M.I.T. guardado');
   }
 }
 
@@ -477,10 +477,10 @@ export async function syncHabitTracker(trackerData) {
       bioTracker: trackerData,
       updatedAt: new Date().toISOString()
     });
-    notifySyncStatus('synced', 'Bio-Tracker guardado en GCP');
+    notifySyncStatus('synced', 'Bio-Tracker guardado');
   } catch (err) {
     await setDoc(masterDocRef(), { bioTracker: trackerData, updatedAt: new Date().toISOString() }, { merge: true });
-    notifySyncStatus('synced', 'Bio-Tracker guardado en GCP');
+    notifySyncStatus('synced', 'Bio-Tracker guardado');
   }
 }
 
@@ -490,10 +490,10 @@ export async function syncProtocolsHistory(protocols) {
       protocolsHistory: protocols,
       updatedAt: new Date().toISOString()
     });
-    notifySyncStatus('synced', 'Protocolo guardado en GCP');
+    notifySyncStatus('synced', 'Protocolo guardado');
   } catch (err) {
     await setDoc(masterDocRef(), { protocolsHistory: protocols, updatedAt: new Date().toISOString() }, { merge: true });
-    notifySyncStatus('synced', 'Protocolo guardado en GCP');
+    notifySyncStatus('synced', 'Protocolo guardado');
   }
 }
 
@@ -503,10 +503,10 @@ export async function syncObjectives(objectives) {
       objectives: objectives,
       updatedAt: new Date().toISOString()
     });
-    notifySyncStatus('synced', 'Objetivos guardados en GCP');
+    notifySyncStatus('synced', 'Objetivos guardados');
   } catch (err) {
     await setDoc(masterDocRef(), { objectives, updatedAt: new Date().toISOString() }, { merge: true });
-    notifySyncStatus('synced', 'Objetivos guardados en GCP');
+    notifySyncStatus('synced', 'Objetivos guardados');
   }
 }
 
@@ -516,12 +516,12 @@ export async function syncTimeblock(dateStr, blockData) {
     updatePayload[`timeblocks.${dateStr}`] = blockData;
     updatePayload.updatedAt = new Date().toISOString();
     await updateDoc(masterDocRef(), updatePayload);
-    notifySyncStatus('synced', `Timeblocking guardado en GCP (${dateStr})`);
+    notifySyncStatus('synced', `Timeblocking guardado (${dateStr})`);
   } catch (err) {
     const setPayload = { timeblocks: {}, updatedAt: new Date().toISOString() };
     setPayload.timeblocks[dateStr] = blockData;
     await setDoc(masterDocRef(), setPayload, { merge: true });
-    notifySyncStatus('synced', `Timeblocking guardado en GCP (${dateStr})`);
+    notifySyncStatus('synced', `Timeblocking guardado (${dateStr})`);
   }
 }
 
@@ -531,10 +531,10 @@ export async function syncTimeblockHistory(history) {
       timeblockHistory: history,
       updatedAt: new Date().toISOString()
     });
-    notifySyncStatus('synced', 'Historial Timeblock guardado en GCP');
+    notifySyncStatus('synced', 'Historial Timeblock guardado');
   } catch (err) {
     await setDoc(masterDocRef(), { timeblockHistory: history, updatedAt: new Date().toISOString() }, { merge: true });
-    notifySyncStatus('synced', 'Historial Timeblock guardado en GCP');
+    notifySyncStatus('synced', 'Historial Timeblock guardado');
   }
 }
 
@@ -544,10 +544,10 @@ export async function syncJournalHistory(journalHistory) {
       journalHistory: journalHistory,
       updatedAt: new Date().toISOString()
     });
-    notifySyncStatus('synced', 'Journal guardado en GCP');
+    notifySyncStatus('synced', 'Journal guardado');
   } catch (err) {
     await setDoc(masterDocRef(), { journalHistory, updatedAt: new Date().toISOString() }, { merge: true });
-    notifySyncStatus('synced', 'Journal guardado en GCP');
+    notifySyncStatus('synced', 'Journal guardado');
   }
 }
 

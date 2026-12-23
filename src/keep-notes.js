@@ -280,6 +280,9 @@ export function formatReminderDisplay(reminder) {
 // Estados volátiles de sesión
 let _searchQuery = '';
 let _currentKeepSection = 'notas'; // 'notas' | 'recordatorios' | 'archivo' | 'papelera' | 'label:<nombre>'
+let _keepDrawerOpen = false;
+let _keepDrawerPage = 'root'; // 'root' | 'principal' | 'etiquetas'
+let _keepDrawerAnimDir = 'none'; // 'none' | 'forward' | 'back'
 let _creatorIsExpanded = false;
 let _creatorIsChecklist = false;
 let _creatorPinned = false;
@@ -485,6 +488,9 @@ export function renderKeepNotesHTML() {
           <h2 class="keep-view-title">💡 Banco de Ideas (Google Keep)</h2>
           <span class="keep-view-subtitle">${allNotes.filter(n => !n.trashed).length} notas · Recordatorios y Etiquetas dinámicas</span>
         </div>
+        <button type="button" class="btn-keep-drawer-toggle" id="btn-keep-drawer-toggle" title="Abrir barra de secciones y etiquetas">
+          ☰ Secciones
+        </button>
       </div>
 
       <!-- LAYOUT PRINCIPAL: CONTENIDO (IZQUIERDA/CENTRO) + BARRA LATERAL GOOGLE KEEP (DERECHA) -->
@@ -664,54 +670,105 @@ export function renderKeepNotesHTML() {
 
         </main>
 
-        <!-- BARRA LATERAL DERECHA (ESTILO GOOGLE KEEP: COLORES #feefc3 PÍLDORA ACTIVA) -->
-        <aside class="keep-right-sidebar" id="keep-right-sidebar">
-          <div class="keep-sidebar-nav">
-            <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'notas' ? 'active' : ''}" data-section="notas">
-              <span class="keep-sidebar-item-icon">💡</span>
-              <span class="keep-sidebar-item-text">Notas</span>
-            </button>
-            <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'recordatorios' ? 'active' : ''}" data-section="recordatorios">
-              <span class="keep-sidebar-item-icon">🔔</span>
-              <span class="keep-sidebar-item-text">Recordatorios</span>
-              ${activeRemindersCount > 0 ? `<span class="keep-sidebar-count-badge">${activeRemindersCount}</span>` : ''}
-            </button>
-            <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'archivo' ? 'active' : ''}" data-section="archivo">
-              <span class="keep-sidebar-item-icon">📥</span>
-              <span class="keep-sidebar-item-text">Archivo</span>
-            </button>
-            <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'papelera' ? 'active' : ''}" data-section="papelera">
-              <span class="keep-sidebar-item-icon">🗑️</span>
-              <span class="keep-sidebar-item-text">Papelera</span>
-            </button>
-          </div>
+        <!-- BACKDROP PARA DRAWER DERECHO EN MÓVIL/TABLET -->
+        <div class="keep-drawer-backdrop ${_keepDrawerOpen ? 'open' : ''}" id="keep-drawer-backdrop"></div>
 
-          <div class="keep-sidebar-divider"></div>
+        <!-- BARRA LATERAL DERECHA DESPLEGABLE CON PAGINACIÓN JERÁRQUICA -->
+        <aside class="keep-right-sidebar ${_keepDrawerOpen ? 'drawer-open' : ''}" id="keep-right-sidebar">
+          <div class="${_keepDrawerAnimDir === 'forward' ? 'keep-drawer-page-forward' : _keepDrawerAnimDir === 'back' ? 'keep-drawer-page-back' : ''}">
+          ${_keepDrawerPage === 'root' ? `
+            <div class="keep-drawer-header">
+              <div class="keep-drawer-header-info">
+                <span class="keep-drawer-title">Secciones</span>
+                <span class="keep-drawer-page-pill">1 / 2</span>
+              </div>
+              <button type="button" class="btn-keep-drawer-close" id="btn-keep-drawer-close" title="Cerrar">✕</button>
+            </div>
 
-          <!-- GRUPO DE ETIQUETAS DINÁMICAS (CREACIÓN Y MODIFICACIÓN LIBRE) -->
-          <div class="keep-sidebar-labels-group">
-            <div class="keep-sidebar-group-title">ETIQUETAS</div>
-            
-            ${labelsList.map(lbl => {
-              const secKey = `label:${lbl}`;
-              const isActive = _currentKeepSection === secKey ||
-                (_currentKeepSection === 'zentry' && lbl.toLowerCase() === 'zentry') ||
-                (_currentKeepSection === 'quarz' && lbl.toLowerCase() === 'quarz') ||
-                (_currentKeepSection === 'bio' && lbl.toLowerCase().includes('bio'));
+            <div class="keep-drawer-root-list">
+              <button type="button" class="keep-drawer-parent-btn" data-page="principal">
+                <div class="keep-drawer-parent-left">
+                  <span class="keep-drawer-parent-icon">💡</span>
+                  <div class="keep-drawer-parent-text">
+                    <strong>Principal</strong>
+                    <small>Notas, Recordatorios, Archivo, Papelera</small>
+                  </div>
+                </div>
+                <span class="keep-drawer-chevron">›</span>
+              </button>
 
-              return `
-                <button type="button" class="keep-sidebar-item ${isActive ? 'active' : ''}" data-section="${secKey}">
-                  <span class="keep-sidebar-item-icon">🏷️</span>
-                  <span class="keep-sidebar-item-text">${escapeHtml(lbl)}</span>
-                </button>
-              `;
-            }).join('')}
+              <button type="button" class="keep-drawer-parent-btn" data-page="etiquetas">
+                <div class="keep-drawer-parent-left">
+                  <span class="keep-drawer-parent-icon">🏷️</span>
+                  <div class="keep-drawer-parent-text">
+                    <strong>Etiquetas</strong>
+                    <small>${labelsList.length} categorías dinámicas</small>
+                  </div>
+                </div>
+                <span class="keep-drawer-chevron">›</span>
+              </button>
+            </div>
+          ` : _keepDrawerPage === 'principal' ? `
+            <div class="keep-drawer-header">
+              <button type="button" class="btn-keep-drawer-back" id="btn-keep-drawer-back">← Volver</button>
+              <div class="keep-drawer-header-info">
+                <span class="keep-drawer-title">Principal</span>
+                <span class="keep-drawer-page-pill">2 / 2</span>
+              </div>
+              <button type="button" class="btn-keep-drawer-close" id="btn-keep-drawer-close" title="Cerrar">✕</button>
+            </div>
 
-            <!-- BOTÓN PARA EDITAR / CREAR ETIQUETAS ESTILO GOOGLE KEEP -->
-            <button type="button" class="keep-sidebar-item btn-open-labels-modal" id="btn-open-labels-modal">
-              <span class="keep-sidebar-item-icon">✏️</span>
-              <span class="keep-sidebar-item-text">Editar etiquetas</span>
-            </button>
+            <div class="keep-sidebar-nav">
+              <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'notas' ? 'active' : ''}" data-section="notas">
+                <span class="keep-sidebar-item-icon">💡</span>
+                <span class="keep-sidebar-item-text">Notas</span>
+              </button>
+              <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'recordatorios' ? 'active' : ''}" data-section="recordatorios">
+                <span class="keep-sidebar-item-icon">🔔</span>
+                <span class="keep-sidebar-item-text">Recordatorios</span>
+                ${activeRemindersCount > 0 ? `<span class="keep-sidebar-count-badge">${activeRemindersCount}</span>` : ''}
+              </button>
+              <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'archivo' ? 'active' : ''}" data-section="archivo">
+                <span class="keep-sidebar-item-icon">📥</span>
+                <span class="keep-sidebar-item-text">Archivo</span>
+              </button>
+              <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'papelera' ? 'active' : ''}" data-section="papelera">
+                <span class="keep-sidebar-item-icon">🗑️</span>
+                <span class="keep-sidebar-item-text">Papelera</span>
+              </button>
+            </div>
+          ` : `
+            <div class="keep-drawer-header">
+              <button type="button" class="btn-keep-drawer-back" id="btn-keep-drawer-back">← Volver</button>
+              <div class="keep-drawer-header-info">
+                <span class="keep-drawer-title">Etiquetas</span>
+                <span class="keep-drawer-page-pill">2 / 2</span>
+              </div>
+              <button type="button" class="btn-keep-drawer-close" id="btn-keep-drawer-close" title="Cerrar">✕</button>
+            </div>
+
+            <div class="keep-sidebar-labels-group">
+              ${labelsList.map(lbl => {
+                const secKey = `label:${lbl}`;
+                const isActive = _currentKeepSection === secKey ||
+                  (_currentKeepSection === 'zentry' && lbl.toLowerCase() === 'zentry') ||
+                  (_currentKeepSection === 'quarz' && lbl.toLowerCase() === 'quarz') ||
+                  (_currentKeepSection === 'bio' && lbl.toLowerCase().includes('bio'));
+
+                return `
+                  <button type="button" class="keep-sidebar-item ${isActive ? 'active' : ''}" data-section="${secKey}">
+                    <span class="keep-sidebar-item-icon">🏷️</span>
+                    <span class="keep-sidebar-item-text">${escapeHtml(lbl)}</span>
+                  </button>
+                `;
+              }).join('')}
+
+              <button type="button" class="keep-sidebar-item btn-open-labels-modal" id="btn-open-labels-modal">
+                <span class="keep-sidebar-item-icon">✏️</span>
+                <span class="keep-sidebar-item-text">Editar etiquetas</span>
+              </button>
+            </div>
+          `}
           </div>
         </aside>
 
@@ -758,10 +815,67 @@ export function setupKeepNotesEvents(container) {
   const ws = container.querySelector('#keep-workspace');
   if (!ws) return;
 
-  // 1. Navegación en la barra lateral derecha
+  // 1. Navegación jerárquica y drawer derecho desplegable
+  const toggleDrawerBtn = ws.querySelector('#btn-keep-drawer-toggle');
+  if (toggleDrawerBtn) {
+    toggleDrawerBtn.onclick = () => {
+      _keepDrawerOpen = !_keepDrawerOpen;
+      if (_keepDrawerOpen) {
+        document.getElementById('app')?.classList.remove('sidebar-mobile-open');
+        const menuBtn = document.getElementById('sidebar-toggle-mobile');
+        if (menuBtn) {
+          menuBtn.classList.remove('is-open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          const lbl = menuBtn.querySelector('.qz-menu-btn-label');
+          if (lbl) lbl.textContent = 'Menú';
+        }
+      }
+      refreshKeepWorkspace(container);
+    };
+  }
+
+  const closeDrawerBtn = ws.querySelector('#btn-keep-drawer-close');
+  if (closeDrawerBtn) {
+    closeDrawerBtn.onclick = () => {
+      _keepDrawerOpen = false;
+      refreshKeepWorkspace(container);
+    };
+  }
+
+  const drawerBackdrop = ws.querySelector('#keep-drawer-backdrop');
+  if (drawerBackdrop) {
+    drawerBackdrop.onclick = () => {
+      _keepDrawerOpen = false;
+      refreshKeepWorkspace(container);
+    };
+  }
+
+  // Resetear dirección de animación después del render
+  _keepDrawerAnimDir = 'none';
+
+  ws.querySelectorAll('.keep-drawer-parent-btn[data-page]').forEach(btn => {
+    btn.onclick = () => {
+      _keepDrawerPage = btn.dataset.page || 'root';
+      _keepDrawerAnimDir = 'forward';
+      refreshKeepWorkspace(container);
+    };
+  });
+
+  const backDrawerBtn = ws.querySelector('#btn-keep-drawer-back');
+  if (backDrawerBtn) {
+    backDrawerBtn.onclick = () => {
+      _keepDrawerPage = 'root';
+      _keepDrawerAnimDir = 'back';
+      refreshKeepWorkspace(container);
+    };
+  }
+
   ws.querySelectorAll('.keep-sidebar-item[data-section]').forEach(btn => {
     btn.onclick = () => {
       _currentKeepSection = btn.dataset.section || 'notas';
+      if (window.innerWidth <= 1024) {
+        _keepDrawerOpen = false;
+      }
       refreshKeepWorkspace(container);
     };
   });

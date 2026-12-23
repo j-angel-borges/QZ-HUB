@@ -678,6 +678,16 @@ export function calculateCustomSetTotals() {
 /**
  * Renderizador Principal de la Vista Repertorio
  */
+const REPERTORIO_SUBPAGES = [
+  { id: 'family-picker', title: 'Repertorio de Familias' },
+  { id: 'magazine', title: 'Presentación Slides' },
+  { id: 'custom-builder', title: 'Sets Personalizados' },
+  { id: 'sorteo-regalos', title: 'Sorteo y Regalos' }
+];
+let _repertorioTransitionDir = 'enter'; // 'enter' | 'next' | 'prev'
+let _familyTabletPage = 0; // 0 (cards 0-1) | 1 (cards 2-3)
+let _familyPageAnimDir = 'none'; // 'none' | 'next' | 'prev'
+
 export function renderRepertorioView() {
   const workspace = document.querySelector('.workspace');
   const isScrollable = repertorioState.viewMode !== 'magazine';
@@ -706,20 +716,34 @@ export function renderRepertorioView() {
   const container = document.getElementById('workspace-content');
   if (!container) return;
 
+  const currentIdx = Math.max(0, REPERTORIO_SUBPAGES.findIndex(p => p.id === repertorioState.viewMode));
+  const currentMeta = REPERTORIO_SUBPAGES[currentIdx] || REPERTORIO_SUBPAGES[0];
+  const stageAnimClass =
+    _repertorioTransitionDir === 'next'
+      ? 'rep-stage-next'
+      : _repertorioTransitionDir === 'prev'
+      ? 'rep-stage-prev'
+      : 'rep-stage-enter';
+
   container.innerHTML = `
     <div class="repertorio-app-wrapper ${isScrollable ? 'is-scrollable' : ''}" id="repertorio-app-root">
-      ${renderTopNavBar()}
-      
-      ${repertorioState.viewMode === 'family-picker' 
-        ? renderFamilySelectorScreen() 
-        : (repertorioState.viewMode === 'custom-builder' 
-            ? renderCustomBuilderScreen() 
-            : (repertorioState.viewMode === 'sorteo-regalos'
-                ? renderSorteoRegalosScreen()
-                : renderMagazineExperience()))}
+      <!-- ÚNICA BARRA SUPERIOR FLOTANTE DE REPERTORIO -->
+      ${renderTopNavBar(currentIdx)}
+
+      <!-- CONTENIDO DE LA SUBPÁGINA -->
+      <div class="repertorio-subpage-stage ${stageAnimClass}" id="repertorio-subpage-stage">
+        ${repertorioState.viewMode === 'family-picker' 
+          ? renderFamilySelectorScreen() 
+          : (repertorioState.viewMode === 'custom-builder' 
+              ? renderCustomBuilderScreen() 
+              : (repertorioState.viewMode === 'sorteo-regalos'
+                  ? renderSorteoRegalosScreen()
+                  : renderMagazineExperience()))}
+      </div>
     </div>
   `;
 
+  _repertorioTransitionDir = 'enter';
   attachRepertorioEvents();
 }
 
@@ -745,7 +769,7 @@ function getFamilySlideSuffix(famId) {
  * Barra superior de navegación y controles de presentación
  * Estructura de directorio: Recursos Comerciales / Repertorio / Slides [SUFIJO]
  */
-function renderTopNavBar() {
+function renderTopNavBar(currentIdx = 0) {
   const isFamilyPicker = repertorioState.viewMode === 'family-picker';
   const isCustomBuilder = repertorioState.viewMode === 'custom-builder';
   const slideSuffix = getFamilySlideSuffix(repertorioState.selectedFamily);
@@ -775,26 +799,14 @@ function renderTopNavBar() {
           </button>
           <span class="crumb-separator">/</span>
 
-          <!-- 3. Modo Activo -->
           ${isCustomBuilder ? `
             <span class="crumb-active-pill">
               Sets Personalizados
             </span>
-          ` : `
-            <button 
-              type="button" 
-              class="crumb-nav-btn ${repertorioState.viewMode === 'magazine' ? 'crumb-active-pill' : 'crumb-nav-link'}" 
-              id="crumb-link-slides" 
-              title="Presentación de Slides"
-            >
-              <span>Slides</span>
-              ${repertorioState.viewMode === 'magazine' ? '<span class="crumb-arrow-down" style="font-size: 10px; margin-left: 2px;">▾</span>' : ''}
-            </button>
-          `}
+            <span class="crumb-separator">/</span>
+          ` : ''}
 
-          <span class="crumb-separator">/</span>
-
-          <!-- 4. Sorteo y Regalos (mismo estilo que Slides) -->
+          <!-- 3. Sorteo y Regalos -->
           <button 
             type="button" 
             class="crumb-nav-btn ${repertorioState.viewMode === 'sorteo-regalos' ? 'crumb-active-pill' : 'crumb-nav-link'}" 
@@ -899,18 +911,39 @@ function getFamilyIconSvg(famId) {
  * Pantalla 1: Selector Visual de Estructura Familiar (Onboarding)
  */
 function renderFamilySelectorScreen() {
+  const familiesArr = Object.values(REPERTORIO_DATA.families);
+  const totalPages = Math.max(1, Math.ceil(familiesArr.length / 2));
+  if (_familyTabletPage >= totalPages) _familyTabletPage = 0;
+  const startIdx = _familyTabletPage * 2;
+  const endIdx = startIdx + 2;
+  const gridAnimClass =
+    _familyPageAnimDir === 'next'
+      ? 'rep-stage-next'
+      : _familyPageAnimDir === 'prev'
+      ? 'rep-stage-prev'
+      : '';
+
   return `
     <div class="repertorio-family-screen animate-fade-in">
       <div class="family-screen-hero">
         <h1 class="hero-headline">Estructura de tu Hogar</h1>
+        <div class="family-tablet-pagination-dots" aria-label="Página actual">
+          ${Array.from({ length: totalPages }).map((_, pIdx) => `
+            <button type="button" class="family-page-dot ${pIdx === _familyTabletPage ? 'active' : ''}" data-family-page="${pIdx}" aria-label="Página ${pIdx + 1}"></button>
+          `).join('')}
+        </div>
       </div>
 
-      <div class="family-cards-grid">
-        ${Object.values(REPERTORIO_DATA.families).map(fam => {
+      <div class="family-tablet-stage-wrap">
+        <button type="button" class="family-side-arrow-btn family-side-arrow-left" id="btn-family-page-prev" title="Ver anteriores 2 opciones" aria-label="Anterior" ${_familyTabletPage === 0 ? 'disabled' : ''}>‹</button>
+
+        <div class="family-cards-grid ${gridAnimClass}">
+        ${familiesArr.map((fam, idx) => {
           const totals = calculateSetTotals(fam.id, 'essential');
+          const isVisibleOnTablet = idx >= startIdx && idx < endIdx;
 
           return `
-            <div class="family-select-card" data-family-id="${fam.id}">
+            <div class="family-select-card ${isVisibleOnTablet ? 'tablet-page-active' : 'tablet-page-hidden'}" data-family-id="${fam.id}" role="button" tabindex="0" aria-label="Abrir catálogo editorial de ${fam.name}">
               <div class="family-card-header">
                 <div class="family-card-icon-badge">
                   ${getFamilyIconSvg(fam.id)}
@@ -966,13 +999,12 @@ function renderFamilySelectorScreen() {
                 <span class="price-kicker">DESDE:</span>
                 <span class="price-amount">${renderPriceBadge(`fam_${fam.id}`, totals.totalUSD, totals.totalPEN)}</span>
               </div>
-
-              <button type="button" class="btn btn-select-family-action" data-family-id="${fam.id}" aria-label="Abrir catálogo editorial de ${fam.name}">
-                <span class="btn-open-label">Abrir</span>
-              </button>
             </div>
           `;
         }).join('')}
+        </div>
+
+        <button type="button" class="family-side-arrow-btn family-side-arrow-right" id="btn-family-page-next" title="Ver siguientes 2 opciones" aria-label="Siguiente" ${_familyTabletPage >= totalPages - 1 ? 'disabled' : ''}>›</button>
       </div>
     </div>
   `;
@@ -2381,6 +2413,65 @@ function renderSorteoRegalosScreen() {
 function attachRepertorioEvents() {
   const root = document.getElementById('repertorio-app-root');
   if (!root) return;
+
+  // Navegación por flechas entre subpáginas (ideal para tablets sin scroll)
+  const prevSubBtn = root.querySelector('#repertorio-prev-subpage');
+  const nextSubBtn = root.querySelector('#repertorio-next-subpage');
+  if (prevSubBtn) {
+    prevSubBtn.addEventListener('click', () => {
+      const idx = REPERTORIO_SUBPAGES.findIndex(p => p.id === repertorioState.viewMode);
+      if (idx > 0) {
+        _repertorioTransitionDir = 'prev';
+        repertorioState.viewMode = REPERTORIO_SUBPAGES[idx - 1].id;
+        renderRepertorioView();
+      }
+    });
+  }
+  if (nextSubBtn) {
+    nextSubBtn.addEventListener('click', () => {
+      const idx = REPERTORIO_SUBPAGES.findIndex(p => p.id === repertorioState.viewMode);
+      if (idx >= 0 && idx < REPERTORIO_SUBPAGES.length - 1) {
+        _repertorioTransitionDir = 'next';
+        repertorioState.viewMode = REPERTORIO_SUBPAGES[idx + 1].id;
+        renderRepertorioView();
+      }
+    });
+  }
+
+  // Paginación de 2 en 2 para Selector de Familias en Tablet/iPad
+  _familyPageAnimDir = 'none';
+  const famPrevBtn = root.querySelector('#btn-family-page-prev');
+  const famNextBtn = root.querySelector('#btn-family-page-next');
+  const totalFamPages = Math.max(1, Math.ceil(Object.values(REPERTORIO_DATA.families).length / 2));
+
+  if (famPrevBtn) {
+    famPrevBtn.addEventListener('click', () => {
+      if (_familyTabletPage > 0) {
+        _familyTabletPage -= 1;
+        _familyPageAnimDir = 'prev';
+        renderRepertorioView();
+      }
+    });
+  }
+  if (famNextBtn) {
+    famNextBtn.addEventListener('click', () => {
+      if (_familyTabletPage < totalFamPages - 1) {
+        _familyTabletPage += 1;
+        _familyPageAnimDir = 'next';
+        renderRepertorioView();
+      }
+    });
+  }
+  root.querySelectorAll('.family-page-dot[data-family-page]').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const targetPage = Number(dot.dataset.familyPage);
+      if (!isNaN(targetPage) && targetPage !== _familyTabletPage) {
+        _familyPageAnimDir = targetPage > _familyTabletPage ? 'next' : 'prev';
+        _familyTabletPage = targetPage;
+        renderRepertorioView();
+      }
+    });
+  });
 
   // Switch de Moneda
   root.querySelectorAll('.currency-btn').forEach(btn => {
