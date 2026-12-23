@@ -27,6 +27,8 @@ function processLocalSsotQuery(query) {
 
 import { manifestMarkdown, circadianoMarkdown, metricasMarkdown, dispositivosData } from './herramientas-data.js';
 import './style.css';
+import './styles/wt-icons.css';
+import { qzIcon } from './icons.js';
 import db from './ssot-db.json';
 import {
   renderProtocoloPreviewHTML,
@@ -2606,13 +2608,13 @@ const renderers = {
         <!-- Center panel: Kanban Board -->
         <div class="backlog-center-col">
           <div class="backlog-header-controls">
-            <a href="#backlog" class="btn-back-to-selector">⬅️ Volver a Selección</a>
+            <a href="#backlog" class="btn-back-to-selector">${qzIcon('arrowLeft', 15)} Volver a Selección</a>
             <span class="backlog-mode-badge">${state.backlogMode === 'zentry' ? 'Zentry' : (state.backlogMode === 'quarz' ? 'Quarz' : (state.backlogMode === 'global' ? 'Global' : 'Personal'))}</span>
           </div>
 
           <div class="filter-bar">
             <div class="filter-group">
-              <label class="filter-label">🏷️ Vertical:</label>
+              <label class="filter-label">${qzIcon('tag', 14)} Vertical:</label>
               <select id="filter-vertical" class="filter-select">
                 <option value="all">Todas</option>
                 <option value="tec">Técnica (02-arquitectura)</option>
@@ -2621,7 +2623,7 @@ const renderers = {
               </select>
             </div>
             <div class="filter-group">
-              <label class="filter-label">⚡ Prioridad:</label>
+              <label class="filter-label">${qzIcon('zap', 14)} Prioridad:</label>
               <select id="filter-priority" class="filter-select">
                 <option value="all">Todas</option>
                 <option value="Alta">Alta</option>
@@ -2630,28 +2632,28 @@ const renderers = {
               </select>
             </div>
             <div class="filter-bar-actions">
-              <button id="add-task-btn" class="btn-add-task">＋ Nueva Tarea</button>
-              <button id="reset-tasks-btn" class="btn-reset-tasks" title="Restaurar tareas por defecto del SSOT">🔄 Restaurar</button>
+              <button id="add-task-btn" class="btn-add-task">${qzIcon('plus', 14)} Nueva Tarea</button>
+              <button id="reset-tasks-btn" class="btn-reset-tasks" title="Restaurar tareas por defecto del SSOT">${qzIcon('refresh', 14)} Restaurar</button>
             </div>
           </div>
           <div class="kanban-board">
             <div class="kanban-column" id="col-pendiente">
               <div class="column-header">
-                <span class="column-title">⏳ Por Hacer</span>
+                <span class="column-title">${qzIcon('hourglass', 15)} Por Hacer</span>
                 <span class="column-count" id="count-pendiente">0</span>
               </div>
               <div class="kanban-cards" id="cards-pendiente"></div>
             </div>
             <div class="kanban-column" id="col-progreso">
               <div class="column-header">
-                <span class="column-title">⚡ En Curso</span>
+                <span class="column-title">${qzIcon('zap', 15)} En Curso</span>
                 <span class="column-count" id="count-progreso">0</span>
               </div>
               <div class="kanban-cards" id="cards-progreso"></div>
             </div>
             <div class="kanban-column" id="col-completado">
               <div class="column-header">
-                <span class="column-title">✅ Completado</span>
+                <span class="column-title">${qzIcon('checkCircle', 15)} Completado</span>
                 <span class="column-count" id="count-completado">0</span>
               </div>
               <div class="kanban-cards" id="cards-completado"></div>
@@ -4315,14 +4317,14 @@ function renderJournalFullPage(container) {
       
       <!-- Top Navigation Bar -->
       <div class="espacio-personal-header journal-fullpage-header">
-        <a href="#backlog" class="btn-back-personal">⬅️ Volver a Selección</a>
+        <a href="#backlog" class="btn-back-personal">${qzIcon('arrowLeft', 15)} Volver a Selección</a>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 1.4rem;">📖</span>
+          <span class="qz-title-icon">${qzIcon('book', 20)}</span>
           <h2 style="font-family: 'Space Grotesk', sans-serif; color: #0f172a; margin: 0; font-size: 1.3rem;">DIARIO & REFLEXIÓN NOCTURNA</h2>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <a href="#backlog/personal" class="btn-open-personal-board" style="background: #ffffff; color: #0f172a; border: 1px solid rgba(15,23,42,0.15); text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">⏱️ Ir a Timeblocking</a>
-          <a href="#backlog/personal-board" class="btn-open-personal-board" style="background: #0f172a; color: #ffffff; text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">📋 Tablero Personal</a>
+          <a href="#backlog/personal" class="btn-open-personal-board" style="background: #ffffff; color: #0f172a; border: 1px solid rgba(15,23,42,0.15); text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">${qzIcon('clock', 15)} Ir a Timeblocking</a>
+          <a href="#backlog/personal-board" class="btn-open-personal-board" style="background: #0f172a; color: #ffffff; text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">${qzIcon('clipboard', 15)} Tablero Personal</a>
         </div>
       </div>
 
@@ -4333,16 +4335,16 @@ function renderJournalFullPage(container) {
         <aside class="journal-sidebar journal-fullpage-sidebar">
           <div class="journal-sidebar-top">
             <div class="journal-date-selector-box">
-              <label for="fp-journal-date" class="journal-input-label">📅 Seleccionar Fecha:</label>
+              <label for="fp-journal-date" class="journal-input-label">${qzIcon('calendar', 14)} Seleccionar Fecha:</label>
               <input type="date" id="fp-journal-date" class="journal-date-input" value="${currentDate}" />
             </div>
             <div class="journal-search-box">
-              <input type="text" id="fp-journal-search-input" placeholder="🔍 Buscar en el historial..." class="journal-search-input" />
+              <input type="text" id="fp-journal-search-input" placeholder="Buscar en el historial..." class="journal-search-input" />
             </div>
           </div>
 
           <div class="journal-entries-heading">
-            <span>📚 Entradas Guardadas</span>
+            <span>${qzIcon('book', 14)} Entradas Guardadas</span>
             <span id="fp-journal-total-count" class="journal-count-badge">0</span>
           </div>
 
@@ -4360,7 +4362,7 @@ function renderJournalFullPage(container) {
                 <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Reflexión Diaria, Decisiones y Pensamiento Estratégico</div>
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
-                <span id="fp-journal-sync-status" class="journal-sync-status">⚡ Sincronizado en la nube</span>
+                <span id="fp-journal-sync-status" class="journal-sync-status">${qzIcon('cloud', 14)} Sincronizado en la nube</span>
               </div>
             </div>
             
@@ -4920,36 +4922,36 @@ function renderEspacioPersonal(container) {
   container.innerHTML = `
     <div class="espacio-personal-header">
       <div class="personal-header-top-row">
-        <a href="#backlog" class="btn-back-personal">⬅️ Volver a Selección</a>
+        <a href="#backlog" class="btn-back-personal">${qzIcon('arrowLeft', 15)} Volver a Selección</a>
         <button type="button" id="btn-lock-personal" class="btn-lock-personal" title="Bloquear Backlog Personal">
-          <span>🔒</span> Bloquear
+          ${qzIcon('lock', 15)} Bloquear
         </button>
       </div>
-      <h2 class="personal-header-title" style="font-family: 'Space Grotesk', sans-serif; color: #0f172a; margin: 0;">⏱️ Timeblocking</h2>
+      <h2 class="personal-header-title" style="font-family: 'Space Grotesk', sans-serif; color: #0f172a; margin: 0;">${qzIcon('clock', 22)} Timeblocking</h2>
       <div class="personal-header-actions">
         <a href="#backlog/journal" class="btn-open-journal">
-          <span>📖</span> Abrir Journal
+          ${qzIcon('book', 15)} Abrir Journal
         </a>
         <a href="#backlog/personal-board" class="btn-open-personal-board">
-          <span>📋</span> Tablero Personal
+          ${qzIcon('clipboard', 15)} Tablero Personal
         </a>
       </div>
     </div>
 
     <div class="date-navigator">
-      <button class="date-nav-btn" id="date-prev">◀</button>
+      <button class="date-nav-btn" id="date-prev" title="Día anterior">${qzIcon('chevronLeft', 16)}</button>
       <span class="date-nav-today">${formatDateLabel(dateStr)}</span>
       ${!isToday ? '<button class="date-nav-today-btn" id="date-today">Hoy</button>' : ''}
-      <button class="date-nav-btn" id="date-next">▶</button>
+      <button class="date-nav-btn" id="date-next" title="Día siguiente">${qzIcon('chevronRight', 16)}</button>
       <div style="flex: 1;"></div>
       <button type="button" class="btn-timeblock-view ${isViewMode ? 'active' : ''}" id="btn-toggle-view" title="Alternar entre Vista Detallada y Vista Bloques Cuadrantes">
-        <span>👁️</span> VIEW
+        ${qzIcon('eye', 15)} VIEW
       </button>
       <button class="gcal-sign-in-btn ${state.calendarConnected ? 'connected' : ''}" id="gcal-connect">
-        ${state.calendarConnected ? '✅ Calendar Conectado' : '📅 Conectar Calendar'}
+        ${state.calendarConnected ? `${qzIcon('checkCircle', 15)} Calendar Conectado` : `${qzIcon('calendar', 15)} Conectar Calendar`}
       </button>
-      <button class="btn-backup" id="btn-backup" title="Guardar copia de seguridad del día">📥</button>
-      <button class="btn-history" id="btn-history" title="Ver historial">🕰️</button>
+      <button class="btn-backup" id="btn-backup" title="Guardar copia de seguridad del día">${qzIcon('download', 16)}</button>
+      <button class="btn-history" id="btn-history" title="Ver historial">${qzIcon('history', 16)}</button>
     </div>
 
     <div class="espacio-personal-layout">
@@ -5023,7 +5025,7 @@ function renderEspacioPersonal(container) {
     // Show visual feedback
     const btn = document.getElementById('btn-backup');
     const originalText = btn.innerHTML;
-    btn.innerHTML = '✅';
+    btn.innerHTML = qzIcon('check', 16);
     setTimeout(() => {
       if (btn) btn.innerHTML = originalText;
     }, 2000);
@@ -6009,8 +6011,8 @@ function renderHistoryView(container) {
 
   container.innerHTML = `
     <div class="espacio-personal-header">
-      <button id="btn-back-to-espacio" style="background:none; border:none; color:var(--text-main); font-weight:500; cursor:pointer; display:flex; align-items:center; gap:5px;">⬅️ Volver a Espacio Personal</button>
-      <h2>🕰️ Historial de Backups</h2>
+      <button id="btn-back-to-espacio" style="background:none; border:none; color:var(--text-main); font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px;">${qzIcon('arrowLeft', 15)} Volver a Espacio Personal</button>
+      <h2 style="display:flex; align-items:center; gap:8px;">${qzIcon('history', 20)} Historial de Backups</h2>
       <div style="width: 220px;"></div>
     </div>
     <div class="history-container" style="max-width: 800px; margin: 30px auto; padding: 0 20px;">

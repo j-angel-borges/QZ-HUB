@@ -16,6 +16,7 @@
 // ==============================================================================
 
 import db from './ssot-db.json';
+import { qzIcon } from './icons.js';
 
 const KEEP_STORAGE_KEY = 'qz_keep_notes';
 const KEEP_LABELS_KEY = 'qz_keep_labels';
@@ -312,8 +313,8 @@ export function renderKeepEntryCardHTML() {
           <div class="keep-entry-meta-row">
             <span class="keep-entry-brand-badge">GOOGLE KEEP</span>
             <span class="keep-entry-stat-pill">${totalCount} Notas</span>
-            ${pinnedCount > 0 ? `<span class="keep-entry-pinned-pill">📌 ${pinnedCount} Fijadas</span>` : ''}
-            ${reminderCount > 0 ? `<span class="keep-entry-reminder-pill">🔔 ${reminderCount} Recordatorios</span>` : ''}
+            ${pinnedCount > 0 ? `<span class="keep-entry-pinned-pill">${qzIcon('pin', 12)} ${pinnedCount} Fijadas</span>` : ''}
+            ${reminderCount > 0 ? `<span class="keep-entry-reminder-pill">${qzIcon('bell', 12)} ${reminderCount} Recordatorios</span>` : ''}
           </div>
           <h3 class="keep-entry-title">Banco de Ideas & Notas Rápidas</h3>
           <p class="keep-entry-desc">Captura inmediata de conceptos, recordatorios integrados al calendario y etiquetas personalizables.</p>
@@ -321,7 +322,7 @@ export function renderKeepEntryCardHTML() {
       </div>
       <div class="keep-entry-right">
         <a href="#ideas" class="btn-open-keep-backpage">
-          Abrir Banco de Ideas ➔
+          Abrir Banco de Ideas ${qzIcon('arrowRight', 14)}
         </a>
       </div>
     </div>
@@ -411,9 +412,9 @@ export function renderKeepNotesHTML() {
     const reminderHtml = (n.reminder && n.reminder.date)
       ? `
         <div class="keep-card-reminder-pill" title="Sincronizado con Tablero Personal y Calendario">
-          <span class="keep-reminder-pill-icon">🔔</span>
+          <span class="keep-reminder-pill-icon">${qzIcon('bell', 13)}</span>
           <span class="keep-reminder-pill-text">${escapeHtml(formatReminderDisplay(n.reminder))}</span>
-          <button type="button" class="btn-card-remove-reminder" data-note-id="${n.id}" title="Eliminar recordatorio">✕</button>
+          <button type="button" class="btn-card-remove-reminder" data-note-id="${n.id}" title="Eliminar recordatorio">${qzIcon('close', 12)}</button>
         </div>
       `
       : '';
@@ -423,7 +424,7 @@ export function renderKeepNotesHTML() {
       ? `
         <div class="keep-card-labels-row">
           ${n.labels.map(lbl => `
-            <span class="keep-card-label-chip" data-label="${escapeHtml(lbl)}">🏷️ ${escapeHtml(lbl)}</span>
+            <span class="keep-card-label-chip" data-label="${escapeHtml(lbl)}">${qzIcon('tag', 12)} ${escapeHtml(lbl)}</span>
           `).join('')}
         </div>
       `
@@ -433,8 +434,8 @@ export function renderKeepNotesHTML() {
     const actionsHtml = _currentKeepSection === 'papelera'
       ? `
         <div class="keep-card-trash-actions">
-          <button type="button" class="btn-keep-card-tool btn-restore-note" data-note-id="${n.id}" title="Restaurar nota">♻️ Restaurar</button>
-          <button type="button" class="btn-keep-card-tool btn-delete-permanent" data-note-id="${n.id}" title="Eliminar para siempre">❌ Eliminar</button>
+          <button type="button" class="btn-keep-card-tool btn-restore-note" data-note-id="${n.id}" title="Restaurar nota">${qzIcon('restore', 14)} Restaurar</button>
+          <button type="button" class="btn-keep-card-tool btn-delete-permanent" data-note-id="${n.id}" title="Eliminar para siempre">${qzIcon('trash', 14)} Eliminar</button>
         </div>
       `
       : `
@@ -444,10 +445,10 @@ export function renderKeepNotesHTML() {
           `).join('')}
         </div>
         <div class="keep-card-action-btns">
-          <button type="button" class="btn-keep-card-tool btn-keep-reminder-quick" data-note-id="${n.id}" title="${n.reminder?.date ? 'Modificar recordatorio' : 'Añadir recordatorio (Calendario)'}">🔔</button>
-          <button type="button" class="btn-keep-card-tool btn-keep-archive" data-note-id="${n.id}" title="${n.archived ? 'Desarchivar' : 'Archivar nota'}">${n.archived ? '📤' : '📥'}</button>
-          <button type="button" class="btn-keep-card-tool btn-keep-copy" data-note-id="${n.id}" title="Copiar texto">📋</button>
-          <button type="button" class="btn-keep-card-tool btn-keep-delete" data-note-id="${n.id}" title="Enviar a papelera">🗑️</button>
+          <button type="button" class="btn-keep-card-tool btn-keep-reminder-quick" data-note-id="${n.id}" title="${n.reminder?.date ? 'Modificar recordatorio' : 'Añadir recordatorio (Calendario)'}">${qzIcon('bell', 15)}</button>
+          <button type="button" class="btn-keep-card-tool btn-keep-archive" data-note-id="${n.id}" title="${n.archived ? 'Desarchivar' : 'Archivar nota'}">${n.archived ? qzIcon('unarchive', 15) : qzIcon('archive', 15)}</button>
+          <button type="button" class="btn-keep-card-tool btn-keep-copy" data-note-id="${n.id}" title="Copiar texto">${qzIcon('copy', 15)}</button>
+          <button type="button" class="btn-keep-card-tool btn-keep-delete" data-note-id="${n.id}" title="Enviar a papelera">${qzIcon('trash', 15)}</button>
         </div>
       `;
 
@@ -457,7 +458,7 @@ export function renderKeepNotesHTML() {
           <div class="keep-card-title">${escapeHtml(n.title || 'Sin título')}</div>
           ${_currentKeepSection !== 'papelera' ? `
             <button type="button" class="btn-keep-pin ${n.pinned ? 'active' : ''}" data-note-id="${n.id}" title="${n.pinned ? 'Desanclar nota' : 'Fijar nota'}">
-              📌
+              ${qzIcon('pin', 15)}
             </button>
           ` : ''}
         </div>
@@ -482,14 +483,14 @@ export function renderKeepNotesHTML() {
       <!-- BARRA DE NAVEGACIÓN SUPERIOR / BREADCRUMB -->
       <div class="keep-nav-header">
         <a href="#backlog" class="btn-back-to-backlog">
-          ⬅️ Volver a Backlog
+          ${qzIcon('arrowLeft', 15)} Volver a Backlog
         </a>
         <div class="keep-header-title-box">
-          <h2 class="keep-view-title">💡 Banco de Ideas (Google Keep)</h2>
+          <h2 class="keep-view-title">${qzIcon('lightbulb', 20)} Banco de Ideas (Google Keep)</h2>
           <span class="keep-view-subtitle">${allNotes.filter(n => !n.trashed).length} notas · Recordatorios y Etiquetas dinámicas</span>
         </div>
         <button type="button" class="btn-keep-drawer-toggle" id="btn-keep-drawer-toggle" title="Abrir barra de secciones y etiquetas">
-          ☰ Secciones
+          ${qzIcon('menu', 16)} Secciones
         </button>
       </div>
 
@@ -502,9 +503,9 @@ export function renderKeepNotesHTML() {
           <!-- BUSCADOR SUPERIOR ESTILO GOOGLE KEEP -->
           <div class="keep-search-container">
             <div class="keep-search-bar">
-              <span class="keep-search-icon">🔍</span>
+              <span class="keep-search-icon">${qzIcon('search', 16)}</span>
               <input type="text" id="keep-search-input" placeholder="Buscar en Keep..." value="${escapeHtml(_searchQuery)}" />
-              ${_searchQuery ? `<button type="button" id="btn-clear-search" class="btn-clear-search" title="Limpiar búsqueda">✕</button>` : ''}
+              ${_searchQuery ? `<button type="button" id="btn-clear-search" class="btn-clear-search" title="Limpiar búsqueda">${qzIcon('close', 14)}</button>` : ''}
             </div>
           </div>
 
@@ -517,8 +518,8 @@ export function renderKeepNotesHTML() {
                 <div class="keep-creator-collapsed" id="keep-creator-collapsed" style="${_creatorIsExpanded ? 'display: none;' : 'display: flex;'}">
                   <span class="keep-creator-placeholder">${_currentKeepSection === 'recordatorios' ? 'Añade una nota con recordatorio...' : 'Añade una nota...'}</span>
                   <div class="keep-creator-quick-icons">
-                    <button type="button" class="btn-creator-quick-icon" id="btn-quick-checklist" title="Nueva lista con casillas">☑️</button>
-                    <button type="button" class="btn-creator-quick-icon" id="btn-quick-reminder" title="Añadir nota con recordatorio">🔔</button>
+                    <button type="button" class="btn-creator-quick-icon" id="btn-quick-checklist" title="Nueva lista con casillas">${qzIcon('checklist', 17)}</button>
+                    <button type="button" class="btn-creator-quick-icon" id="btn-quick-reminder" title="Añadir nota con recordatorio">${qzIcon('bell', 17)}</button>
                   </div>
                 </div>
 
@@ -527,7 +528,7 @@ export function renderKeepNotesHTML() {
                   <div class="keep-creator-header">
                     <input type="text" id="keep-new-title" class="keep-creator-title-input" placeholder="Título (permite nombres repetidos)" />
                     <button type="button" class="btn-creator-pin ${_creatorPinned ? 'active' : ''}" id="btn-creator-pin-toggle" title="${_creatorPinned ? 'Desanclar nota' : 'Fijar nota'}">
-                      📌
+                      ${qzIcon('pin', 16)}
                     </button>
                   </div>
 
@@ -541,18 +542,18 @@ export function renderKeepNotesHTML() {
                       <!-- Items dinámicos -->
                     </div>
                     <div class="keep-creator-add-item-row">
-                      <span class="keep-creator-plus">+</span>
+                      <span class="keep-creator-plus">${qzIcon('plus', 14)}</span>
                       <input type="text" id="keep-new-checklist-item-input" class="keep-creator-item-input" placeholder="Elemento de lista (Enter para agregar)..." />
                     </div>
                   </div>
 
                   <!-- BARRA DE RECORDATORIO DEL CREADOR (CONECTADA AL CALENDARIO) -->
                   <div class="keep-creator-reminder-bar" id="keep-creator-reminder-bar" style="${(_creatorShowReminderBar || _currentKeepSection === 'recordatorios') ? 'display: flex;' : 'display: none;'}">
-                    <span class="keep-reminder-bar-icon">🔔</span>
+                    <span class="keep-reminder-bar-icon">${qzIcon('bell', 15)}</span>
                     <span class="keep-reminder-bar-label">Recordatorio:</span>
                     <input type="date" id="keep-new-reminder-date" class="keep-reminder-input-date" value="${_creatorReminderDate || todayStr}" />
                     <input type="time" id="keep-new-reminder-time" class="keep-reminder-input-time" value="${_creatorReminderTime || '09:00'}" />
-                    <button type="button" class="btn-clear-creator-rem" id="btn-clear-creator-rem" title="Quitar recordatorio">✕</button>
+                    <button type="button" class="btn-clear-creator-rem" id="btn-clear-creator-rem" title="Quitar recordatorio">${qzIcon('close', 14)}</button>
                   </div>
 
                   <!-- ETIQUETAS SELECCIONADAS EN EL CREADOR -->
@@ -560,8 +561,8 @@ export function renderKeepNotesHTML() {
                     <div class="keep-creator-labels-pills-bar" id="keep-creator-labels-pills-bar">
                       ${_creatorSelectedLabels.map((lbl, idx) => `
                         <span class="keep-creator-label-pill">
-                          🏷️ ${escapeHtml(lbl)}
-                          <button type="button" class="btn-remove-creator-pill" data-idx="${idx}">✕</button>
+                          ${qzIcon('tag', 12)} ${escapeHtml(lbl)}
+                          <button type="button" class="btn-remove-creator-pill" data-idx="${idx}">${qzIcon('close', 12)}</button>
                         </span>
                       `).join('')}
                     </div>
@@ -571,7 +572,7 @@ export function renderKeepNotesHTML() {
                   <div class="keep-creator-footer">
                     <div class="keep-creator-tools">
                       <div class="keep-color-picker-dropdown">
-                        <button type="button" class="btn-creator-tool-icon" id="btn-creator-palette" title="Opciones de fondo">🎨</button>
+                        <button type="button" class="btn-creator-tool-icon" id="btn-creator-palette" title="Opciones de fondo">${qzIcon('palette', 16)}</button>
                         <div class="keep-palette-popover" id="keep-palette-popover">
                           ${GOOGLE_KEEP_COLORS.map(c => `
                             <button type="button" class="keep-palette-swatch ${_creatorColor === c.id ? 'active' : ''}" data-color="${c.id}" style="background-color: ${c.bg}; border-color: ${c.border};" title="${c.name}"></button>
@@ -580,12 +581,12 @@ export function renderKeepNotesHTML() {
                       </div>
 
                       <button type="button" class="btn-creator-tool-icon ${(_creatorShowReminderBar || _currentKeepSection === 'recordatorios') ? 'active' : ''}" id="btn-toggle-reminder-bar" title="Añadir recordatorio (se sincroniza con Tablero Personal y Calendario)">
-                        🔔
+                        ${qzIcon('bell', 16)}
                       </button>
 
                       <div class="keep-labels-picker-dropdown">
                         <button type="button" class="btn-creator-tool-icon ${_creatorSelectedLabels.length > 0 ? 'active' : ''}" id="btn-creator-labels-toggle" title="Añadir etiquetas">
-                          🏷️
+                          ${qzIcon('tag', 16)}
                         </button>
                         <div class="keep-labels-popover" id="keep-creator-labels-popover" style="display: none;">
                           <div class="keep-labels-popover-title">Etiquetas:</div>
@@ -599,7 +600,7 @@ export function renderKeepNotesHTML() {
                       </div>
 
                       <button type="button" class="btn-creator-tool-icon ${_creatorIsChecklist ? 'active' : ''}" id="btn-toggle-checklist" title="${_creatorIsChecklist ? 'Cambiar a nota de texto' : 'Mostrar casillas de verificación'}">
-                        ☑️
+                        ${qzIcon('checklist', 16)}
                       </button>
                     </div>
 
@@ -617,20 +618,20 @@ export function renderKeepNotesHTML() {
           <!-- CABECERA DE SECCIÓN ESPECIAL (PAPELERA / ARCHIVO / RECORDATORIOS) -->
           ${_currentKeepSection === 'papelera' ? `
             <div class="keep-special-banner">
-              <span>🗑️ Las notas en la Papelera se conservan aquí hasta que las restaures o vacíes.</span>
+              <span>${qzIcon('trash', 15)} Las notas en la Papelera se conservan aquí hasta que las restaures o vacíes.</span>
               <button type="button" class="btn-empty-trash" id="btn-empty-trash">Vaciar Papelera</button>
             </div>
           ` : ''}
 
           ${_currentKeepSection === 'archivo' ? `
             <div class="keep-special-banner">
-              <span>📥 Notas archivadas para referencia futura.</span>
+              <span>${qzIcon('archive', 15)} Notas archivadas para referencia futura.</span>
             </div>
           ` : ''}
 
           ${_currentKeepSection === 'recordatorios' ? `
             <div class="keep-special-banner" style="background: #fffbeb; border-color: #fde68a; color: #92400e;">
-              <span>🔔 <strong>Recordatorios activos:</strong> Se sincronizan en vivo con tu <strong>Tablero Personal</strong> y el <strong>Calendario</strong>.</span>
+              <span>${qzIcon('bell', 15)} <strong>Recordatorios activos:</strong> Se sincronizan en vivo con tu <strong>Tablero Personal</strong> y el <strong>Calendario</strong>.</span>
             </div>
           ` : ''}
 
@@ -638,7 +639,7 @@ export function renderKeepNotesHTML() {
           <div class="keep-notes-sections">
             ${filtered.length === 0 ? `
               <div class="keep-empty-state">
-                <span class="keep-empty-icon">${_currentKeepSection === 'papelera' ? '🗑️' : (_currentKeepSection === 'archivo' ? '📥' : (_currentKeepSection === 'recordatorios' ? '🔔' : '💡'))}</span>
+                <span class="keep-empty-icon">${_currentKeepSection === 'papelera' ? qzIcon('trash', 36) : (_currentKeepSection === 'archivo' ? qzIcon('archive', 36) : (_currentKeepSection === 'recordatorios' ? qzIcon('bell', 36) : qzIcon('lightbulb', 36)))}</span>
                 <p>${_currentKeepSection === 'papelera' ? 'La papelera está vacía.' : (_currentKeepSection === 'archivo' ? 'No hay notas archivadas.' : (_currentKeepSection === 'recordatorios' ? 'No tienes recordatorios activos.' : 'No se encontraron notas en tu banco.'))}</p>
               </div>
             ` : `
@@ -688,63 +689,63 @@ export function renderKeepNotesHTML() {
             <div class="keep-drawer-root-list">
               <button type="button" class="keep-drawer-parent-btn" data-page="principal">
                 <div class="keep-drawer-parent-left">
-                  <span class="keep-drawer-parent-icon">💡</span>
+                  <span class="keep-drawer-parent-icon">${qzIcon('lightbulb', 18)}</span>
                   <div class="keep-drawer-parent-text">
                     <strong>Principal</strong>
                     <small>Notas, Recordatorios, Archivo, Papelera</small>
                   </div>
                 </div>
-                <span class="keep-drawer-chevron">›</span>
+                <span class="keep-drawer-chevron">${qzIcon('chevronRight', 16)}</span>
               </button>
 
               <button type="button" class="keep-drawer-parent-btn" data-page="etiquetas">
                 <div class="keep-drawer-parent-left">
-                  <span class="keep-drawer-parent-icon">🏷️</span>
+                  <span class="keep-drawer-parent-icon">${qzIcon('tag', 18)}</span>
                   <div class="keep-drawer-parent-text">
                     <strong>Etiquetas</strong>
                     <small>${labelsList.length} categorías dinámicas</small>
                   </div>
                 </div>
-                <span class="keep-drawer-chevron">›</span>
+                <span class="keep-drawer-chevron">${qzIcon('chevronRight', 16)}</span>
               </button>
             </div>
           ` : _keepDrawerPage === 'principal' ? `
             <div class="keep-drawer-header">
-              <button type="button" class="btn-keep-drawer-back" id="btn-keep-drawer-back">← Volver</button>
+              <button type="button" class="btn-keep-drawer-back" id="btn-keep-drawer-back">${qzIcon('arrowLeft', 14)} Volver</button>
               <div class="keep-drawer-header-info">
                 <span class="keep-drawer-title">Principal</span>
                 <span class="keep-drawer-page-pill">2 / 2</span>
               </div>
-              <button type="button" class="btn-keep-drawer-close" id="btn-keep-drawer-close" title="Cerrar">✕</button>
+              <button type="button" class="btn-keep-drawer-close" id="btn-keep-drawer-close" title="Cerrar">${qzIcon('close', 14)}</button>
             </div>
 
             <div class="keep-sidebar-nav">
               <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'notas' ? 'active' : ''}" data-section="notas">
-                <span class="keep-sidebar-item-icon">💡</span>
+                <span class="keep-sidebar-item-icon">${qzIcon('lightbulb', 16)}</span>
                 <span class="keep-sidebar-item-text">Notas</span>
               </button>
               <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'recordatorios' ? 'active' : ''}" data-section="recordatorios">
-                <span class="keep-sidebar-item-icon">🔔</span>
+                <span class="keep-sidebar-item-icon">${qzIcon('bell', 16)}</span>
                 <span class="keep-sidebar-item-text">Recordatorios</span>
                 ${activeRemindersCount > 0 ? `<span class="keep-sidebar-count-badge">${activeRemindersCount}</span>` : ''}
               </button>
               <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'archivo' ? 'active' : ''}" data-section="archivo">
-                <span class="keep-sidebar-item-icon">📥</span>
+                <span class="keep-sidebar-item-icon">${qzIcon('archive', 16)}</span>
                 <span class="keep-sidebar-item-text">Archivo</span>
               </button>
               <button type="button" class="keep-sidebar-item ${_currentKeepSection === 'papelera' ? 'active' : ''}" data-section="papelera">
-                <span class="keep-sidebar-item-icon">🗑️</span>
+                <span class="keep-sidebar-item-icon">${qzIcon('trash', 16)}</span>
                 <span class="keep-sidebar-item-text">Papelera</span>
               </button>
             </div>
           ` : `
             <div class="keep-drawer-header">
-              <button type="button" class="btn-keep-drawer-back" id="btn-keep-drawer-back">← Volver</button>
+              <button type="button" class="btn-keep-drawer-back" id="btn-keep-drawer-back">${qzIcon('arrowLeft', 14)} Volver</button>
               <div class="keep-drawer-header-info">
                 <span class="keep-drawer-title">Etiquetas</span>
                 <span class="keep-drawer-page-pill">2 / 2</span>
               </div>
-              <button type="button" class="btn-keep-drawer-close" id="btn-keep-drawer-close" title="Cerrar">✕</button>
+              <button type="button" class="btn-keep-drawer-close" id="btn-keep-drawer-close" title="Cerrar">${qzIcon('close', 14)}</button>
             </div>
 
             <div class="keep-sidebar-labels-group">
@@ -757,14 +758,14 @@ export function renderKeepNotesHTML() {
 
                 return `
                   <button type="button" class="keep-sidebar-item ${isActive ? 'active' : ''}" data-section="${secKey}">
-                    <span class="keep-sidebar-item-icon">🏷️</span>
+                    <span class="keep-sidebar-item-icon">${qzIcon('tag', 16)}</span>
                     <span class="keep-sidebar-item-text">${escapeHtml(lbl)}</span>
                   </button>
                 `;
               }).join('')}
 
               <button type="button" class="keep-sidebar-item btn-open-labels-modal" id="btn-open-labels-modal">
-                <span class="keep-sidebar-item-icon">✏️</span>
+                <span class="keep-sidebar-item-icon">${qzIcon('edit', 16)}</span>
                 <span class="keep-sidebar-item-text">Editar etiquetas</span>
               </button>
             </div>
@@ -789,9 +790,9 @@ export function renderKeepNotesHTML() {
           </div>
           
           <div class="keep-labels-create-row">
-            <span class="keep-labels-icon-btn">➕</span>
+            <span class="keep-labels-icon-btn">${qzIcon('plus', 16)}</span>
             <input type="text" id="keep-create-label-input" class="keep-create-label-input" placeholder="Crear etiqueta nueva" />
-            <button type="button" class="btn-label-check-submit" id="btn-submit-create-label" title="Crear etiqueta">✓</button>
+            <button type="button" class="btn-label-check-submit" id="btn-submit-create-label" title="Crear etiqueta">${qzIcon('check', 15)}</button>
           </div>
 
           <div class="keep-labels-list" id="keep-labels-list">
@@ -1277,8 +1278,8 @@ export function setupKeepNotesEvents(container) {
         }
         try {
           await navigator.clipboard.writeText(text);
-          btn.textContent = '✓';
-          setTimeout(() => { btn.textContent = '📋'; }, 1500);
+          btn.innerHTML = qzIcon('check', 15);
+          setTimeout(() => { btn.innerHTML = qzIcon('copy', 15); }, 1500);
         } catch (err) {
           alert(text);
         }
@@ -1304,8 +1305,8 @@ function renderCreatorChecklistItems(ws) {
   if (!container) return;
   container.innerHTML = _creatorChecklistItems.map((item, idx) => `
     <div class="keep-creator-item-pill">
-      <span>☑️ ${escapeHtml(item.text)}</span>
-      <button type="button" class="btn-remove-creator-item" data-idx="${idx}">✕</button>
+      <span>${qzIcon('checklist', 14)} ${escapeHtml(item.text)}</span>
+      <button type="button" class="btn-remove-creator-item" data-idx="${idx}">${qzIcon('close', 12)}</button>
     </div>
   `).join('');
 
@@ -1410,9 +1411,9 @@ function openKeepLabelsModal(container) {
     const currentLabels = getKeepLabels();
     labelsListEl.innerHTML = currentLabels.map((lbl, idx) => `
       <div class="keep-label-item-row" data-label="${escapeHtml(lbl)}">
-        <button type="button" class="btn-label-row-trash" data-label="${escapeHtml(lbl)}" title="Eliminar etiqueta">🗑️</button>
+        <button type="button" class="btn-label-row-trash" data-label="${escapeHtml(lbl)}" title="Eliminar etiqueta">${qzIcon('trash', 15)}</button>
         <input type="text" class="keep-label-row-input" value="${escapeHtml(lbl)}" data-orig="${escapeHtml(lbl)}" />
-        <button type="button" class="btn-label-row-save" data-label="${escapeHtml(lbl)}" title="Guardar cambio">✓</button>
+        <button type="button" class="btn-label-row-save" data-label="${escapeHtml(lbl)}" title="Guardar cambio">${qzIcon('check', 15)}</button>
       </div>
     `).join('');
 
@@ -1531,7 +1532,7 @@ function openKeepEditModal(noteId, container) {
     modalDialog.innerHTML = `
       <div class="keep-modal-header">
         <input type="text" id="modal-note-title" class="keep-modal-title-input" value="${escapeHtml(n.title)}" placeholder="Título (permite nombres repetidos)" />
-        <button type="button" class="btn-modal-pin ${modalPinned ? 'active' : ''}" id="btn-modal-pin" title="${modalPinned ? 'Desanclar' : 'Fijar'}">📌</button>
+        <button type="button" class="btn-modal-pin ${modalPinned ? 'active' : ''}" id="btn-modal-pin" title="${modalPinned ? 'Desanclar' : 'Fijar'}">${qzIcon('pin', 16)}</button>
       </div>
 
       <div class="keep-modal-body-area">
@@ -1543,31 +1544,31 @@ function openKeepEditModal(noteId, container) {
               <div class="keep-modal-task-row ${t.completed ? 'is-done' : ''}">
                 <input type="checkbox" class="modal-task-chk" data-idx="${idx}" ${t.completed ? 'checked' : ''} />
                 <input type="text" class="modal-task-edit-input" data-idx="${idx}" value="${escapeHtml(t.text)}" />
-                <button type="button" class="btn-remove-modal-task" data-idx="${idx}">✕</button>
+                <button type="button" class="btn-remove-modal-task" data-idx="${idx}">${qzIcon('close', 13)}</button>
               </div>
             `).join('')}
           </div>
           <div class="keep-modal-add-task-row">
-            <span class="keep-modal-plus">+</span>
+            <span class="keep-modal-plus">${qzIcon('plus', 14)}</span>
             <input type="text" id="modal-new-task-input" class="modal-add-task-input" placeholder="Añadir elemento de lista..." />
           </div>
         </div>
 
         <!-- SECCIÓN DE RECORDATORIO (CONECTADA AL CALENDARIO) -->
         <div class="keep-modal-reminder-box">
-          <div class="keep-modal-meta-title">🔔 Recordatorio (Tablero Personal & Calendario)</div>
+          <div class="keep-modal-meta-title">${qzIcon('bell', 14)} Recordatorio (Tablero Personal & Calendario)</div>
           <div class="keep-modal-reminder-row">
             <input type="date" id="modal-reminder-date" class="keep-modal-input-date" value="${modalReminder?.date || ''}" />
             <input type="time" id="modal-reminder-time" class="keep-modal-input-time" value="${modalReminder?.time || '09:00'}" />
             ${modalReminder?.date ? `
-              <button type="button" class="btn-clear-modal-rem" id="btn-clear-modal-rem" title="Quitar recordatorio">✕ Quitar</button>
+              <button type="button" class="btn-clear-modal-rem" id="btn-clear-modal-rem" title="Quitar recordatorio">${qzIcon('close', 13)} Quitar</button>
             ` : ''}
           </div>
         </div>
 
         <!-- SECCIÓN DE ETIQUETAS -->
         <div class="keep-modal-labels-box">
-          <div class="keep-modal-meta-title">🏷️ Etiquetas</div>
+          <div class="keep-modal-meta-title">${qzIcon('tag', 14)} Etiquetas</div>
           <div class="keep-modal-labels-list">
             ${allSystemLabels.map(lbl => `
               <label class="keep-modal-label-item">
@@ -1587,7 +1588,7 @@ function openKeepEditModal(noteId, container) {
               <button type="button" class="keep-modal-swatch ${modalColor === c.id ? 'active' : ''}" data-color="${c.id}" style="background-color: ${c.bg}; border-color: ${c.border};" title="${c.name}"></button>
             `).join('')}
           </div>
-          <button type="button" class="btn-modal-delete" id="btn-modal-delete" title="Enviar a papelera">🗑️</button>
+          <button type="button" class="btn-modal-delete" id="btn-modal-delete" title="Enviar a papelera">${qzIcon('trash', 16)}</button>
         </div>
         <button type="button" class="btn-modal-close" id="btn-modal-close">Cerrar</button>
       </div>

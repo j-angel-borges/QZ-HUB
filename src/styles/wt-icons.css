@@ -1,0 +1,211 @@
+/* ==============================================================================
+   QZ-HUB — HARMONIZED SVG ICONOGRAPHY & EMOJI ICON BOXES (wt-icons.css)
+   Brand Geometry:
+   - QUARZ (default): Straight / Architectural -> border-radius: 10px
+   - Zentry (body[data-module="zentry"]): Organic -> border-radius: 14px
+   ============================================================================== */
+
+:root {
+  --qz-icon-radius: 10px;
+  --qz-icon-box-size: 44px;
+  --qz-icon-box-sm: 32px;
+  --qz-icon-box-xs: 28px;
+  --qz-icon-surface: rgba(15, 23, 42, 0.04);
+  --qz-icon-border: rgba(15, 23, 42, 0.1);
+}
+
+body[data-module="zentry"] {
+  --qz-icon-radius: 14px;
+  --qz-icon-surface: rgba(16, 185, 129, 0.08);
+  --qz-icon-border: rgba(16, 185, 129, 0.22);
+}
+
+/* ------------------------------------------------------------------------------
+   1. VECTOR SVG BASE (.qz-icon)
+   ------------------------------------------------------------------------------ */
+.qz-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  color: currentColor;
+  pointer-events: none;
+}
+
+.qz-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+}
+
+/* Flex alignment for buttons, pills, and headings containing SVGs */
+.btn-back-to-backlog,
+.btn-back-to-selector,
+.btn-back-personal,
+.btn-lock-personal,
+.btn-open-journal,
+.btn-open-personal-board,
+.btn-open-keep-backpage,
+.btn-keep-drawer-toggle,
+.btn-keep-drawer-back,
+.btn-keep-drawer-close,
+.btn-keep-card-tool,
+.btn-keep-pin,
+.btn-creator-pin,
+.btn-creator-quick-icon,
+.btn-creator-tool-icon,
+.btn-card-remove-reminder,
+.btn-clear-search,
+.btn-clear-creator-rem,
+.btn-clear-modal-rem,
+.btn-remove-creator-pill,
+.btn-remove-creator-item,
+.btn-remove-modal-task,
+.btn-label-check-submit,
+.btn-label-row-trash,
+.btn-label-row-save,
+.btn-modal-pin,
+.btn-modal-delete,
+.btn-timeblock-view,
+.gcal-sign-in-btn,
+.btn-backup,
+.btn-history,
+.date-nav-btn,
+.btn-add-task,
+.btn-reset-tasks,
+.filter-label,
+.column-title,
+.keep-view-title,
+.keep-search-icon,
+.keep-reminder-pill-icon,
+.keep-reminder-bar-icon,
+.keep-card-label-chip,
+.keep-creator-label-pill,
+.keep-entry-pinned-pill,
+.keep-entry-reminder-pill,
+.keep-modal-meta-title,
+.keep-drawer-parent-icon,
+.keep-sidebar-item-icon,
+.keep-labels-icon-btn,
+.keep-special-banner > span,
+.personal-header-title,
+.journal-input-label,
+.journal-entries-heading > span:first-child,
+.journal-sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keep-search-icon,
+.keep-reminder-pill-icon,
+.keep-reminder-bar-icon,
+.keep-drawer-parent-icon,
+.keep-sidebar-item-icon,
+.keep-labels-icon-btn,
+.btn-keep-pin,
+.btn-creator-pin,
+.btn-creator-quick-icon,
+.btn-creator-tool-icon,
+.btn-keep-card-tool,
+.btn-backup,
+.btn-history,
+.date-nav-btn,
+.btn-modal-pin,
+.btn-modal-delete {
+  justify-content: center;
+}
+
+.keep-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+/* ------------------------------------------------------------------------------
+   2. HARMONIZED EMOJI ICON BOXES — BACKLOG SELECTOR CARDS
+   (Timeblocking Hero, Tableros de Trabajo, Banco de Ideas)
+   ------------------------------------------------------------------------------ */
+.hero-card-icon-box,
+.consolidated-single-icon-wrap,
+.keep-entry-icon-box {
+  width: var(--qz-icon-box-size) !important;
+  height: var(--qz-icon-box-size) !important;
+  min-width: var(--qz-icon-box-size) !important;
+  min-height: var(--qz-icon-box-size) !important;
+  border-radius: var(--qz-icon-radius) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  background: var(--qz-icon-surface);
+  border: 1px solid var(--qz-icon-border);
+  font-size: 20px !important;
+  line-height: 1 !important;
+  box-sizing: border-box;
+  transition: border-radius 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-card-icon-box .hero-icon-clock,
+.consolidated-single-icon-wrap .consolidated-single-icon {
+  font-size: 20px !important;
+  line-height: 1 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Harmonized Dropdown Board Badges */
+.dropdown-zentry-badge,
+.dropdown-personal-badge,
+.dropdown-global-badge {
+  width: var(--qz-icon-box-sm) !important;
+  height: var(--qz-icon-box-sm) !important;
+  min-width: var(--qz-icon-box-sm) !important;
+  border-radius: var(--qz-icon-radius) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  background: var(--qz-icon-surface);
+  border: 1px solid var(--qz-icon-border);
+}
+
+/* ------------------------------------------------------------------------------
+   3. HARMONIZED EMOJI ICON BOXES — TABLERO BACKLOG PROPERTIES & WIDGETS
+   (MIT, Objetivos de la Semana, Calendario, Page Icon, Properties)
+   ------------------------------------------------------------------------------ */
+.mit-icon,
+.corkboard-icon,
+.cal-icon {
+  width: var(--qz-icon-box-xs) !important;
+  height: var(--qz-icon-box-xs) !important;
+  min-width: var(--qz-icon-box-xs) !important;
+  border-radius: var(--qz-icon-radius) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  background: var(--qz-icon-surface);
+  border: 1px solid var(--qz-icon-border);
+}
+
+.page-icon-wrapper {
+  border-radius: var(--qz-icon-radius) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.properties-container .property-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.3;
+}
