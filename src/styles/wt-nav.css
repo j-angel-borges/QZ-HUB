@@ -32,15 +32,15 @@
   cursor: pointer;
   transition: transform 0.14s ease, opacity 0.16s ease, color 0.16s ease;
   -webkit-tap-highlight-color: transparent;
-  animation: navArrowEntrance 1.1s cubic-bezier(0.22, 1, 0.36, 1) 3s backwards;
+  animation: navArrowEntrance 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.5s backwards;
 }
 
 .nav-explorer-btn[data-nav-action="forward"] {
-  animation-delay: 3.15s;
+  animation-delay: 1.65s;
 }
 
 .nav-explorer-btn[data-nav-action="up"] {
-  animation-delay: 3.3s;
+  animation-delay: 1.8s;
 }
 
 .nav-explorer-btn:hover:not(:disabled) {
