@@ -29,6 +29,8 @@ import { manifestMarkdown, circadianoMarkdown, metricasMarkdown, dispositivosDat
 import './style.css';
 import './styles/wt-icons.css';
 import { qzIcon } from './icons.js';
+import './styles/wt-nav.css';
+import { initNavExplorer } from './nav-explorer.js';
 import db from './ssot-db.json';
 import {
   renderProtocoloPreviewHTML,
@@ -2608,7 +2610,6 @@ const renderers = {
         <!-- Center panel: Kanban Board -->
         <div class="backlog-center-col">
           <div class="backlog-header-controls">
-            <a href="#backlog" class="btn-back-to-selector">${qzIcon('arrowLeft', 15)} Volver a Selección</a>
             <span class="backlog-mode-badge">${state.backlogMode === 'zentry' ? 'Zentry' : (state.backlogMode === 'quarz' ? 'Quarz' : (state.backlogMode === 'global' ? 'Global' : 'Personal'))}</span>
           </div>
 
@@ -3134,10 +3135,7 @@ const renderers = {
     const container = document.getElementById('workspace-content');
     container.innerHTML = `
       <div class="demobook-minimal-container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
-          <a href="#demobook" class="btn btn-secondary" style="font-size: 12px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
-            <span>← Volver a Recursos Comerciales</span>
-          </a>
+        <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
           <span style="font-size: 11px; font-weight: 700; color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
             <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span>
             6 Micro-PWAs Online (quarz-group)
@@ -3266,9 +3264,6 @@ const renderers = {
           <div>
             <h2 class="precierres-title">Arsenal Dialéctico de Pre-Cierres Comerciales</h2>
           </div>
-          <a href="#demo" class="btn btn-secondary" style="font-size: 12px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
-            <span>← Volver a DEMO</span>
-          </a>
         </div>
 
         <div class="precierres-catalog-grid">
@@ -3903,7 +3898,6 @@ const renderers = {
     container.innerHTML = `
       <div class="brick-wall-wrapper">
         <div class="brick-wall-header">
-          <a href="#construcciones" class="btn-back-to-selector">⬅️ Volver a Construcciones</a>
           <div class="brick-wall-stats">
             <span class="brick-count">🧱 ${totalBricks} Ladrillos</span>
             <div class="zoom-controls">
@@ -4317,7 +4311,6 @@ function renderJournalFullPage(container) {
       
       <!-- Top Navigation Bar -->
       <div class="espacio-personal-header journal-fullpage-header">
-        <a href="#backlog" class="btn-back-personal">${qzIcon('arrowLeft', 15)} Volver a Selección</a>
         <div style="display: flex; align-items: center; gap: 8px;">
           <span class="qz-title-icon">${qzIcon('book', 20)}</span>
           <h2 style="font-family: 'Space Grotesk', sans-serif; color: #0f172a; margin: 0; font-size: 1.3rem;">DIARIO & REFLEXIÓN NOCTURNA</h2>
@@ -4922,7 +4915,6 @@ function renderEspacioPersonal(container) {
   container.innerHTML = `
     <div class="espacio-personal-header">
       <div class="personal-header-top-row">
-        <a href="#backlog" class="btn-back-personal">${qzIcon('arrowLeft', 15)} Volver a Selección</a>
         <button type="button" id="btn-lock-personal" class="btn-lock-personal" title="Bloquear Backlog Personal">
           ${qzIcon('lock', 15)} Bloquear
         </button>
@@ -6416,6 +6408,7 @@ function handleRoutingWithTransition() {
 
 // Listen to Hash Changes
 window.addEventListener('hashchange', handleRoutingWithTransition);
+initNavExplorer();
 
 // PWA Service Worker & Install Handler
 if ('serviceWorker' in navigator) {

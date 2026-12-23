@@ -441,9 +441,6 @@ export function renderProtocolo30DiasFullPage(container) {
     <div class="protocolo-fullpage-workspace">
       <!-- TOP NAV -->
       <div class="proto-fullpage-nav">
-        <a href="#backlog" class="btn-proto-back" id="btn-back-to-backlog">
-          ← Volver a Selección de Backlog
-        </a>
         <div class="proto-fullpage-tag">PROTOCOLO PRE-ELROW (10 SEP - 10 OCT 2026)</div>
       </div>
 
