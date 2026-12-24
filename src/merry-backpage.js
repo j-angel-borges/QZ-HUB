@@ -722,14 +722,41 @@ export async function mountMerryBackpage({ onExit } = {}) {
   root.className = 'merry-backpage-root';
 
   root.innerHTML = `
-    <button type="button" class="merry-exit-btn" id="merry-exit-btn" title="Volver a QZ-Hub">
-      ← QZ-Hub
+    <button type="button" class="merry-exit-btn" id="merry-exit-btn" title="Volver a QZ-Hub" aria-label="Volver a QZ-Hub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5" />
+        <path d="M12 19l-7-7 7-7" />
+      </svg>
     </button>
 
     <!-- ESCENA 1: SALA MINIMALISTA EN PERSPECTIVA + REGALO 3D -->
     <section class="merry-stage-gift" id="merry-stage-gift" aria-label="Regalo interactivo">
       <div class="merry-room-backdrop" aria-hidden="true">
-        <div class="merry-room-horizon"></div>
+        <svg class="merry-room-corridor-svg" viewBox="0 0 1200 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="corridorBackLine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#94A3B8" stop-opacity="0.15" />
+              <stop offset="50%" stop-color="#D49B1A" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.15" />
+            </linearGradient>
+            <linearGradient id="corridorSideLeft" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#94A3B8" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.02" />
+            </linearGradient>
+            <linearGradient id="corridorSideRight" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#94A3B8" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <!-- Zócalo pared del fondo -->
+          <line x1="250" y1="292" x2="950" y2="292" stroke="url(#corridorBackLine)" stroke-width="1.3" />
+          <!-- Líneas de fuga izquierda y derecha (efecto pasillo en profundidad) -->
+          <line x1="250" y1="292" x2="0" y2="565" stroke="url(#corridorSideLeft)" stroke-width="1.35" />
+          <line x1="950" y1="292" x2="1200" y2="565" stroke="url(#corridorSideRight)" stroke-width="1.35" />
+          <!-- Aristas verticales muy sutiles de las esquinas del fondo -->
+          <line x1="250" y1="0" x2="250" y2="292" stroke="rgba(148, 163, 184, 0.14)" stroke-width="1" />
+          <line x1="950" y1="0" x2="950" y2="292" stroke="rgba(148, 163, 184, 0.14)" stroke-width="1" />
+        </svg>
         <div class="merry-room-prop merry-room-fireplace">
           ${buildRoomFireplaceSvg()}
         </div>
