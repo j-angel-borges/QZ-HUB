@@ -15,7 +15,7 @@ const MERRY_CARDS_CONFIG = [
     signature: 'Ricfel Olaizola',
     brand: 'Vitality Core',
     frameImg: '/assets/merry/ricfel-cuadro.jpg',
-    toolUrl: '#herramientas'
+    toolUrl: 'https://vitality-erp.web.app/crm/'
   },
   {
     id: 'samira',
@@ -23,7 +23,7 @@ const MERRY_CARDS_CONFIG = [
     signature: 'Samira Borges',
     brand: 'Vitality Core',
     frameImg: '/assets/merry/samira-cuadro.jpg',
-    toolUrl: '#herramientas'
+    toolUrl: 'https://vitality-erp.web.app/crm/'
   },
   {
     id: 'jose_antonio',
@@ -31,7 +31,7 @@ const MERRY_CARDS_CONFIG = [
     signature: 'José Antonio',
     brand: 'Papi Ranking',
     frameImg: '/assets/merry/jose_antonio-cuadro.png',
-    toolUrl: '#herramientas'
+    toolUrl: 'https://papi-ranking.web.app/'
   }
 ];
 
