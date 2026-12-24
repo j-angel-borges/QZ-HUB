@@ -82,19 +82,19 @@
 
 .merry-room-horizon {
   position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 64%;
+  left: 14%;
+  right: 14%;
+  top: 41%;
   height: 1px;
-  background: linear-gradient(90deg, rgba(148, 163, 184, 0) 0%, rgba(148, 163, 184, 0.34) 22%, rgba(212, 155, 26, 0.28) 50%, rgba(148, 163, 184, 0.34) 78%, rgba(148, 163, 184, 0) 100%);
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0) 0%, rgba(148, 163, 184, 0.28) 24%, rgba(212, 155, 26, 0.22) 50%, rgba(148, 163, 184, 0.28) 76%, rgba(148, 163, 184, 0) 100%);
   opacity: 0;
-  transform: scaleX(0.6);
+  transform: scaleX(0.5);
   transition: opacity 0.7s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .merry-room-prop {
   position: absolute;
-  bottom: 24%;
+  bottom: 58%;
   opacity: 0;
   will-change: transform, opacity;
   transition:
@@ -103,17 +103,17 @@
 }
 
 .merry-room-fireplace {
-  left: clamp(2%, 7vw, 12%);
-  width: clamp(190px, 24vw, 320px);
-  transform: translate3d(-44px, 34px, -120px) rotateY(16deg) scale(0.9);
-  filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.1));
+  left: clamp(14%, 24vw, 29%);
+  width: clamp(92px, 10.5vw, 150px);
+  transform: translate3d(-24px, 22px, -220px) rotateY(14deg) scale(0.84);
+  filter: blur(0.6px) drop-shadow(0 10px 18px rgba(15, 23, 42, 0.08));
 }
 
 .merry-room-tree {
-  right: clamp(2%, 7vw, 12%);
-  width: clamp(180px, 23vw, 305px);
-  transform: translate3d(44px, 34px, -120px) rotateY(-16deg) scale(0.9);
-  filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.1));
+  right: clamp(14%, 22vw, 27%);
+  width: clamp(86px, 9.8vw, 142px);
+  transform: translate3d(24px, 22px, -220px) rotateY(-14deg) scale(0.84);
+  filter: blur(0.6px) drop-shadow(0 10px 18px rgba(15, 23, 42, 0.08));
 }
 
 .merry-room-svg {
@@ -132,20 +132,20 @@
   animation: merryFlameFlicker 1.7s ease-in-out infinite reverse;
 }
 
-/* Entrada 0.5s después de situarse el regalo en el centro */
+/* Entrada 0.5s después de situarse el regalo en el centro (profundidad real al fondo de la sala) */
 .merry-stage-gift.is-room-entered .merry-room-horizon {
-  opacity: 1;
+  opacity: 0.85;
   transform: scaleX(1);
 }
 
 .merry-stage-gift.is-room-entered .merry-room-fireplace {
-  opacity: 0.92;
-  transform: translate3d(0, 0, -60px) rotateY(12deg) scale(1);
+  opacity: 0.78;
+  transform: translate3d(0, 0, -140px) rotateY(10deg) scale(1);
 }
 
 .merry-stage-gift.is-room-entered .merry-room-tree {
-  opacity: 0.92;
-  transform: translate3d(0, 0, -60px) rotateY(-12deg) scale(1);
+  opacity: 0.78;
+  transform: translate3d(0, 0, -140px) rotateY(-10deg) scale(1);
 }
 
 /* Al abrir el regalo, la sala también se desvanece limpiamente dejando el fondo blanco puro */
@@ -157,13 +157,13 @@
 
 .merry-stage-gift.is-opening .merry-room-fireplace {
   opacity: 0;
-  transform: translate3d(-72px, 18px, -140px) rotateY(22deg) scale(0.86);
+  transform: translate3d(-42px, 12px, -240px) rotateY(18deg) scale(0.82);
   transition: opacity 0.72s ease 0.35s, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s;
 }
 
 .merry-stage-gift.is-opening .merry-room-tree {
   opacity: 0;
-  transform: translate3d(72px, 18px, -140px) rotateY(-22deg) scale(0.86);
+  transform: translate3d(42px, 12px, -240px) rotateY(-18deg) scale(0.82);
   transition: opacity 0.72s ease 0.35s, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s;
 }
 
@@ -173,16 +173,19 @@
 }
 
 @media (max-width: 900px) {
+  .merry-room-horizon {
+    top: 34%;
+  }
   .merry-room-prop {
-    bottom: 28%;
+    bottom: 65%;
   }
   .merry-room-fireplace {
-    left: -18px;
-    width: clamp(135px, 34vw, 195px);
+    left: 10%;
+    width: clamp(72px, 20vw, 108px);
   }
   .merry-room-tree {
-    right: -18px;
-    width: clamp(130px, 33vw, 190px);
+    right: 10%;
+    width: clamp(68px, 19vw, 102px);
   }
 }
 
