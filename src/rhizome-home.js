@@ -277,21 +277,42 @@ function attachRhizomeEvents(container, options, onClosePopup) {
   const backdrop = container.querySelector('#rhizome-focus-backdrop');
   const closePopupBtn = container.querySelector('#rhizome-popup-close-btn');
 
+  const collapseExpandedBranch = () => {
+    const stageEl = container.querySelector('#rhizome-stage');
+    if (_expandedBranch === null) return;
+    if (!stageEl || stageEl.classList.contains('is-closing')) return;
+
+    stageEl.classList.add('is-closing');
+    window.setTimeout(() => {
+      _expandedBranch = null;
+      _expandedZentryGroup = null;
+      renderRhizomeHome(container, options);
+    }, 500);
+  };
+
   if (quarzBtn) {
     quarzBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      _expandedBranch = _expandedBranch === 'quarz' ? null : 'quarz';
-      _expandedZentryGroup = null;
-      renderRhizomeHome(container, options);
+      if (_expandedBranch === 'quarz') {
+        collapseExpandedBranch();
+      } else {
+        _expandedBranch = 'quarz';
+        _expandedZentryGroup = null;
+        renderRhizomeHome(container, options);
+      }
     });
   }
 
   if (zentryBtn) {
     zentryBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      _expandedBranch = _expandedBranch === 'zentry' ? null : 'zentry';
-      _expandedZentryGroup = null;
-      renderRhizomeHome(container, options);
+      if (_expandedBranch === 'zentry') {
+        collapseExpandedBranch();
+      } else {
+        _expandedBranch = 'zentry';
+        _expandedZentryGroup = null;
+        renderRhizomeHome(container, options);
+      }
     });
   }
 
@@ -299,22 +320,18 @@ function attachRhizomeEvents(container, options, onClosePopup) {
     rootBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (_expandedBranch !== null) {
-        _expandedBranch = null;
-        _expandedZentryGroup = null;
-        renderRhizomeHome(container, options);
+        collapseExpandedBranch();
       }
     });
   }
 
   if (backdrop) {
     backdrop.addEventListener('click', () => {
-      _expandedBranch = null;
-      _expandedZentryGroup = null;
-      renderRhizomeHome(container, options);
+      collapseExpandedBranch();
     });
   }
 
-  // Clicking anywhere on the empty stage outside cards/buttons returns to QUARZ <-> QZ-HUB <-> Zentry
+  // Clicking anywhere on the empty stage outside cards/buttons smoothly collapses & returns
   const stageEl = container.querySelector('#rhizome-stage');
   if (stageEl) {
     stageEl.addEventListener('click', (e) => {
@@ -323,9 +340,7 @@ function attachRhizomeEvents(container, options, onClosePopup) {
         '.rhizome-brand-node, .rhizome-leaf-node, .zentry-group-pill, .rhizome-popup-close-btn'
       );
       if (!clickedInteractive) {
-        _expandedBranch = null;
-        _expandedZentryGroup = null;
-        renderRhizomeHome(container, options);
+        collapseExpandedBranch();
       }
     });
   }
@@ -441,10 +456,10 @@ function drawRhizomeConnections(scopeEl) {
     stage.querySelectorAll('#rhizome-children-quarz .rhizome-leaf-node').forEach(leaf => {
       const pt = topCenterOf(leaf);
       const dy = Math.max(24, (pt.y - startPt.y) * 0.52);
-      html += `<path d="M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" class="rhizome-vein vein-quarz-sub is-highlighted" />`;
+      html += `<path d="M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" pathLength="1" class="rhizome-vein vein-quarz-sub is-highlighted is-animated-vein" />`;
       dotsHtml += `
-        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo halo-quarz" />
-        <circle cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot dot-quarz" />
+        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo halo-quarz is-animated-dot" />
+        <circle cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot dot-quarz is-animated-dot" />
       `;
     });
   } else if (_expandedBranch === 'zentry') {
@@ -452,10 +467,10 @@ function drawRhizomeConnections(scopeEl) {
     stage.querySelectorAll('#rhizome-children-zentry .zentry-group-pill').forEach(pill => {
       const pt = topCenterOf(pill);
       const dy = Math.max(24, (pt.y - startPt.y) * 0.52);
-      html += `<path d="M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" class="rhizome-vein vein-zentry-sub is-highlighted" />`;
+      html += `<path d="M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" pathLength="1" class="rhizome-vein vein-zentry-sub is-highlighted is-animated-vein" />`;
       dotsHtml += `
-        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo halo-zentry" />
-        <circle cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot dot-zentry" />
+        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo halo-zentry is-animated-dot" />
+        <circle cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot dot-zentry is-animated-dot" />
       `;
     });
   }

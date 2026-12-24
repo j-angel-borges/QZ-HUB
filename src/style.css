@@ -21162,13 +21162,14 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
   width: 100% !important;
   max-width: 100% !important;
   gap: 20px !important;
-  animation: qzViewEnter 460ms var(--ease-bounce-soft, cubic-bezier(0.22, 1.32, 0.36, 1)) both !important;
+  animation: none !important;
 }
 
 .rhizome-stage.has-focus .rhizome-branch.is-expanded .rhizome-brand-node {
   width: min(100%, 300px) !important;
   max-width: 300px !important;
   flex: 0 0 auto !important;
+  animation: rhizomeHeaderRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 /* QUARZ expanded: centered flex-wrap (3 per row on desktop, orphan rows ALWAYS centered) */
@@ -21183,6 +21184,7 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
   max-height: none !important;
   overflow: visible !important;
   padding: 4px !important;
+  animation: rhizomeSectionsReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both !important;
 }
 
 .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-leaf-node {
@@ -21191,28 +21193,173 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
   width: auto !important;
 }
 
-/* Zentry expanded: centered flex-wrap (3 per row on desktop, orphan groups ALWAYS centered) */
+/* Zentry expanded: clean 3-column horizontal grid (Recursos | Gestión | Mesa de Trabajo) with centered alignment */
 .rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .rhizome-children.is-open {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  justify-content: center !important;
-  align-items: flex-start !important;
-  gap: 14px !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  justify-items: center !important;
+  gap: 16px !important;
   width: 100% !important;
   max-width: 1020px !important;
   max-height: none !important;
   overflow: visible !important;
+  margin: 0 auto !important;
   padding: 4px !important;
+  animation: rhizomeSectionsReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both !important;
 }
 
 .rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .zentry-subbranch {
-  flex: 0 1 calc((100% - 28px) / 3) !important;
-  min-width: 250px !important;
-  width: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
 }
 
 .rhizome-stage.focus-zentry .zentry-group-pill {
   align-self: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.rhizome-stage.focus-zentry .zentry-group-leaves {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+.rhizome-stage.has-focus .rhizome-leaf-node {
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.rhizome-stage.has-focus .rhizome-leaf-node .leaf-info {
+  text-align: center !important;
+  align-items: center !important;
+}
+
+/* Animated SVG connector lines drawing out from the header */
+.rhizome-vein.is-animated-vein {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: rhizomeVeinDraw 360ms cubic-bezier(0.22, 1, 0.36, 1) 160ms forwards;
+}
+
+.rhizome-endpoint-dot.is-animated-dot,
+.rhizome-endpoint-halo.is-animated-dot {
+  opacity: 0;
+  animation: rhizomeDotAppear 220ms ease 360ms forwards;
+}
+
+/* Smooth 0.5s collapse & retreat animation when clicking outside */
+.rhizome-stage.is-closing .rhizome-branch.is-expanded .rhizome-children.is-open {
+  animation: rhizomeSectionsCollapse 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  pointer-events: none !important;
+}
+
+.rhizome-stage.is-closing .rhizome-branch.is-expanded .rhizome-brand-node {
+  animation: rhizomeHeaderRetreat 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  pointer-events: none !important;
+}
+
+.rhizome-stage.is-closing .rhizome-vein.is-animated-vein {
+  animation: rhizomeVeinRetract 380ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+
+.rhizome-stage.is-closing .rhizome-endpoint-dot.is-animated-dot,
+.rhizome-stage.is-closing .rhizome-endpoint-halo.is-animated-dot {
+  animation: rhizomeDotFadeOut 220ms ease forwards !important;
+}
+
+.rhizome-stage.is-closing .rhizome-focus-backdrop {
+  opacity: 0 !important;
+  transition: opacity 450ms ease !important;
+}
+
+@keyframes rhizomeHeaderRise {
+  0% {
+    opacity: 0.2;
+    transform: translateY(44px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rhizomeSectionsReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rhizomeVeinDraw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes rhizomeDotAppear {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes rhizomeSectionsCollapse {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.86);
+  }
+}
+
+@keyframes rhizomeHeaderRetreat {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0.2;
+    transform: translateY(38px) scale(0.96);
+  }
+}
+
+@keyframes rhizomeVeinRetract {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+
+@keyframes rhizomeDotFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .rhizome-stage.has-focus .rhizome-leaf-node,
@@ -21264,10 +21411,14 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
 
 /* Narrow Tablets & Portrait (<= 820px): 1 clean column so nothing ever squeezes */
 @media (max-width: 820px) {
-  .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-children.is-open,
-  .rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .rhizome-children.is-open {
+  .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-children.is-open {
     flex-direction: column !important;
     align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .rhizome-children.is-open {
+    grid-template-columns: 1fr !important;
     gap: 12px !important;
   }
 
