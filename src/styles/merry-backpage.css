@@ -146,13 +146,11 @@
   transform: scale(0.2);
 }
 
-/* Animación completa al hacer clic: giro 3D -> tiras caen -> caja se abre en 3D -> zoom adentro */
+/* Animación completa al hacer clic: giro 3D -> tiras caen -> caja se abre y desarma saliendo cada pieza */
 .merry-stage-gift.is-opening .merry-gift-scene {
   opacity: 1;
   pointer-events: none;
-  animation:
-    merryGiftSpin3D 0.85s cubic-bezier(0.34, 1.35, 0.64, 1) forwards,
-    merryZoomIntoBox 0.95s cubic-bezier(0.55, 0.05, 0.85, 0.2) 1.25s forwards;
+  animation: merryGiftSpin3D 0.85s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
 }
 
 .merry-stage-gift.is-opening .gift-ribbon-strip-left {
@@ -177,31 +175,21 @@
 
 .merry-stage-gift.is-opening .gift-wall-left {
   transform-origin: 150px 235px;
-  animation: merryWallFlapLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+  animation: merryWallDisassembleLeft 1.15s cubic-bezier(0.32, 0.08, 0.24, 1) 0.85s forwards;
 }
 
 .merry-stage-gift.is-opening .gift-wall-right {
   transform-origin: 150px 235px;
-  animation: merryWallFlapRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+  animation: merryWallDisassembleRight 1.15s cubic-bezier(0.32, 0.08, 0.24, 1) 0.85s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-inner-base {
+  transform-origin: 150px 143px;
+  animation: merryInnerBaseExit 0.82s cubic-bezier(0.4, 0, 0.2, 1) 1.12s forwards;
 }
 
 .merry-stage-gift.is-opening .merry-gift-inner-glow {
-  animation: merryInnerGlowBurst 0.9s ease-out 0.82s forwards;
-}
-
-/* Flash blanco al finalizar el zoom hacia adentro de la caja */
-.merry-zoom-whiteout {
-  position: fixed;
-  inset: 0;
-  background: #ffffff;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 9650;
-  transition: opacity 0.42s ease;
-}
-
-.merry-zoom-whiteout.is-active {
-  opacity: 1;
+  animation: merryInnerGlowDissolve 1.12s ease-out 0.82s forwards;
 }
 
 /* ============================================================================
@@ -364,27 +352,12 @@
 
 /* Capa de cristal intacto */
 .merry-glass-intact {
-  transition: opacity 0.16s ease;
+  transition: opacity 0.12s ease;
 }
 
+.merry-frame-item.is-shattering .merry-glass-intact,
 .merry-frame-item.is-shattered .merry-glass-intact {
   opacity: 0;
-}
-
-/* Grietas y fragmentos al romperse el cristal */
-.merry-glass-cracks {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.merry-frame-item.is-shattering .merry-glass-cracks {
-  opacity: 1;
-  animation: merryCrackFlash 0.28s ease-out forwards;
-}
-
-.merry-frame-item.is-shattered .merry-glass-cracks {
-  opacity: 0;
-  transition: opacity 0.3s ease;
 }
 
 .merry-glass-shards-layer {
@@ -413,44 +386,6 @@
 .merry-frame-item.is-shattering .merry-glass-shard {
   opacity: 1;
   animation: merryShardFall var(--dur, 1.15s) cubic-bezier(0.32, 0.02, 0.72, 0.32) var(--delay, 0.08s) forwards;
-}
-
-/* Placa discreta de galería debajo del cuadro */
-.merry-frame-plaque {
-  margin-top: 14px;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 5px 14px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #faf8f4 0%, #ece6db 100%);
-  border: 1px solid rgba(120, 102, 76, 0.25);
-  box-shadow: 0 3px 10px rgba(25, 20, 14, 0.12);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.45s ease 0.55s, transform 0.45s ease 0.55s;
-}
-
-.merry-stage-gallery.is-wall-revealed .merry-frame-plaque {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.merry-plaque-name {
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #1e1b18;
-}
-
-.merry-plaque-brand {
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #7c6d58;
 }
 
 .merry-frame-column {
@@ -636,35 +571,63 @@
   100% { opacity: 0; transform: translate(60px, -145px) rotate(36deg) scale(1.12); }
 }
 
-@keyframes merryWallFlapLeft {
-  0% { transform: rotate(0deg) scaleX(1); opacity: 1; }
-  100% { transform: rotate(-28deg) translate(-22px, 14px) scaleX(0.92); opacity: 0.72; }
-}
-
-@keyframes merryWallFlapRight {
-  0% { transform: rotate(0deg) scaleX(1); opacity: 1; }
-  100% { transform: rotate(28deg) translate(22px, 14px) scaleX(0.92); opacity: 0.72; }
-}
-
-@keyframes merryInnerGlowBurst {
-  0% { opacity: 0; transform: scale(0.25); }
-  55% { opacity: 0.95; transform: scale(1.65); }
-  100% { opacity: 1; transform: scale(4.2); }
-}
-
-/* Zoom cinematográfico hacia dentro de la caja */
-@keyframes merryZoomIntoBox {
+@keyframes merryWallDisassembleLeft {
   0% {
-    transform: translateY(-8px) scale(1.08);
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
     opacity: 1;
   }
-  75% {
-    transform: translateY(18px) scale(5.6);
+  45% {
+    transform: translate(-22px, 14px) rotate(-28deg) scale(0.92, 1);
     opacity: 0.92;
   }
   100% {
-    transform: translateY(34px) scale(9.5);
+    transform: translate(-115px, 118px) rotate(-58deg) scale(0.76, 0.82);
     opacity: 0;
+  }
+}
+
+@keyframes merryWallDisassembleRight {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(22px, 14px) rotate(28deg) scale(0.92, 1);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(115px, 118px) rotate(58deg) scale(0.76, 0.82);
+    opacity: 0;
+  }
+}
+
+@keyframes merryInnerBaseExit {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(0, 6px) scale(0.96);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(0, 92px) scale(0.62);
+    opacity: 0;
+  }
+}
+
+@keyframes merryInnerGlowDissolve {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  48% {
+    opacity: 0.92;
+    transform: scale(1.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.05);
   }
 }
 
@@ -701,12 +664,6 @@
   45% { transform: translate(5px, -3px) scale(1.01); }
   70% { transform: translate(-3px, 2px) scale(0.995); }
   100% { transform: translate(0, 0) scale(1); }
-}
-
-@keyframes merryCrackFlash {
-  0% { opacity: 0; filter: brightness(2.2); }
-  25% { opacity: 1; filter: brightness(1.4); }
-  100% { opacity: 0.95; filter: brightness(1); }
 }
 
 @keyframes merryShardFall {
