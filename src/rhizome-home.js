@@ -188,7 +188,6 @@ export function renderRhizomeHome(container, options = {}) {
                 <span class="leaf-icon icon-quarz">${item.icon}</span>
                 <div class="leaf-info">
                   <strong>${item.title}</strong>
-                  <small>${item.desc}</small>
                 </div>
                 <span class="leaf-arrow">↗</span>
               </a>
@@ -244,7 +243,6 @@ export function renderRhizomeHome(container, options = {}) {
                         </span>
                         <div class="leaf-info">
                           <strong>${item.title}</strong>
-                          <small>${item.desc}</small>
                         </div>
                         <span class="leaf-arrow">→</span>
                       </a>
