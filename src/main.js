@@ -27,6 +27,8 @@ function processLocalSsotQuery(query) {
 
 import { manifestMarkdown, circadianoMarkdown, metricasMarkdown, dispositivosData } from './herramientas-data.js';
 import './style.css';
+import './styles/merry-backpage.css';
+import { mountMerryBackpage, unmountMerryBackpage } from './merry-backpage.js';
 import { qzIcon } from './icons.js';
 import { initNavExplorer } from './nav-explorer.js';
 import db from './ssot-db.json';
@@ -6241,7 +6243,31 @@ function renderKanbanCards() {
 
 // Router Logic
 function handleRouting() {
-  const hash = window.location.hash || '#home';
+  const cleanPathname = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  const rawHash = window.location.hash || '';
+
+  // Backpage directa /merry o pestaña #merry desde Quarz
+  if (cleanPathname === '/merry' || rawHash.toLowerCase() === '#merry') {
+    state.activeView = 'merry';
+    if (cleanPathname !== '/merry' && window.history && window.history.replaceState) {
+      try { window.history.replaceState({}, '', '/merry'); } catch (_) {}
+    }
+    mountMerryBackpage({
+      onExit: () => {
+        if (window.history && window.history.replaceState) {
+          try { window.history.replaceState({}, '', '/'); } catch (_) {}
+        }
+        window.location.hash = '#home';
+        handleRouting();
+      }
+    });
+    return;
+  }
+
+  // Asegurar desmontaje de /merry al navegar a cualquier otra vista
+  unmountMerryBackpage();
+
+  const hash = rawHash || '#home';
   
   // Set data-module on body to preserve Zentry colorimetry when accessing Zentry views
   const isZentryView = hash.includes('demobook') || hash.includes('demo') || hash.includes('accesos') || hash.includes('precierres') || hash.includes('demofeatures') || hash.includes('repertorio') || hash.includes('prospeccion') || hash.includes('gestion-comercial') || hash.includes('branding') || hash.includes('iacontext') || hash === '#backlog/zentry';
@@ -6403,8 +6429,9 @@ function handleRoutingWithTransition() {
   }, 190);
 }
 
-// Listen to Hash Changes
+// Listen to Hash Changes & Back/Forward on /merry
 window.addEventListener('hashchange', handleRoutingWithTransition);
+window.addEventListener('popstate', handleRouting);
 initNavExplorer();
 
 // PWA Service Worker & Install Handler

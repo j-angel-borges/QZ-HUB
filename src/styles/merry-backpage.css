@@ -1,0 +1,742 @@
+/* ============================================================================
+   QZ-HUB — BACKPAGE /merry
+   Experiencia interactiva 3D: Regalo SVG -> Apertura & Zoom -> Pared & 3 Cuadros con Cristal
+   ============================================================================ */
+
+.merry-backpage-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #ffffff;
+  font-family: 'Montserrat', 'Outfit', 'Inter', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Botón discreto para volver a QZ-Hub (aparece suave al mover el mouse / en galería) */
+.merry-exit-btn {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 9900;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #1e293b;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 0.25s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.merry-exit-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   ESCENA 1 — REGALO 3D SOBRE FONDO BLANCO
+   ============================================================================ */
+
+.merry-stage-gift {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1200px;
+  overflow: hidden;
+  transition: opacity 0.45s ease;
+}
+
+.merry-stage-gift.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  display: none;
+}
+
+/* Sombra elíptica en el suelo */
+.merry-gift-floor-shadow {
+  position: absolute;
+  width: 210px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0.08) 55%, rgba(15, 23, 42, 0) 75%);
+  transform: translateY(122px) scale(0.1);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.merry-stage-gift.is-dropped .merry-gift-floor-shadow {
+  animation: merryShadowDrop 1.05s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.merry-stage-gift.is-idle .merry-gift-floor-shadow {
+  opacity: 1;
+  transform: translateY(122px) scale(1);
+  animation: merryShadowHop 1.5s ease-in-out infinite;
+}
+
+.merry-stage-gift.is-opening .merry-gift-floor-shadow {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* Contenedor principal del regalo */
+.merry-gift-scene {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  opacity: 0;
+  transform: translateY(-120vh);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Caída rápida con 2 rebotes realistas */
+.merry-stage-gift.is-dropped .merry-gift-scene {
+  opacity: 1;
+  animation: merryGiftDropBounce 1.05s linear forwards;
+}
+
+/* Salto rítmico cada 1.5s esperando clic */
+.merry-stage-gift.is-idle .merry-gift-scene {
+  opacity: 1;
+  transform: translateY(0);
+  animation: merryGiftIdleHop 1.5s cubic-bezier(0.36, 0, 0.66, 1) infinite;
+}
+
+.merry-stage-gift.is-idle .merry-gift-scene:hover .merry-gift-svg {
+  filter: drop-shadow(0 24px 36px rgba(180, 35, 50, 0.26));
+}
+
+.merry-gift-svg {
+  width: 260px;
+  height: 260px;
+  overflow: visible;
+  filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.16));
+  transition: filter 0.25s ease;
+  transform-style: preserve-3d;
+}
+
+/* Destello interior dorado que aparece al abrirse la caja */
+.merry-gift-inner-glow {
+  opacity: 0;
+  transform-origin: 150px 145px;
+  transform: scale(0.2);
+}
+
+/* Animación completa al hacer clic: giro 3D -> tiras caen -> caja se abre en 3D -> zoom adentro */
+.merry-stage-gift.is-opening .merry-gift-scene {
+  opacity: 1;
+  pointer-events: none;
+  animation:
+    merryGiftSpin3D 0.85s cubic-bezier(0.34, 1.35, 0.64, 1) forwards,
+    merryZoomIntoBox 0.95s cubic-bezier(0.55, 0.05, 0.85, 0.2) 1.25s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-ribbon-strip-left {
+  transform-origin: 105px 150px;
+  animation: merryStripFallLeft 0.7s cubic-bezier(0.45, 0.05, 0.85, 0.45) 0.55s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-ribbon-strip-right {
+  transform-origin: 195px 150px;
+  animation: merryStripFallRight 0.7s cubic-bezier(0.45, 0.05, 0.85, 0.45) 0.55s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-bow-top {
+  transform-origin: 150px 92px;
+  animation: merryBowPopOff 0.75s cubic-bezier(0.25, 0.8, 0.35, 1) 0.5s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-lid-group {
+  transform-origin: 150px 115px;
+  animation: merryLidOpen3D 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-wall-left {
+  transform-origin: 150px 235px;
+  animation: merryWallFlapLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-wall-right {
+  transform-origin: 150px 235px;
+  animation: merryWallFlapRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+}
+
+.merry-stage-gift.is-opening .merry-gift-inner-glow {
+  animation: merryInnerGlowBurst 0.9s ease-out 0.82s forwards;
+}
+
+/* Flash blanco al finalizar el zoom hacia adentro de la caja */
+.merry-zoom-whiteout {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9650;
+  transition: opacity 0.42s ease;
+}
+
+.merry-zoom-whiteout.is-active {
+  opacity: 1;
+}
+
+/* ============================================================================
+   ESCENA 2 — PARED DE GALERÍA + 3 CUADROS SVG CON CRISTAL
+   ============================================================================ */
+
+.merry-stage-gallery {
+  position: absolute;
+  inset: 0;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 28px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.merry-stage-gallery.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Capa de textura de pared (inicia opacidad 0 sobre blanco puro -> se revela tras 1.5s) */
+.merry-wall-texture {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 8%, rgba(255, 250, 240, 0.88) 0%, rgba(235, 229, 218, 0.5) 45%, rgba(196, 187, 173, 0.82) 100%),
+    linear-gradient(180deg, #efebe3 0%, #e4ddd1 52%, #d2c8b8 100%);
+  transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.merry-wall-texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 108, 92, 0.045) 0px,
+      rgba(120, 108, 92, 0.045) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+.merry-wall-texture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 252, 244, 0.48) 0%, transparent 40%),
+    radial-gradient(circle at 50% 14%, rgba(255, 252, 244, 0.55) 0%, transparent 44%),
+    radial-gradient(circle at 78% 18%, rgba(255, 252, 244, 0.48) 0%, transparent 40%),
+    radial-gradient(ellipse at 50% 100%, rgba(62, 52, 42, 0.24) 0%, transparent 55%);
+}
+
+.merry-wall-noise-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.34;
+  mix-blend-mode: multiply;
+}
+
+.merry-stage-gallery.is-wall-revealed .merry-wall-texture {
+  opacity: 1;
+}
+
+/* Fila centrada de los 3 cuadros */
+.merry-frames-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 40px);
+  align-items: center;
+  justify-items: center;
+}
+
+/* Cada cuadro SVG con marco de galería + cristal encima */
+.merry-frame-item {
+  position: relative;
+  width: 100%;
+  max-width: 345px;
+  aspect-ratio: 1 / 1;
+  opacity: 0;
+  transform: translateY(-125vh);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Los 3 caen AL MISMO TIEMPO con efecto rebote al transicionar a pared */
+.merry-stage-gallery.is-wall-revealed .merry-frame-item {
+  opacity: 1;
+  animation: merryFrameDropBounce 1.1s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.merry-stage-gallery.is-wall-revealed .merry-frame-item.is-settled {
+  animation: none;
+  opacity: 1;
+  transform: translateY(0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.merry-stage-gallery.is-wall-revealed .merry-frame-item.is-settled:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.merry-frame-item.is-impact {
+  animation: merryFrameImpact 0.36s ease-out !important;
+}
+
+/* Sombra realista del cuadro colgado en la pared */
+.merry-frame-wall-shadow {
+  position: absolute;
+  inset: 8px 4px -10px 10px;
+  border-radius: 6px;
+  background: rgba(24, 18, 12, 0.38);
+  filter: blur(18px);
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.merry-frame-item:hover .merry-frame-wall-shadow {
+  transform: translateY(8px) scale(1.03);
+  opacity: 0.48;
+}
+
+/* SVG completo del marco + imagen + capa de cristal + grietas */
+.merry-frame-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Capa de cristal intacto */
+.merry-glass-intact {
+  transition: opacity 0.16s ease;
+}
+
+.merry-frame-item.is-shattered .merry-glass-intact {
+  opacity: 0;
+}
+
+/* Grietas y fragmentos al romperse el cristal */
+.merry-glass-cracks {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.merry-frame-item.is-shattering .merry-glass-cracks {
+  opacity: 1;
+  animation: merryCrackFlash 0.28s ease-out forwards;
+}
+
+.merry-frame-item.is-shattered .merry-glass-cracks {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.merry-glass-shards-layer {
+  position: absolute;
+  inset: 7%;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.merry-glass-shard {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(218, 238, 255, 0.56) 45%,
+    rgba(255, 255, 255, 0.25) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.45);
+  opacity: 0;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+.merry-frame-item.is-shattering .merry-glass-shard {
+  opacity: 1;
+  animation: merryShardFall var(--dur, 1.15s) cubic-bezier(0.32, 0.02, 0.72, 0.32) var(--delay, 0.08s) forwards;
+}
+
+/* Placa discreta de galería debajo del cuadro */
+.merry-frame-plaque {
+  margin-top: 14px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #faf8f4 0%, #ece6db 100%);
+  border: 1px solid rgba(120, 102, 76, 0.25);
+  box-shadow: 0 3px 10px rgba(25, 20, 14, 0.12);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.45s ease 0.55s, transform 0.45s ease 0.55s;
+}
+
+.merry-stage-gallery.is-wall-revealed .merry-frame-plaque {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.merry-plaque-name {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1e1b18;
+}
+
+.merry-plaque-brand {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7c6d58;
+}
+
+.merry-frame-column {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ============================================================================
+   LIGHTBOX EXPANDIDO CON FONDO BORROSO (1.5s DESPUÉS DE ROMPER CRISTAL)
+   ============================================================================ */
+
+.merry-lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(10, 12, 18, 0.54);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-backdrop-filter 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.merry-lightbox-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  backdrop-filter: blur(20px) brightness(0.8);
+  -webkit-backdrop-filter: blur(20px) brightness(0.8);
+}
+
+.merry-lightbox-card {
+  position: relative;
+  max-width: min(84vw, 84vh, 760px);
+  max-height: min(84vw, 84vh, 760px);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.18);
+  transform: scale(0.58);
+  opacity: 0;
+  transition:
+    transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.38s ease;
+}
+
+.merry-lightbox-overlay.is-open .merry-lightbox-card {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.merry-lightbox-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* ============================================================================
+   KEYFRAMES — FÍSICA Y TIMINGS EXACTOS
+   ============================================================================ */
+
+/* Caída rápida desde arriba con exactamente 2 rebotes + ligero squash & stretch */
+@keyframes merryGiftDropBounce {
+  0% {
+    transform: translateY(-115vh) scale(0.95, 1.06);
+    animation-timing-function: cubic-bezier(0.55, 0.05, 0.9, 0.25);
+  }
+  42% {
+    transform: translateY(4px) scale(1.09, 0.91);
+    animation-timing-function: cubic-bezier(0.18, 0.72, 0.35, 1);
+  }
+  62% {
+    /* Rebote 1 */
+    transform: translateY(-58px) scale(0.97, 1.04);
+    animation-timing-function: cubic-bezier(0.55, 0.08, 0.85, 0.35);
+  }
+  78% {
+    transform: translateY(2px) scale(1.05, 0.95);
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.4, 1);
+  }
+  90% {
+    /* Rebote 2 */
+    transform: translateY(-20px) scale(0.99, 1.02);
+    animation-timing-function: cubic-bezier(0.55, 0.1, 0.85, 0.4);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes merryShadowDrop {
+  0% { opacity: 0; transform: translateY(122px) scale(0.18); }
+  42% { opacity: 1; transform: translateY(122px) scale(1.12); }
+  62% { opacity: 0.52; transform: translateY(122px) scale(0.76); }
+  78% { opacity: 0.96; transform: translateY(122px) scale(1.05); }
+  90% { opacity: 0.72; transform: translateY(122px) scale(0.88); }
+  100% { opacity: 1; transform: translateY(122px) scale(1); }
+}
+
+/* Salto alegre cada 1.5s */
+@keyframes merryGiftIdleHop {
+  0%, 58%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  66% {
+    transform: translateY(5px) scale(1.06, 0.94);
+  }
+  78% {
+    transform: translateY(-26px) scale(0.96, 1.05);
+  }
+  89% {
+    transform: translateY(3px) scale(1.04, 0.96);
+  }
+}
+
+@keyframes merryShadowHop {
+  0%, 58%, 100% {
+    opacity: 1;
+    transform: translateY(122px) scale(1);
+  }
+  66% {
+    opacity: 1;
+    transform: translateY(122px) scale(1.08);
+  }
+  78% {
+    opacity: 0.56;
+    transform: translateY(122px) scale(0.78);
+  }
+  89% {
+    opacity: 1;
+    transform: translateY(122px) scale(1.04);
+  }
+}
+
+/* Giro 3D al hacer clic */
+@keyframes merryGiftSpin3D {
+  0% {
+    transform: translateY(0) rotateY(0deg) scale(1);
+  }
+  45% {
+    transform: translateY(-24px) rotateY(190deg) scale(1.08);
+  }
+  100% {
+    transform: translateY(-8px) rotateY(360deg) scale(1.08);
+  }
+}
+
+/* Las tiras caen y se desprenden */
+@keyframes merryStripFallLeft {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  35% { opacity: 1; transform: translate(-26px, 16px) rotate(-24deg); }
+  100% { opacity: 0; transform: translate(-70px, 190px) rotate(-75deg); }
+}
+
+@keyframes merryStripFallRight {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  35% { opacity: 1; transform: translate(26px, 16px) rotate(24deg); }
+  100% { opacity: 0; transform: translate(70px, 190px) rotate(75deg); }
+}
+
+@keyframes merryBowPopOff {
+  0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+  45% { opacity: 1; transform: translate(0, -52px) scale(1.12) rotate(14deg); }
+  100% { opacity: 0; transform: translate(28px, -110px) scale(0.75) rotate(48deg); }
+}
+
+/* Tapa y caras se abren en 3D */
+@keyframes merryLidOpen3D {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  55% { opacity: 1; transform: translate(24px, -78px) rotate(18deg) scale(1.06); }
+  100% { opacity: 0; transform: translate(60px, -145px) rotate(36deg) scale(1.12); }
+}
+
+@keyframes merryWallFlapLeft {
+  0% { transform: rotate(0deg) scaleX(1); opacity: 1; }
+  100% { transform: rotate(-28deg) translate(-22px, 14px) scaleX(0.92); opacity: 0.72; }
+}
+
+@keyframes merryWallFlapRight {
+  0% { transform: rotate(0deg) scaleX(1); opacity: 1; }
+  100% { transform: rotate(28deg) translate(22px, 14px) scaleX(0.92); opacity: 0.72; }
+}
+
+@keyframes merryInnerGlowBurst {
+  0% { opacity: 0; transform: scale(0.25); }
+  55% { opacity: 0.95; transform: scale(1.65); }
+  100% { opacity: 1; transform: scale(4.2); }
+}
+
+/* Zoom cinematográfico hacia dentro de la caja */
+@keyframes merryZoomIntoBox {
+  0% {
+    transform: translateY(-8px) scale(1.08);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(18px) scale(5.6);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translateY(34px) scale(9.5);
+    opacity: 0;
+  }
+}
+
+/* Caída simultánea con rebote de los 3 cuadros desde arriba */
+@keyframes merryFrameDropBounce {
+  0% {
+    transform: translateY(-120vh) rotate(-1.5deg);
+    animation-timing-function: cubic-bezier(0.55, 0.06, 0.9, 0.25);
+  }
+  48% {
+    transform: translateY(14px) rotate(1.1deg);
+    animation-timing-function: cubic-bezier(0.2, 0.78, 0.35, 1);
+  }
+  68% {
+    transform: translateY(-30px) rotate(-0.8deg);
+    animation-timing-function: cubic-bezier(0.55, 0.1, 0.85, 0.38);
+  }
+  82% {
+    transform: translateY(6px) rotate(0.4deg);
+    animation-timing-function: cubic-bezier(0.2, 0.78, 0.4, 1);
+  }
+  92% {
+    transform: translateY(-8px) rotate(-0.2deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes merryFrameImpact {
+  0% { transform: translate(0, 0) scale(1); }
+  20% { transform: translate(-5px, 3px) scale(0.985); }
+  45% { transform: translate(5px, -3px) scale(1.01); }
+  70% { transform: translate(-3px, 2px) scale(0.995); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes merryCrackFlash {
+  0% { opacity: 0; filter: brightness(2.2); }
+  25% { opacity: 1; filter: brightness(1.4); }
+  100% { opacity: 0.95; filter: brightness(1); }
+}
+
+@keyframes merryShardFall {
+  0% {
+    opacity: 0.98;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate3d(var(--bx, 0px), var(--by, -10px), 0) rotate(var(--r1, 18deg)) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 20px), var(--ty, 320px), 0) rotate(var(--r2, 145deg)) scale(0.7);
+  }
+}
+
+/* ============================================================================
+   RESPONSIVE TABLET & MÓVIL
+   ============================================================================ */
+
+@media (max-width: 900px) {
+  .merry-stage-gallery {
+    justify-content: flex-start;
+    padding: 64px 20px 44px;
+  }
+
+  .merry-frames-grid {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+    gap: 32px;
+  }
+}

@@ -33,6 +33,13 @@ const RHIZOME_DATA = {
         icon: '💻',
         title: 'Terminal AGY',
         desc: 'Cockpit remoto, artefactos y automatización'
+      },
+      {
+        id: 'merry',
+        href: '#merry',
+        icon: '🎁',
+        title: 'Merry',
+        desc: 'Backpage navideña interactiva 3D (/merry)'
       }
     ]
   },
