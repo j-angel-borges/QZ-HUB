@@ -850,16 +850,21 @@ export async function mountMerryBackpage({ onExit } = {}) {
 
       bindFramesInteractions(renderedCards);
 
-      // 1.5s en blanco puro -> transiciona a textura de pared Y caen los 3 cuadros al mismo tiempo con rebote
+      // 1.5s en blanco puro -> transiciona a textura de pared
       addMerryTimer(() => {
         stageGallery.classList.add('is-wall-revealed');
 
-        // Tras terminar la animación de caída+rebote (1.1s), marcar como settled para hover suave
+        // 1.0s después de que la pared coge textura: caen los 3 cuadros secuencialmente (0s, 0.4s, 0.8s)
         addMerryTimer(() => {
-          framesGrid.querySelectorAll('.merry-frame-item').forEach((el) => {
-            el.classList.add('is-settled');
-          });
-        }, 1150);
+          stageGallery.classList.add('is-frames-dropping');
+
+          // Tras terminar la caída+rebote+balanceo del 3er cuadro (0.8s delay + 0.98s dur = 1.78s), marcar settled
+          addMerryTimer(() => {
+            framesGrid.querySelectorAll('.merry-frame-item').forEach((el) => {
+              el.classList.add('is-settled');
+            });
+          }, 1850);
+        }, 1000);
       }, 1500);
     }, 2050);
   };
