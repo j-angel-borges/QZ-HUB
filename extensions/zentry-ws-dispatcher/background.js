@@ -49,11 +49,15 @@ function getNextScheduledPollTimeMs(nowMs = Date.now()) {
   return tomorrowFirst.getTime();
 }
 
+const POLL_INTERVAL_MINUTES = 10;
+
 async function scheduleNextFixedPollAlarm() {
-  const nextWhen = getNextScheduledPollTimeMs();
   await chrome.alarms.clear(ALARM_POLL_OUTBOX);
-  await chrome.alarms.create(ALARM_POLL_OUTBOX, { when: nextWhen });
-  return nextWhen;
+  await chrome.alarms.create(ALARM_POLL_OUTBOX, {
+    delayInMinutes: POLL_INTERVAL_MINUTES,
+    periodInMinutes: POLL_INTERVAL_MINUTES
+  });
+  return Date.now() + POLL_INTERVAL_MINUTES * 60 * 1000;
 }
 
 // ─── Blindaje Dual Multi-Navegador (Criterio 1: Navegador + Criterio 2: Número) ──
@@ -301,31 +305,7 @@ function evaluateItemAccountGate(item, state) {
     };
   }
 
-  // Criterio 1: Navegador (solo restringir si el ítem exige un navegador fijo y no hay match dinámico por número)
-  if (itemSender.browser !== 'any' && verification.browserType !== itemSender.browser) {
-    return {
-      eligibleForThisBrowser: false,
-      allowed: false,
-      reason: 'OTHER_BROWSER_TARGET',
-      detail: `Ítem asignado a ${itemSender.browserLabel} (${itemSender.phoneDisplay}); este navegador es ${verification.browserLabel}.`,
-      itemSender,
-      verification
-    };
-  }
-
-  // Verificar coherencia navegador ↔ número asignado
-  if (!verification.expectedPhone || !verification.expectedPhone.endsWith(itemSender.phone9)) {
-    return {
-      eligibleForThisBrowser: true,
-      allowed: false,
-      reason: 'BROWSER_ACCOUNT_CONFIG_MISMATCH',
-      detail: `Configuración cruzada: ${verification.browserLabel} no corresponde a ${itemSender.phoneDisplay}.`,
-      itemSender,
-      verification
-    };
-  }
-
-  // Criterio 2: WhatsApp Web conectado y cuenta identificada + coincidente
+  // Criterio 1: WhatsApp Web conectado y cuenta identificada + coincidente por número (permite enviar desde CUALQUIER navegador)
   if (!state?.waConnected) {
     return {
       eligibleForThisBrowser: true,
@@ -350,10 +330,10 @@ function evaluateItemAccountGate(item, state) {
 
   if (!verification.sessionPhone.endsWith(itemSender.phone9)) {
     return {
-      eligibleForThisBrowser: true,
+      eligibleForThisBrowser: false,
       allowed: false,
       reason: 'ACCOUNT_PHONE_MISMATCH',
-      detail: `BLOQUEO ANTI-CRUCE: Se esperaba ${itemSender.phoneDisplay} en ${verification.browserLabel}, pero está conectado ${verification.sessionPhoneDisplay}.`,
+      detail: `BLOQUEO ANTI-CRUCE: Esta campaña pertenece a ${itemSender.phoneDisplay}, pero en ${verification.browserLabel} está conectado ${verification.sessionPhoneDisplay}.`,
       itemSender,
       verification
     };
@@ -1814,17 +1794,16 @@ chrome.runtime.onInstalled.addListener(async () => {
 chrome.runtime.onStartup.addListener(async () => {
   await reinjectContentScriptIntoOpenTabs();
   await checkWhatsAppWebConnection();
-  const syncedFromWeb = await requestSyncFromOpenCrmTab();
-  if (!syncedFromWeb) {
-    await fetchPendingOutboxFromFirestore();
-  }
+  await requestSyncFromOpenCrmTab().catch(() => false);
+  await fetchPendingOutboxFromFirestore();
+  await scheduleNextDispatchIfIdle(false);
   await scheduleNextFixedPollAlarm();
 });
 
-// Respaldo de Alarma Top-Level con horarios fijos diarios: 10am | 11am | 2pm | 4pm | 6pm | 11pm
+// Respaldo de Alarma Top-Level: sincronización automática de cola en Firestore cada 10 minutos
 try {
   chrome.alarms.get(ALARM_POLL_OUTBOX, alarm => {
-    if (!alarm || alarm.periodInMinutes) {
+    if (!alarm || alarm.periodInMinutes !== POLL_INTERVAL_MINUTES) {
       scheduleNextFixedPollAlarm().catch(() => {});
     }
   });
@@ -1833,11 +1812,10 @@ try {
 chrome.alarms.onAlarm.addListener(async alarm => {
   if (alarm.name === ALARM_POLL_OUTBOX) {
     await checkWhatsAppWebConnection();
-    const syncedFromWeb = await requestSyncFromOpenCrmTab();
-    if (!syncedFromWeb) {
-      await fetchPendingOutboxFromFirestore();
-    }
-    await scheduleNextFixedPollAlarm();
+    await requestSyncFromOpenCrmTab().catch(() => false);
+    // SIEMPRE consultar Firestore cada 10 min para detectar campañas enviadas desde tablet u otro dispositivo
+    await fetchPendingOutboxFromFirestore();
+    await scheduleNextDispatchIfIdle(false);
   } else if (alarm.name === ALARM_NEXT_DISPATCH) {
     await processNextOutboxItem(false);
   }
