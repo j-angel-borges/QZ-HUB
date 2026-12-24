@@ -539,10 +539,12 @@
       'div[role="button"][aria-label*="Send"]',
       'button[aria-label*="Enviar"]',
       'button[aria-label*="Send"]',
+      '[data-testid="send"]',
       'span[data-icon="wds-ic-send-filled"]',
       'span[data-icon="send"]',
       'span[data-icon="send-filled"]',
-      'span[data-icon*="send"]'
+      'span[data-icon*="send"]',
+      'svg[data-icon*="send"]'
     ];
     for (const sel of selectors) {
       const nodes = Array.from(document.querySelectorAll(sel));
@@ -1088,9 +1090,21 @@
     return false;
   }
 
+  function clearEditableContent(el) {
+    if (!el) return;
+    if ((el.innerText || '').trim().length === 0) return;
+    try {
+      el.focus();
+      document.execCommand('selectAll', false, null);
+      document.execCommand('delete', false, null);
+      el.dispatchEvent(new InputEvent('input', { bubbles: true, cancelable: true }));
+    } catch (_) {}
+  }
+
   // Inyecta archivos adjuntos (Imágenes, PDF, Video, Documentos) y texto en el chat activo de WhatsApp Web SIN abrir menús si Paste funciona, y los envía automáticamente
-  function dispatchAttachmentsAndTextInActiveChat(attachments, text, onComplete) {
-    const cleanText = sanitizeWatermarkText(text);
+  function dispatchAttachmentsAndTextInActiveChat(attachments, text, onComplete, options = {}) {
+    const isCaptionless = Boolean(options?.captionless || !String(text || '').trim());
+    const cleanText = isCaptionless ? '' : sanitizeWatermarkText(text);
     const validFiles = (Array.isArray(attachments) ? attachments : [])
       .map(att => {
         if (!att) return null;
@@ -1101,6 +1115,10 @@
       .filter(Boolean);
 
     if (validFiles.length === 0) {
+      if (isCaptionless || !cleanText) {
+        if (onComplete) onComplete(false, 'MEDIA_MODAL_NOT_OPENED');
+        return false;
+      }
       return typeAndSendInActiveChat(cleanText, [], onComplete);
     }
 
@@ -1110,12 +1128,17 @@
     const composer = findActiveComposer();
     const mainChatPane = document.querySelector('#main') || document.body;
 
-    // 1. Escribir el texto en el compositor antes de adjuntar (WhatsApp Web lo mueve al caption del modal automáticamente)
-    if (composer && cleanText) {
-      composer.focus();
-      document.execCommand('selectAll', false, null);
-      document.execCommand('insertText', false, cleanText);
-      composer.dispatchEvent(new InputEvent('input', { bubbles: true, cancelable: true }));
+    // 1. Modo captionless estricto: limpiar cualquier borrador residual del compositor antes de pegar la imagen;
+    //    en modo normal con texto, escribir cleanText para que WhatsApp Web lo transfiera al caption del modal.
+    if (composer) {
+      if (isCaptionless) {
+        clearEditableContent(composer);
+      } else if (cleanText) {
+        composer.focus();
+        document.execCommand('selectAll', false, null);
+        document.execCommand('insertText', false, cleanText);
+        composer.dispatchEvent(new InputEvent('input', { bubbles: true, cancelable: true }));
+      }
     }
 
     setTimeout(() => {
@@ -1124,6 +1147,9 @@
         validFiles.forEach(file => dt.items.add(file));
 
         const targetEl = findActiveComposer() || mainChatPane;
+        if (isCaptionless && targetEl) {
+          clearEditableContent(targetEl);
+        }
         targetEl.focus?.();
 
         // PASO 1 SILENCIOSO ("Behind the Scenes"):
@@ -1151,7 +1177,9 @@
         showOverlayToast(
           hasVideoFile
             ? `🎬 Procesando video adjunto (${validFiles.length}) y enviando automáticamente...`
-            : `📎 Adjuntando ${validFiles.length} archivo(s) y enviando automáticamente...`
+            : isCaptionless
+              ? `🖼️ Adjuntando tarjeta (${validFiles.length}) sin texto y enviando automáticamente...`
+              : `📎 Adjuntando ${validFiles.length} archivo(s) y enviando automáticamente...`
         );
 
         // 2. Esperar a que aparezca el Modal de Vista Previa Multimedia (fuera de #main footer)
@@ -1173,8 +1201,13 @@
             modalWasOpened = true;
             clickAttemptsOnModal++;
 
-            // Asegurarnos de que el texto/comentario esté puesto en el caption del modal de archivo/video
-            if (cleanText && modalCaption && !(modalCaption.innerText || '').trim()) {
+            if (isCaptionless) {
+              // Modo captionless estricto: asegurar cero texto en modalCaption (si existiera borrador residual)
+              if (modalCaption && (modalCaption.innerText || '').trim()) {
+                clearEditableContent(modalCaption);
+              }
+            } else if (cleanText && modalCaption && !(modalCaption.innerText || '').trim()) {
+              // Asegurarnos de que el texto/comentario esté puesto en el caption del modal de archivo/video
               modalCaption.focus();
               document.execCommand('selectAll', false, null);
               document.execCommand('insertText', false, cleanText);
@@ -1186,28 +1219,57 @@
               return;
             }
 
-            // Pulsar el botón verde de Enviar del modal de archivos/video + fallback Enter en el caption del modal
+            // Pulsar el botón verde de Enviar del modal sin depender de que exista modalCaption
             simulateSafeUserClick(modalSendBtn);
-            if (clickAttemptsOnModal >= warmupTicks + 1 && modalCaption) {
-              triggerEnterOnComposer(modalCaption);
+            if (clickAttemptsOnModal >= warmupTicks + 1) {
+              if (modalCaption) {
+                triggerEnterOnComposer(modalCaption);
+              } else {
+                triggerEnterOnComposer(modalSendBtn);
+              }
             } else if (clickAttemptsOnModal >= warmupTicks + 2) {
               triggerEnterOnComposer(document.activeElement || modalSendBtn);
             }
           } else if (modalWasOpened && !modalSendBtn) {
-            // ¡El modal de vista previa ya se cerró! Eso confirma que el video/archivo + mensaje fueron enviados.
+            // ¡El modal de vista previa ya se cerró! Eso confirma que el video/archivo fue enviado.
             clearInterval(waitMediaModal);
-            showOverlayToast(`✅ Mensaje + ${validFiles.length} adjunto(s) enviados automáticamente`);
+            showOverlayToast(
+              isCaptionless
+                ? `✅ Tarjeta (${validFiles.length}) enviada automáticamente sin texto`
+                : `✅ Mensaje + ${validFiles.length} adjunto(s) enviados automáticamente`
+            );
             if (onComplete) onComplete(true);
           } else if (attempts >= maxAttempts) {
             clearInterval(waitMediaModal);
-            const fallbackBtn = findMediaModalSendButton() || findSendButton();
-            if (fallbackBtn) simulateSafeUserClick(fallbackBtn);
-            if (onComplete) onComplete(true);
+            if (!modalWasOpened) {
+              showOverlayToast('⚠️ El visor multimedia de WhatsApp nunca abrió (no enviado)');
+              if (onComplete) onComplete(false, 'MEDIA_MODAL_NOT_OPENED');
+              return;
+            }
+            const fallbackModalBtn = findMediaModalSendButton();
+            if (fallbackModalBtn) {
+              simulateSafeUserClick(fallbackModalBtn);
+              setTimeout(() => {
+                if (findMediaModalSendButton()) {
+                  showOverlayToast('⚠️ No se pudo confirmar el envío del adjunto (visor siguió abierto)');
+                  if (onComplete) onComplete(false, 'MEDIA_MODAL_SEND_TIMEOUT');
+                } else {
+                  showOverlayToast(`✅ ${validFiles.length} adjunto(s) enviados automáticamente`);
+                  if (onComplete) onComplete(true);
+                }
+              }, 800);
+            } else {
+              if (onComplete) onComplete(true);
+            }
           }
         }, 400);
       } catch (err) {
         console.warn('[TickTool] Error despachando adjuntos:', err);
-        typeAndSendInActiveChat(cleanText, [], onComplete);
+        if (isCaptionless || !cleanText) {
+          if (onComplete) onComplete(false, 'MEDIA_MODAL_NOT_OPENED');
+        } else {
+          typeAndSendInActiveChat(cleanText, [], onComplete);
+        }
       }
     }, 320);
 
@@ -1215,13 +1277,13 @@
   }
 
   // Escribe directamente en la caja de mensaje del chat abierto y presiona Enviar automáticamente (con soporte de adjuntos)
-  function typeAndSendInActiveChat(text, attachments = [], onComplete) {
+  function typeAndSendInActiveChat(text, attachments = [], onComplete, options = {}) {
     if ( typeof attachments === 'function' ) {
       onComplete = attachments;
       attachments = [];
     }
     if (Array.isArray(attachments) && attachments.length > 0) {
-      return dispatchAttachmentsAndTextInActiveChat(attachments, text, onComplete);
+      return dispatchAttachmentsAndTextInActiveChat(attachments, text, onComplete, options);
     }
 
     const cleanText = sanitizeWatermarkText(text);
@@ -1277,13 +1339,14 @@
   }
 
   // Busca un contacto por su Nombre o Teléfono en la lista o buscador de WhatsApp Web SIN recargar la página, abre su chat y le envía el mensaje + adjuntos
-  function searchAndOpenContactByNameAndSend(contactQuery, messageText, outboxId, attachments = [], onComplete) {
+  function searchAndOpenContactByNameAndSend(contactQuery, messageText, outboxId, attachments = [], onComplete, options = {}) {
     if (typeof attachments === 'function') {
       onComplete = attachments;
       attachments = [];
     }
     const cleanName = String(contactQuery || '').trim();
-    const cleanText = sanitizeWatermarkText(messageText);
+    const isCaptionless = Boolean(options?.captionless || !String(messageText || '').trim());
+    const cleanText = isCaptionless ? '' : sanitizeWatermarkText(messageText);
     const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
     if (!cleanName || (!cleanText && !hasAttachments)) {
       if (onComplete) onComplete(false);
@@ -1296,9 +1359,9 @@
     const last9Digits = digitsOnly.length >= 9 ? digitsOnly.slice(-9) : '';
 
     const finishOnceChatIsOpen = () => {
-      typeAndSendInActiveChat(cleanText, attachments, ok => {
-        if (onComplete) onComplete(ok);
-      });
+      typeAndSendInActiveChat(cleanText, attachments, (ok, reason) => {
+        if (onComplete) onComplete(ok, reason);
+      }, { captionless: isCaptionless });
     };
 
     // 1. Revisar si está visible en #pane-side
@@ -1485,7 +1548,7 @@
     }, 550);
   }
 
-  function waitForSendButtonAndDispatch(outboxId, expectedText = '', attachments = [], targetPhone = '', targetLeadName = '', maxWaitMs = 28000) {
+  function waitForSendButtonAndDispatch(outboxId, expectedText = '', attachments = [], targetPhone = '', targetLeadName = '', maxWaitMs = 28000, captionless = false) {
     if (outboxId && completedOutboxIds.has(outboxId)) return;
     if (isTabCurrentlyDispatching()) return;
 
@@ -1495,6 +1558,8 @@
     const startTime = Date.now();
     let dispatched = false;
     const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
+    const isCaptionless = Boolean(captionless || !String(expectedText || '').trim());
+    const safeExpectedText = isCaptionless ? '' : String(expectedText || '');
 
     activeDispatchInterval = setInterval(() => {
       if (dispatched || Date.now() - startTime > maxWaitMs || !isExtensionContextValid()) {
@@ -1503,7 +1568,13 @@
         if (!dispatched) {
           const comp = findActiveComposer();
           const btn = findSendButton();
-          if (comp && (comp.innerText || '').trim().length > 0 && isTargetChatCurrentlyActive(targetPhone, targetLeadName, expectedText)) {
+          if (
+            !hasAttachments &&
+            !isCaptionless &&
+            comp &&
+            (comp.innerText || '').trim().length > 0 &&
+            isTargetChatCurrentlyActive(targetPhone, targetLeadName, safeExpectedText)
+          ) {
             if (btn) simulateSafeUserClick(btn);
             else triggerEnterOnComposer(comp);
             verifySentAndComplete(outboxId, comp, '🚀 Mensaje enviado automáticamente por Zentry Tick Tool');
@@ -1538,7 +1609,7 @@
       // 2. CANDADO ANTI-DESVÍO: Verificar que el chat activo coincida estrictamente con el destinatario
       // Si el chat anterior aún sigue en pantalla mientras carga la URL, NUNCA enviar al chat residual
       if (targetPhone || targetLeadName) {
-        if (!isTargetChatCurrentlyActive(targetPhone, targetLeadName, expectedText)) {
+        if (!isTargetChatCurrentlyActive(targetPhone, targetLeadName, safeExpectedText)) {
           return;
         }
       }
@@ -1547,15 +1618,27 @@
       const composer = findActiveComposer();
       const composerText = composer ? (composer.innerText || '').trim() : '';
 
-      // Si hay archivos adjuntos y el compositor del chat ya está listo, despachar adjuntos + texto
+      // Si hay archivos adjuntos y el compositor del chat ya está listo, despachar adjuntos (+ texto solo si NO es captionless)
       if (hasAttachments && composer) {
         dispatched = true;
         clearInterval(activeDispatchInterval);
         activeDispatchInterval = null;
-        dispatchAttachmentsAndTextInActiveChat(attachments, expectedText || composerText, ok => {
-          if (ok) markOutboxCompletedInTab(outboxId);
-          else markOutboxFailedInTab(outboxId, 'ATTACHMENT_SEND_FAILED');
-        });
+        if (isCaptionless) {
+          clearEditableContent(composer);
+        }
+        dispatchAttachmentsAndTextInActiveChat(
+          attachments,
+          isCaptionless ? '' : safeExpectedText,
+          (ok, reason) => {
+            if (ok) markOutboxCompletedInTab(outboxId);
+            else markOutboxFailedInTab(outboxId, reason || 'MEDIA_MODAL_NOT_OPENED');
+          },
+          { captionless: isCaptionless }
+        );
+        return;
+      }
+
+      if (hasAttachments || isCaptionless) {
         return;
       }
 
@@ -1574,12 +1657,12 @@
           }
           verifySentAndComplete(outboxId, composer, '🚀 Mensaje enviado automáticamente por Zentry Tick Tool (0 marcas de agua)');
         }, 320);
-      } else if (composer && (composerText.length > 0 || expectedText)) {
-        if (!composerText && expectedText) {
+      } else if (composer && (composerText.length > 0 || safeExpectedText)) {
+        if (!composerText && safeExpectedText) {
           dispatched = true;
           clearInterval(activeDispatchInterval);
           activeDispatchInterval = null;
-          typeAndSendInActiveChat(expectedText, attachments, ok => {
+          typeAndSendInActiveChat(safeExpectedText, attachments, ok => {
             if (ok) markOutboxCompletedInTab(outboxId);
             else markOutboxFailedInTab(outboxId, 'COMPOSER_NOT_CLEARED');
           });
@@ -1659,19 +1742,24 @@
               timestamp: Date.now()
             };
           }
-          let urlText = inFlight?.message || '';
+          const inFlightCaptionless = Boolean(inFlight?.captionless || !String(inFlight?.message || '').trim());
+          let urlText = inFlightCaptionless ? '' : (inFlight?.message || '');
           const inFlightAttachments = Array.isArray(inFlight?.attachments) ? inFlight.attachments : [];
-          try {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('text')) urlText = params.get('text');
-          } catch (_) {}
+          if (!inFlightCaptionless) {
+            try {
+              const params = new URLSearchParams(window.location.search);
+              if (params.get('text')) urlText = params.get('text');
+            } catch (_) {}
+          }
 
           waitForSendButtonAndDispatch(
             inFlight.outboxId || 'url-dispatch',
             urlText,
             inFlightAttachments,
             inFlight?.phone || '',
-            inFlight?.leadName || ''
+            inFlight?.leadName || '',
+            28000,
+            inFlightCaptionless
           );
         }
       }
@@ -1731,7 +1819,8 @@
           leadName,
           message: rawText,
           attachments = [],
-          mode
+          mode,
+          captionless: rawCaptionless
         } = message.payload || {};
 
         // Candado anti-duplicado: solo deduplicar si ESTE mismo outboxId ya se completó
@@ -1745,7 +1834,9 @@
           return true;
         }
 
-        const cleanText = sanitizeWatermarkText(rawText);
+        const sanitizedText = sanitizeWatermarkText(rawText);
+        const isCaptionless = Boolean(rawCaptionless || !sanitizedText);
+        const cleanText = isCaptionless ? '' : sanitizedText;
         const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
         if (!cleanText && !hasAttachments) {
           sendResponse({ accepted: false });
@@ -1765,20 +1856,20 @@
 
         // Caso 1: Ya estamos en el chat de ese contacto -> escribir/adjuntar y enviar directo en ~1 seg
         if (isSameActiveChat && findActiveComposer()) {
-          typeAndSendInActiveChat(cleanText, attachments, ok => {
+          typeAndSendInActiveChat(cleanText, attachments, (ok, reason) => {
             if (ok) markOutboxCompletedInTab(outboxId);
-            else markOutboxFailedInTab(outboxId, 'COMPOSER_NOT_CLEARED');
-          });
+            else markOutboxFailedInTab(outboxId, reason || (hasAttachments ? 'MEDIA_MODAL_NOT_OPENED' : 'COMPOSER_NOT_CLEARED'));
+          }, { captionless: isCaptionless });
           sendResponse({ accepted: true, directComposer: true });
           return true;
         }
 
         // Caso 2: El contacto proviene de la Agenda de WhatsApp Web por nombre (sin número visible)
         if (!normalizedTarget && leadName) {
-          searchAndOpenContactByNameAndSend(leadName, cleanText, outboxId, attachments, ok => {
+          searchAndOpenContactByNameAndSend(leadName, cleanText, outboxId, attachments, (ok, reason) => {
             if (ok) markOutboxCompletedInTab(outboxId);
-            else markOutboxFailedInTab(outboxId, 'CONTACT_NOT_FOUND');
-          });
+            else markOutboxFailedInTab(outboxId, reason || 'CONTACT_NOT_FOUND');
+          }, { captionless: isCaptionless });
           sendResponse({ accepted: true, byContactName: true });
           return true;
         }
@@ -1790,7 +1881,7 @@
           return false;
         }
 
-        // Caso 3: Tenemos el teléfono (+51...) -> Ir directo por enlace SPA `/send?phone=...&text=...`
+        // Caso 3: Tenemos el teléfono (+51...) -> Ir directo por enlace SPA `/send?phone=...` (sin &text= en captionless)
         // (Evita perder 4s-14min buscando en la barra lateral contactos nuevos que aún no tienen chat)
         isDispatchingInTab = false;
         dispatchStartedAtMs = 0;
@@ -1799,12 +1890,14 @@
           timestamp: Date.now()
         };
         const tempLink = document.createElement('a');
-        tempLink.href = `https://web.whatsapp.com/send?phone=${encodeURIComponent(normalizedTarget)}&text=${encodeURIComponent(cleanText)}`;
+        tempLink.href = isCaptionless
+          ? `https://web.whatsapp.com/send?phone=${encodeURIComponent(normalizedTarget)}`
+          : `https://web.whatsapp.com/send?phone=${encodeURIComponent(normalizedTarget)}&text=${encodeURIComponent(cleanText)}`;
         tempLink.style.display = 'none';
         document.body.appendChild(tempLink);
         tempLink.click();
         document.body.removeChild(tempLink);
-        waitForSendButtonAndDispatch(outboxId, cleanText, attachments, normalizedTarget, leadName);
+        waitForSendButtonAndDispatch(outboxId, cleanText, attachments, normalizedTarget, leadName, 28000, isCaptionless);
 
         sendResponse({ accepted: true, directPhoneUrlSpa: true });
         return true;
@@ -2672,12 +2765,15 @@
         searchAndOpenContactByNameAndSend(chatName || phone, cleanText, outboxId, attachments, ok => {
           if (!ok) {
             const tempLink = document.createElement('a');
-            tempLink.href = `https://web.whatsapp.com/send?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(cleanText)}`;
+            const isInChatCaptionless = !String(cleanText || '').trim();
+            tempLink.href = isInChatCaptionless
+              ? `https://web.whatsapp.com/send?phone=${encodeURIComponent(phone)}`
+              : `https://web.whatsapp.com/send?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(cleanText)}`;
             tempLink.style.display = 'none';
             document.body.appendChild(tempLink);
             tempLink.click();
             document.body.removeChild(tempLink);
-            waitForSendButtonAndDispatch(outboxId, cleanText, attachments);
+            waitForSendButtonAndDispatch(outboxId, cleanText, attachments, phone, chatName, 28000, isInChatCaptionless);
           } else {
             notifyDone();
           }
