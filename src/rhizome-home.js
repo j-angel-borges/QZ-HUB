@@ -257,11 +257,19 @@ export function renderRhizomeHome(container, options = {}) {
         </div>
 
       </div>
+
+      <!-- Terminal Endpoint Dots Overlay (marks exact line termination on expanded cards) -->
+      <svg class="rhizome-dots-layer" id="rhizome-dots-layer" aria-hidden="true">
+        <g id="rhizome-dots-group"></g>
+      </svg>
     </section>
   `;
 
   attachRhizomeEvents(container, options, onClosePopup);
   requestAnimationFrame(() => drawRhizomeConnections(container));
+  if (_expandedBranch !== null) {
+    setTimeout(() => drawRhizomeConnections(container), 520);
+  }
 }
 
 function attachRhizomeEvents(container, options, onClosePopup) {
@@ -366,6 +374,8 @@ function drawRhizomeConnections(scopeEl) {
   const stage = root.querySelector('#rhizome-stage');
   const svg = root.querySelector('#rhizome-svg-layer');
   const group = root.querySelector('#rhizome-paths-group');
+  const dotsSvg = root.querySelector('#rhizome-dots-layer');
+  const dotsGroup = root.querySelector('#rhizome-dots-group');
   const rootEl = root.querySelector('#node-root-qzhub');
   const quarzEl = root.querySelector('#node-brand-quarz');
   const zentryEl = root.querySelector('#node-brand-zentry');
@@ -373,13 +383,31 @@ function drawRhizomeConnections(scopeEl) {
   if (!stage || !svg || !group || !rootEl || !quarzEl || !zentryEl) return;
 
   const sRect = stage.getBoundingClientRect();
-  svg.setAttribute('viewBox', `0 0 ${Math.max(1, sRect.width)} ${Math.max(1, sRect.height)}`);
+  const vb = `0 0 ${Math.max(1, sRect.width)} ${Math.max(1, sRect.height)}`;
+  svg.setAttribute('viewBox', vb);
+  if (dotsSvg) dotsSvg.setAttribute('viewBox', vb);
 
   const centerOf = (el) => {
     const r = el.getBoundingClientRect();
     return {
       x: r.left - sRect.left + r.width / 2,
       y: r.top - sRect.top + r.height / 2
+    };
+  };
+
+  const bottomCenterOf = (el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      x: r.left - sRect.left + r.width / 2,
+      y: r.bottom - sRect.top
+    };
+  };
+
+  const topCenterOf = (el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      x: r.left - sRect.left + r.width / 2,
+      y: r.top - sRect.top
     };
   };
 
@@ -401,6 +429,7 @@ function drawRhizomeConnections(scopeEl) {
   const zentryPt = centerOf(zentryEl);
 
   let html = '';
+  let dotsHtml = '';
 
   if (_expandedBranch === null) {
     html = `
@@ -410,20 +439,31 @@ function drawRhizomeConnections(scopeEl) {
       <path d="${makeCurve(rootPt, zentryPt)}" class="rhizome-vein-pulse pulse-zentry" />
     `;
   } else if (_expandedBranch === 'quarz') {
+    const startPt = bottomCenterOf(quarzEl);
     stage.querySelectorAll('#rhizome-children-quarz .rhizome-leaf-node').forEach(leaf => {
-      const pt = centerOf(leaf);
-      const dy = (pt.y - quarzPt.y) * 0.52;
-      html += `<path d="M ${quarzPt.x} ${quarzPt.y} C ${quarzPt.x} ${quarzPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" class="rhizome-vein vein-quarz-sub is-highlighted" />`;
+      const pt = topCenterOf(leaf);
+      const dy = Math.max(24, (pt.y - startPt.y) * 0.52);
+      html += `<path d="M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" class="rhizome-vein vein-quarz-sub is-highlighted" />`;
+      dotsHtml += `
+        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo halo-quarz" />
+        <circle cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot dot-quarz" />
+      `;
     });
   } else if (_expandedBranch === 'zentry') {
+    const startPt = bottomCenterOf(zentryEl);
     stage.querySelectorAll('#rhizome-children-zentry .zentry-group-pill').forEach(pill => {
-      const pt = centerOf(pill);
-      const dy = (pt.y - zentryPt.y) * 0.52;
-      html += `<path d="M ${zentryPt.x} ${zentryPt.y} C ${zentryPt.x} ${zentryPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" class="rhizome-vein vein-zentry-sub is-highlighted" />`;
+      const pt = topCenterOf(pill);
+      const dy = Math.max(24, (pt.y - startPt.y) * 0.52);
+      html += `<path d="M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" class="rhizome-vein vein-zentry-sub is-highlighted" />`;
+      dotsHtml += `
+        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo halo-zentry" />
+        <circle cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot dot-zentry" />
+      `;
     });
   }
 
   group.innerHTML = html;
+  if (dotsGroup) dotsGroup.innerHTML = dotsHtml;
 }
 
 export function resetRhizomeState() {

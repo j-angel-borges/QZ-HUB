@@ -7050,7 +7050,11 @@ taskForm.addEventListener('submit', (e) => {
 // Initial Load
 checkOAuthCallback();
 buildDocTree();
-handleRouting();
+try {
+  handleRouting();
+} finally {
+  document.documentElement.classList.add('qz-app-ready');
+}
 
 
 // ==============================================================================

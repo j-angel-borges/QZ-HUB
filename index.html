@@ -21,6 +21,22 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Pacifico&display=swap"
     rel="stylesheet">
   <title>QZ-Hub</title>
+  <style id="qz-boot-guard">
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(115deg, #ffffff 0%, #f9f8f3 46%, #f6f3fe 56%, #eef4fa 100%);
+    }
+    html:not(.qz-app-ready) #app {
+      opacity: 0;
+      visibility: hidden;
+    }
+    html.qz-app-ready #app {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 140ms ease-out;
+    }
+  </style>
 </head>
 
 <body>
@@ -120,7 +136,7 @@
     </aside>
 
     <!-- Main Workspace -->
-    <main class="workspace">
+    <main class="workspace minimal-view full-width-view rhizome-home-active">
       <!-- Persistent Navigation Bar (Top Bar on Tablet, Bottom Dock on Smartphone) -->
       <div class="mobile-header-bar">
         <span class="mobile-app-title">QZ-Hub</span>
@@ -225,7 +241,7 @@
       <button id="sidebar-toggle" class="sidebar-toggle-btn" title="Contraer/Desplegar Barra Lateral">☰</button>
 
       <!-- Banner and Icon Area -->
-      <div class="workspace-banner" id="page-banner">
+      <div class="workspace-banner" id="page-banner" style="display: none;">
         <div class="banner-gradient"></div>
         <svg id="circuit-svg-banner" viewBox="0 0 1200 200" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.6;">
           <path d="M0,100 L180,100 L230,40 L480,40 L540,140 L780,140 L840,60 L1200,60" fill="none" stroke="#c2be9f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -236,13 +252,13 @@
         </svg>
       </div>
 
-      <div class="workspace-header">
+      <div class="workspace-header" style="display: none;">
         <div class="page-icon-wrapper" id="page-icon">📋</div>
         <h1 class="page-title" id="page-title">Tablero Backlog</h1>
       </div>
 
       <!-- Notion Property Table -->
-      <div class="properties-container" id="properties-block">
+      <div class="properties-container" id="properties-block" style="display: none;">
         <div class="property-row">
           <span class="property-label">📈 Progreso Global</span>
           <div class="property-value progress-bar-container">

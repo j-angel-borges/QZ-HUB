@@ -37,6 +37,7 @@ Todas las rutas son libres de espacios para garantizar compatibilidad POSIX/CLI:
 1. **Prohibición de `read_file` en Imágenes Binarias:** Jamás uses la herramienta `read_file` sobre archivos `.png`, `.jpg` o `.webp` en AGY CLI (causa terminación fatal del agente). Usa siempre `ops/scripts/audit_forensic_vision.py` o scripts de Python (`PIL`) vía `run_command`.
 2. **Protocolo `Zero-Cutout`:** Prohibido recortar, quitar fondo o aplicar máscaras alfa a los PNGs de stock en `public/assets/products/`. Se inyectan íntegros con su fondo blanco de estudio (`RGB 255,255,255`).
 3. **Verificación de Software:** Todo cambio en `src/` debe pasar `npx vite build` con `Exit Code 0` antes de escribir el Walkthrough.
+4. **Estándar UI — Alineación Central de Tarjetas:** Toda creación de tarjetas o secciones en `QZ-HUB` (mapa rizomático y vistas internas) DEBE cumplir alineación central simétrica (`display: flex; flex-wrap: wrap; justify-content: center;`), prohibiendo filas huérfanas alineadas a la izquierda. Ver regla completa en `.agents/rules/01-ui-card-alignment.md`.
 
 ---
 
