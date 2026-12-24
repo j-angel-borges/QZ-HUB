@@ -6,6 +6,7 @@
 let _expandedBranch = null; // null | 'quarz' | 'zentry'
 let _expandedZentryGroup = null; // null | 'recursos' | 'gestion' | 'mesa'
 let _rhizomeResizeObserver = null;
+let _rhizomeIntroPlayed = false;
 
 const RHIZOME_DATA = {
   quarz: {
@@ -123,9 +124,13 @@ export function renderRhizomeHome(container, options = {}) {
   const isFocused = _expandedBranch !== null;
   const isQuarzOpen = _expandedBranch === 'quarz';
   const isZentryOpen = _expandedBranch === 'zentry';
+  const shouldPlayIntro = !isPopup && !isFocused && !_rhizomeIntroPlayed;
+  if (shouldPlayIntro) {
+    _rhizomeIntroPlayed = true;
+  }
 
   container.innerHTML = `
-    <section class="rhizome-stage ${isPopup ? 'is-popup-mode' : ''} ${isFocused ? 'has-focus' : ''} ${isQuarzOpen ? 'focus-quarz' : ''} ${isZentryOpen ? 'focus-zentry' : ''}" id="rhizome-stage">
+    <section class="rhizome-stage ${isPopup ? 'is-popup-mode' : ''} ${shouldPlayIntro ? 'is-intro-boot' : ''} ${isFocused ? 'has-focus' : ''} ${isQuarzOpen ? 'focus-quarz' : ''} ${isZentryOpen ? 'focus-zentry' : ''}" id="rhizome-stage">
       <!-- Ambient Dual-Brand Background Aura -->
       <div class="rhizome-ambient-bg" aria-hidden="true">
         <div class="rhizome-aura-quarz"></div>
@@ -170,6 +175,9 @@ export function renderRhizomeHome(container, options = {}) {
         <!-- LEFT CONSTELLATION: QUARZ (Architectural / Editorial Gold) -->
         <div class="rhizome-branch rhizome-branch-quarz ${isQuarzOpen ? 'is-expanded' : ''} ${isZentryOpen ? 'is-dimmed' : ''}" id="rhizome-branch-quarz">
           <button type="button" class="rhizome-brand-node node-quarz ${isQuarzOpen ? 'is-active' : ''}" id="node-brand-quarz" aria-expanded="${isQuarzOpen}">
+            <svg class="brand-card-trace-svg trace-quarz" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="97" height="97" rx="14" ry="14" pathLength="1" class="brand-card-trace-rect" />
+            </svg>
             <div class="node-quarz-corner-tl"></div>
             <div class="node-quarz-corner-br"></div>
             <div class="brand-node-minimal-row">
@@ -208,6 +216,9 @@ export function renderRhizomeHome(container, options = {}) {
         <!-- RIGHT CONSTELLATION: ZENTRY (Organic Liquid Glass) -->
         <div class="rhizome-branch rhizome-branch-zentry ${isZentryOpen ? 'is-expanded' : ''} ${isQuarzOpen ? 'is-dimmed' : ''}" id="rhizome-branch-zentry">
           <button type="button" class="rhizome-brand-node node-zentry ${isZentryOpen ? 'is-active' : ''}" id="node-brand-zentry" aria-expanded="${isZentryOpen}">
+            <svg class="brand-card-trace-svg trace-zentry" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="97" height="97" rx="14" ry="14" pathLength="1" class="brand-card-trace-rect" />
+            </svg>
             <div class="node-zentry-aurora-glow" aria-hidden="true"></div>
             <div class="brand-node-minimal-row">
               <div class="brand-logo-frame frame-zentry">
@@ -265,6 +276,13 @@ export function renderRhizomeHome(container, options = {}) {
 
   attachRhizomeEvents(container, options, onClosePopup);
   requestAnimationFrame(() => drawRhizomeConnections(container));
+  if (shouldPlayIntro) {
+    window.setTimeout(() => {
+      const stageEl = container.querySelector('#rhizome-stage');
+      if (stageEl) stageEl.classList.remove('is-intro-boot');
+      drawRhizomeConnections(container);
+    }, 1850);
+  }
   if (_expandedBranch !== null) {
     setTimeout(() => drawRhizomeConnections(container), 520);
   }
@@ -446,10 +464,10 @@ function drawRhizomeConnections(scopeEl) {
 
   if (_expandedBranch === null) {
     html = `
-      <path d="${makeCurve(rootPt, quarzPt)}" class="rhizome-vein vein-quarz" />
-      <path d="${makeCurve(rootPt, quarzPt)}" class="rhizome-vein-pulse pulse-quarz" />
-      <path d="${makeCurve(rootPt, zentryPt)}" class="rhizome-vein vein-zentry" />
-      <path d="${makeCurve(rootPt, zentryPt)}" class="rhizome-vein-pulse pulse-zentry" />
+      <path d="${makeCurve(rootPt, quarzPt)}" pathLength="1" class="rhizome-vein vein-quarz is-intro-vein" />
+      <path d="${makeCurve(rootPt, quarzPt)}" class="rhizome-vein-pulse pulse-quarz is-intro-pulse" />
+      <path d="${makeCurve(rootPt, zentryPt)}" pathLength="1" class="rhizome-vein vein-zentry is-intro-vein" />
+      <path d="${makeCurve(rootPt, zentryPt)}" class="rhizome-vein-pulse pulse-zentry is-intro-pulse" />
     `;
   } else if (_expandedBranch === 'quarz') {
     const startPt = bottomCenterOf(quarzEl);
