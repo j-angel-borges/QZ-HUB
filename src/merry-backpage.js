@@ -14,45 +14,24 @@ const MERRY_CARDS_CONFIG = [
     displayName: 'Ricfel',
     signature: 'Ricfel Olaizola',
     brand: 'Vitality Core',
-    baseImg: '/assets/merry/ricfel.jpg',
-    logoImg: '/assets/merry/logo_vitality.jpg', // Logo oficial Vitality
-    side: 'right',
-    scrimType: 'vitality_ricfel',
-    accentColor: '#FFD600',
-    greeting: '¡Feliz\nNavidad!',
-    nombre: 'Querida Familia,',
-    recuerdo: 'Que esta Navidad esté llena de salud, amor y momentos inolvidables junto a tu familia.',
-    extra: 'Vitality Core'
+    frameImg: '/assets/merry/ricfel-cuadro.jpg',
+    toolUrl: '#herramientas'
   },
   {
     id: 'samira',
     displayName: 'Samira',
     signature: 'Samira Borges',
     brand: 'Vitality Core',
-    baseImg: '/assets/merry/samira.jpg',
-    logoImg: '/assets/merry/logo_vitality.jpg', // Logo oficial Vitality
-    side: 'right',
-    scrimType: 'vitality_samira',
-    accentColor: '#FFD600',
-    greeting: '¡Feliz\nNavidad!',
-    nombre: 'Querida Familia,',
-    recuerdo: 'Que esta Navidad esté llena de salud, amor y momentos inolvidables junto a tu familia.',
-    extra: 'Vitality Core'
+    frameImg: '/assets/merry/samira-cuadro.jpg',
+    toolUrl: '#herramientas'
   },
   {
     id: 'jose_antonio',
     displayName: 'José Antonio',
     signature: 'José Antonio',
     brand: 'Papi Ranking',
-    baseImg: '/assets/merry/jose_antonio.jpg',
-    logoImg: null, // Sin logo en Papi Ranking (regla explícita)
-    side: 'right',
-    scrimType: 'papi_ranking',
-    accentColor: '#4ADE80',
-    greeting: '¡Feliz\nNavidad!',
-    nombre: 'Querido Amigo,',
-    recuerdo: 'Que esta Navidad esté llena de salud, amor y momentos inolvidables junto a tu familia.',
-    extra: 'Papi Ranking'
+    frameImg: '/assets/merry/jose_antonio-cuadro.png',
+    toolUrl: '#herramientas'
   }
 ];
 
@@ -638,16 +617,15 @@ export async function mountMerryBackpage({ onExit } = {}) {
   const lightboxCard = root.querySelector('#merry-lightbox-card');
   const lightboxImg = root.querySelector('#merry-lightbox-img');
 
-  // Pre-renderizar en segundo plano las 3 postales con Montserrat mientras ocurre la Escena 1
+  // Precargar las 3 imágenes oficiales de los cuadros mientras ocurre la Escena 1
   const postalsReadyPromise = Promise.all(
     MERRY_CARDS_CONFIG.map(async (card) => {
       try {
-        const dataUrl = await renderComposedPostalDataUrl(card);
-        return { card, dataUrl };
+        await loadImage(card.frameImg);
       } catch (err) {
-        console.warn('[Merry] Fallback a imagen base para', card.id, err);
-        return { card, dataUrl: card.baseImg };
+        console.warn('[Merry] No se pudo precargar', card.frameImg, err);
       }
+      return { card, dataUrl: card.frameImg };
     })
   );
 
@@ -728,16 +706,32 @@ export async function mountMerryBackpage({ onExit } = {}) {
 
   // ── INTERACCIÓN DE LOS 3 CUADROS (CRISTAL ROTO -> 1.5s -> EXPANDE) ───────
   let busyCardId = null;
+  let activeLightboxCard = null;
 
-  function openLightbox(dataUrl, altText) {
-    lightboxImg.src = dataUrl;
-    lightboxImg.alt = altText;
+  function openLightbox(entry) {
+    activeLightboxCard = entry.card;
+    lightboxImg.src = entry.dataUrl;
+    lightboxImg.alt = `Postal de ${entry.card.displayName}`;
     lightboxOverlay.classList.add('is-open');
   }
 
   function closeLightbox() {
     lightboxOverlay.classList.remove('is-open');
+    activeLightboxCard = null;
     busyCardId = null;
+  }
+
+  function navigateToCardTool(card) {
+    const target = (card && card.toolUrl) ? card.toolUrl : '#herramientas';
+    unmountMerryBackpage();
+    if (/^https?:\/\//i.test(target)) {
+      window.location.href = target;
+      return;
+    }
+    if (window.location.pathname.toLowerCase().includes('/merry')) {
+      window.history.replaceState({}, '', '/');
+    }
+    window.location.hash = target;
   }
 
   lightboxOverlay.addEventListener('click', (e) => {
@@ -749,6 +743,9 @@ export async function mountMerryBackpage({ onExit } = {}) {
 
   lightboxCard.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (activeLightboxCard) {
+      navigateToCardTool(activeLightboxCard);
+    }
   });
 
   const onKeyDown = (e) => {
@@ -770,9 +767,9 @@ export async function mountMerryBackpage({ onExit } = {}) {
       const handleFrameClick = () => {
         if (busyCardId) return;
 
-        // Si el cristal ya fue roto antes, vuelve a expandir directamente (o si quieres ver el crack la primera vez)
+        // Si el cristal ya fue roto antes, vuelve a expandir directamente
         if (frameEl.classList.contains('is-shattered')) {
-          openLightbox(entry.dataUrl, `Postal de ${entry.card.displayName}`);
+          openLightbox(entry);
           return;
         }
 
@@ -791,7 +788,7 @@ export async function mountMerryBackpage({ onExit } = {}) {
 
         // 2. Exactamente 1.5s después de romperse el cristal: se expande la imagen al centro con fondo borroso
         addMerryTimer(() => {
-          openLightbox(entry.dataUrl, `Postal de ${entry.card.displayName}`);
+          openLightbox(entry);
         }, 1500);
       };
 
