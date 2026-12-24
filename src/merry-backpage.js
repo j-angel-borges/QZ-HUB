@@ -1,7 +1,7 @@
 // ============================================================================
 // QZ-HUB — BACKPAGE /merry
 // 1. Fondo blanco -> 2s -> cae SVG Regalo 3D (2 rebotes) -> salta cada 1.5s
-// 2. Clic regalo -> giro 3D + tiras caen + caja abre 3D + zoom hacia adentro
+// 2. Clic regalo -> giro 3D + tiras caen + caja se abre y desarma (piezas salen y desaparecen) -> fondo blanco
 // 3. Página en blanco -> 1.5s -> textura de pared + 3 cuadros SVG caen a la vez
 //    con rebote (Ricfel, Samira y José Antonio) con capa de cristal encima
 // 4. Clic en un cuadro -> rompe cristal -> 1.5s -> expande imagen centrada
@@ -348,8 +348,10 @@ function buildGift3DSvg() {
       <!-- Destello dorado interior (emerge al abrirse en 3D) -->
       <circle class="merry-gift-inner-glow" cx="150" cy="145" r="78" fill="url(#giftInnerBurst)" />
 
-      <!-- Interior oscuro profundo visible al abrirse -->
-      <polygon points="150,104 240,142 150,182 60,142" fill="#3D0910" />
+      <!-- Interior oscuro profundo visible al abrirse (también sale y desaparece al desarmarse) -->
+      <g class="gift-inner-base">
+        <polygon points="150,104 240,142 150,182 60,142" fill="#3D0910" />
+      </g>
 
       <!-- Pared Izquierda 3D de la caja -->
       <g class="gift-wall-left">
@@ -490,33 +492,12 @@ function buildFrameCardHtml(card, imgDataUrl) {
             <polygon points="240,28 292,28 28,312 28,262" fill="rgba(255,255,255,0.13)" />
             <rect x="28" y="28" width="344" height="344" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.5" />
           </g>
-
-          <!-- Red de Grietas SVG al romperse el cristal -->
-          <g class="merry-glass-cracks" clip-path="url(#artClip_${safeId})" stroke="rgba(255,255,255,0.92)" stroke-linecap="round" fill="none">
-            <circle cx="200" cy="196" r="10" fill="rgba(255,255,255,0.55)" stroke="none" />
-            <path d="M200 196 L112 96 L48 40" stroke-width="2.2" />
-            <path d="M200 196 L216 94 L250 28" stroke-width="2" />
-            <path d="M200 196 L310 112 L372 78" stroke-width="2.3" />
-            <path d="M200 196 L332 214 L372 246" stroke-width="1.9" />
-            <path d="M200 196 L282 308 L344 372" stroke-width="2.2" />
-            <path d="M200 196 L186 312 L162 372" stroke-width="2" />
-            <path d="M200 196 L94 282 L28 336" stroke-width="2.1" />
-            <path d="M200 196 L78 188 L28 164" stroke-width="1.8" />
-            <!-- Anillos concéntricos de fractura -->
-            <path d="M155 144 L208 134 L258 152 L272 204 L244 252 L192 260 L144 236 L136 190 Z" stroke-width="1.4" opacity="0.85" />
-            <path d="M112 96 L216 94 L310 112 L332 214 L282 308 L186 312 L94 282 L78 188 Z" stroke-width="1.15" opacity="0.7" />
-          </g>
         </svg>
 
         <!-- Fragmentos de cristal que estallan y caen -->
         <div class="merry-glass-shards-layer" aria-hidden="true">
           ${shardsHtml}
         </div>
-      </div>
-
-      <div class="merry-frame-plaque">
-        <span class="merry-plaque-name">${card.displayName}</span>
-        <span class="merry-plaque-brand">${card.brand}</span>
       </div>
     </div>
   `;
@@ -542,9 +523,6 @@ export async function mountMerryBackpage({ onExit } = {}) {
         ${buildGift3DSvg()}
       </div>
     </section>
-
-    <!-- Flash blanco del zoom hacia adentro -->
-    <div class="merry-zoom-whiteout" id="merry-zoom-whiteout" aria-hidden="true"></div>
 
     <!-- ESCENA 2: PARED + 3 CUADROS -->
     <section class="merry-stage-gallery" id="merry-stage-gallery" aria-label="Galería de cuadros navideños">
@@ -574,7 +552,6 @@ export async function mountMerryBackpage({ onExit } = {}) {
   const exitBtn = root.querySelector('#merry-exit-btn');
   const stageGift = root.querySelector('#merry-stage-gift');
   const giftTrigger = root.querySelector('#merry-gift-trigger');
-  const whiteout = root.querySelector('#merry-zoom-whiteout');
   const stageGallery = root.querySelector('#merry-stage-gallery');
   const framesGrid = root.querySelector('#merry-frames-grid');
   const lightboxOverlay = root.querySelector('#merry-lightbox-overlay');
@@ -634,12 +611,8 @@ export async function mountMerryBackpage({ onExit } = {}) {
     stageGift.classList.remove('is-dropped', 'is-idle');
     stageGift.classList.add('is-opening');
 
-    // Al completar giro (0.85s) + apertura tiras/caja + zoom hacia adentro (~2.05s): flash a blanco puro
-    addMerryTimer(() => {
-      whiteout.classList.add('is-active');
-    }, 1820);
-
-    // Transición limpia a la siguiente página (en blanco)
+    // Al completar giro (0.85s) + apertura + desarmado y salida/desaparición de cada pieza (~2.0s),
+    // ya queda el fondo blanco puro naturalmente sin zoom ni whiteout.
     addMerryTimer(async () => {
       const renderedCards = await postalsReadyPromise;
       framesGrid.innerHTML = renderedCards
@@ -649,14 +622,9 @@ export async function mountMerryBackpage({ onExit } = {}) {
       stageGift.classList.add('is-hidden');
       stageGallery.classList.add('is-active');
 
-      // Quitar el whiteout dejando la página en blanco puro durante 1.5s exactos
-      requestAnimationFrame(() => {
-        whiteout.classList.remove('is-active');
-      });
-
       bindFramesInteractions(renderedCards);
 
-      // 1.5s después: transiciona de blanco a textura de pared Y caen los 3 cuadros al mismo tiempo con rebote
+      // 1.5s en blanco puro -> transiciona a textura de pared Y caen los 3 cuadros al mismo tiempo con rebote
       addMerryTimer(() => {
         stageGallery.classList.add('is-wall-revealed');
 
@@ -667,7 +635,7 @@ export async function mountMerryBackpage({ onExit } = {}) {
           });
         }, 1150);
       }, 1500);
-    }, 2220);
+    }, 2050);
   };
 
   giftTrigger.addEventListener('click', triggerGiftOpen);
