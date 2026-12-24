@@ -485,48 +485,56 @@
   opacity: 0.48;
 }
 
-/* Lazo SVG superior en cada cuadro (se desamarra smooth después de romperse el cristal) */
+/* Lazo y cintas envolviendo el medio del cuadro (se desamarran smooth sin cortes tras romperse el cristal) */
 .merry-frame-bow-svg {
   position: absolute;
-  top: -26px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 136px;
-  height: auto;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 6;
   pointer-events: none;
   overflow: visible;
   filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.24));
-  transition: opacity 0.25s ease;
 }
 
 .merry-frame-item.is-shattered .merry-frame-bow-svg {
   opacity: 0;
+  visibility: hidden;
 }
 
 .merry-frame-item.is-shattering .frame-bow-tail-left {
-  transform-origin: 84px 46px;
-  animation: merryFrameBowTailLeft 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+  transform-origin: 192px 206px;
+  animation: merryFrameBowTailLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.26s forwards;
 }
 
 .merry-frame-item.is-shattering .frame-bow-tail-right {
-  transform-origin: 96px 46px;
-  animation: merryFrameBowTailRight 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+  transform-origin: 208px 206px;
+  animation: merryFrameBowTailRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.26s forwards;
 }
 
 .merry-frame-item.is-shattering .frame-bow-loop-left {
-  transform-origin: 88px 44px;
-  animation: merryFrameBowLoopLeft 0.86s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+  transform-origin: 196px 202px;
+  animation: merryFrameBowLoopLeft 0.76s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
 }
 
 .merry-frame-item.is-shattering .frame-bow-loop-right {
-  transform-origin: 92px 44px;
-  animation: merryFrameBowLoopRight 0.86s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+  transform-origin: 204px 202px;
+  animation: merryFrameBowLoopRight 0.76s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
 }
 
 .merry-frame-item.is-shattering .frame-bow-knot {
-  transform-origin: 90px 43px;
-  animation: merryFrameBowKnot 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
+  transform-origin: 200px 200px;
+  animation: merryFrameBowKnot 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+}
+
+.merry-frame-item.is-shattering .frame-wrap-ribbon-h {
+  transform-origin: 200px 200px;
+  animation: merryFrameRibbonHExit 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
+}
+
+.merry-frame-item.is-shattering .frame-wrap-ribbon-v {
+  transform-origin: 200px 200px;
+  animation: merryFrameRibbonVExit 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
 }
 
 /* SVG completo del marco + imagen + capa de cristal + grietas */
@@ -927,6 +935,16 @@
   0% { opacity: 1; transform: translate(0, 0) scale(1); }
   45% { opacity: 1; transform: translate(0, -16px) scale(1.1); }
   100% { opacity: 0; transform: translate(0, -44px) scale(0.55); }
+}
+
+@keyframes merryFrameRibbonHExit {
+  0% { opacity: 1; transform: scaleX(1) translateY(0); }
+  100% { opacity: 0; transform: scaleX(1.16) translateY(22px); }
+}
+
+@keyframes merryFrameRibbonVExit {
+  0% { opacity: 1; transform: scaleY(1) translateY(0); }
+  100% { opacity: 0; transform: scaleY(1.12) translateY(34px); }
 }
 
 @keyframes merryShardFall {

@@ -629,7 +629,7 @@ function buildGift3DSvg() {
 
 function buildFrameBowSvg(safeId) {
   return `
-    <svg class="merry-frame-bow-svg" viewBox="0 0 180 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg class="merry-frame-bow-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <linearGradient id="fbGold_${safeId}" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#FFF7CC" />
@@ -647,37 +647,57 @@ function buildFrameBowSvg(safeId) {
         </linearGradient>
       </defs>
 
-      <!-- Cola izquierda -->
-      <g class="frame-bow-tail-left">
-        <path d="M84 44 C64 52, 42 66, 28 84 L39 82 L44 89 C57 74, 72 60, 88 51 Z" fill="url(#fbGoldDark_${safeId})" stroke="#9A6906" stroke-width="0.9" />
-        <path d="M82 47 C64 55, 46 68, 36 81" stroke="url(#fbRed_${safeId})" stroke-width="1.15" stroke-linecap="round" />
+      <!-- Cinta horizontal envolviendo el cuadro de lado a lado -->
+      <g class="frame-wrap-ribbon-h">
+        <rect x="0" y="185" width="400" height="30" fill="url(#fbGold_${safeId})" />
+        <rect x="0" y="185" width="400" height="5" fill="rgba(255,255,255,0.38)" />
+        <rect x="0" y="211" width="400" height="4" fill="rgba(120,75,0,0.28)" />
+        <line x1="0" y1="189" x2="400" y2="189" stroke="url(#fbRed_${safeId})" stroke-width="1.6" />
+        <line x1="0" y1="211" x2="400" y2="211" stroke="url(#fbRed_${safeId})" stroke-width="1.6" />
       </g>
 
-      <!-- Cola derecha -->
-      <g class="frame-bow-tail-right">
-        <path d="M96 44 C116 52, 138 66, 152 84 L141 82 L136 89 C123 74, 108 60, 92 51 Z" fill="url(#fbGold_${safeId})" stroke="#A97409" stroke-width="0.9" />
-        <path d="M98 47 C116 55, 134 68, 144 81" stroke="url(#fbRed_${safeId})" stroke-width="1.15" stroke-linecap="round" />
+      <!-- Cinta vertical envolviendo el cuadro de arriba a abajo -->
+      <g class="frame-wrap-ribbon-v">
+        <rect x="185" y="0" width="30" height="400" fill="url(#fbGoldDark_${safeId})" />
+        <rect x="188" y="0" width="8" height="400" fill="rgba(255,255,255,0.28)" />
+        <line x1="189" y1="0" x2="189" y2="400" stroke="url(#fbRed_${safeId})" stroke-width="1.6" />
+        <line x1="211" y1="0" x2="211" y2="400" stroke="url(#fbRed_${safeId})" stroke-width="1.6" />
       </g>
 
-      <!-- Lazo izquierdo -->
-      <g class="frame-bow-loop-left">
-        <path d="M88 42 C64 6, 22 10, 28 40 C33 58, 66 56, 88 47 Z" fill="url(#fbGold_${safeId})" stroke="#B67F0C" stroke-width="1.2" />
-        <path d="M82 42 C64 19, 40 24, 43 38 C46 47, 65 48, 82 44 Z" fill="#A56F07" opacity="0.45" />
-        <path d="M84 40 C64 12, 31 16, 35 39 C38 51, 64 51, 84 45" fill="none" stroke="url(#fbRed_${safeId})" stroke-width="1.1" opacity="0.9" />
-      </g>
+      <!-- Gran moño central tapando el medio del cuadro -->
+      <g class="frame-bow-center-group">
+        <!-- Cola izquierda -->
+        <g class="frame-bow-tail-left">
+          <path d="M192 204 C162 216, 130 238, 110 264 L126 261 L133 272 C152 248, 174 228, 198 214 Z" fill="url(#fbGoldDark_${safeId})" stroke="#9A6906" stroke-width="1.2" />
+          <path d="M188 208 C162 220, 136 240, 121 260" stroke="url(#fbRed_${safeId})" stroke-width="1.5" stroke-linecap="round" />
+        </g>
 
-      <!-- Lazo derecho -->
-      <g class="frame-bow-loop-right">
-        <path d="M92 42 C116 6, 158 10, 152 40 C147 58, 114 56, 92 47 Z" fill="url(#fbGold_${safeId})" stroke="#B67F0C" stroke-width="1.2" />
-        <path d="M98 42 C116 19, 140 24, 137 38 C134 47, 115 48, 98 44 Z" fill="#9E6A06" opacity="0.42" />
-        <path d="M96 40 C116 12, 149 16, 145 39 C142 51, 116 51, 96 45" fill="none" stroke="url(#fbRed_${safeId})" stroke-width="1.1" opacity="0.9" />
-      </g>
+        <!-- Cola derecha -->
+        <g class="frame-bow-tail-right">
+          <path d="M208 204 C238 216, 270 238, 290 264 L274 261 L267 272 C248 248, 226 228, 202 214 Z" fill="url(#fbGold_${safeId})" stroke="#A97409" stroke-width="1.2" />
+          <path d="M212 208 C238 220, 264 240, 279 260" stroke="url(#fbRed_${safeId})" stroke-width="1.5" stroke-linecap="round" />
+        </g>
 
-      <!-- Nudo central -->
-      <g class="frame-bow-knot">
-        <ellipse cx="90" cy="43" rx="12" ry="10" fill="url(#fbGold_${safeId})" stroke="#A97409" stroke-width="1.2" />
-        <ellipse cx="90" cy="43" rx="9" ry="7" fill="none" stroke="url(#fbRed_${safeId})" stroke-width="0.95" opacity="0.85" />
-        <ellipse cx="87" cy="39" rx="4.5" ry="2.8" fill="rgba(255,255,255,0.72)" />
+        <!-- Lazo izquierdo -->
+        <g class="frame-bow-loop-left">
+          <path d="M196 198 C160 144, 98 150, 108 196 C115 224, 164 220, 196 206 Z" fill="url(#fbGold_${safeId})" stroke="#B67F0C" stroke-width="1.5" />
+          <path d="M188 198 C160 164, 124 170, 129 193 C133 206, 162 208, 188 202 Z" fill="#A56F07" opacity="0.46" />
+          <path d="M191 195 C160 154, 111 160, 117 194 C122 212, 160 212, 191 203" fill="none" stroke="url(#fbRed_${safeId})" stroke-width="1.4" opacity="0.92" />
+        </g>
+
+        <!-- Lazo derecho -->
+        <g class="frame-bow-loop-right">
+          <path d="M204 198 C240 144, 302 150, 292 196 C285 224, 236 220, 204 206 Z" fill="url(#fbGold_${safeId})" stroke="#B67F0C" stroke-width="1.5" />
+          <path d="M212 198 C240 164, 276 170, 271 193 C267 206, 238 208, 212 202 Z" fill="#9E6A06" opacity="0.42" />
+          <path d="M209 195 C240 154, 289 160, 283 194 C278 212, 240 212, 209 203" fill="none" stroke="url(#fbRed_${safeId})" stroke-width="1.4" opacity="0.92" />
+        </g>
+
+        <!-- Nudo central -->
+        <g class="frame-bow-knot">
+          <ellipse cx="200" cy="200" rx="18" ry="15" fill="url(#fbGold_${safeId})" stroke="#A97409" stroke-width="1.5" />
+          <ellipse cx="200" cy="200" rx="13.5" ry="10.5" fill="none" stroke="url(#fbRed_${safeId})" stroke-width="1.2" opacity="0.88" />
+          <ellipse cx="195" cy="194" rx="6.5" ry="4" fill="rgba(255,255,255,0.74)" />
+        </g>
       </g>
     </svg>
   `;
@@ -1041,7 +1061,7 @@ export async function mountMerryBackpage({ onExit } = {}) {
         addMerryTimer(() => {
           frameEl.classList.remove('is-shattering');
           frameEl.classList.add('is-shattered');
-        }, 1250);
+        }, 1420);
 
         // 2. Exactamente 1.5s después de romperse el cristal: se expande la imagen al centro con fondo borroso
         addMerryTimer(() => {
