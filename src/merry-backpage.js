@@ -311,32 +311,57 @@ async function renderComposedPostalDataUrl(card) {
 
 function buildGift3DSvg() {
   return `
-    <svg class="merry-gift-svg" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Regalo 3D interactivo">
+    <svg class="merry-gift-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Regalo 3D interactivo">
       <defs>
-        <!-- Caras volumétricas 3D de la caja (carmesí navideño editorial + reflejo satinado) -->
-        <linearGradient id="giftLeftFace" x1="48" y1="120" x2="150" y2="255" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#D72638" />
-          <stop offset="55%" stop-color="#AE1629" />
-          <stop offset="100%" stop-color="#830D1C" />
+        <!-- Empaque Plateado Metálico 3D (caras con volumen y brillo satinado) -->
+        <linearGradient id="giftSilverLeft" x1="50" y1="125" x2="160" y2="275" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E2E8F0" />
+          <stop offset="48%" stop-color="#CBD5E1" />
+          <stop offset="82%" stop-color="#94A3B8" />
+          <stop offset="100%" stop-color="#7B8798" />
         </linearGradient>
-        <linearGradient id="giftRightFace" x1="150" y1="120" x2="252" y2="255" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F23B4E" />
-          <stop offset="60%" stop-color="#C91D30" />
-          <stop offset="100%" stop-color="#9A1223" />
+        <linearGradient id="giftSilverRight" x1="160" y1="125" x2="270" y2="275" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F8FAFC" />
+          <stop offset="42%" stop-color="#E2E8F0" />
+          <stop offset="80%" stop-color="#B8C4D4" />
+          <stop offset="100%" stop-color="#94A3B8" />
         </linearGradient>
-        <linearGradient id="giftTopFace" x1="150" y1="68" x2="150" y2="156" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FF5A6B" />
-          <stop offset="100%" stop-color="#D92338" />
+        <linearGradient id="giftSilverTop" x1="160" y1="64" x2="160" y2="166" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="52%" stop-color="#EEF2F7" />
+          <stop offset="100%" stop-color="#CBD5E1" />
         </linearGradient>
+        <linearGradient id="giftSilverRimLeft" x1="46" y1="114" x2="160" y2="184" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#CBD5E1" />
+          <stop offset="100%" stop-color="#8B98AA" />
+        </linearGradient>
+        <linearGradient id="giftSilverRimRight" x1="160" y1="114" x2="274" y2="184" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F1F5F9" />
+          <stop offset="100%" stop-color="#AAB6C6" />
+        </linearGradient>
+        <linearGradient id="giftMetallicSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
+          <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.08" />
+          <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+        </linearGradient>
+
+        <!-- Detalles Dorados de Lujo -->
         <linearGradient id="giftGoldRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FFF2B2" />
-          <stop offset="35%" stop-color="#F5C84B" />
-          <stop offset="70%" stop-color="#D49B1A" />
-          <stop offset="100%" stop-color="#FFE68A" />
+          <stop offset="0%" stop-color="#FFF7CC" />
+          <stop offset="30%" stop-color="#F5C84B" />
+          <stop offset="68%" stop-color="#D49B1A" />
+          <stop offset="100%" stop-color="#FFE893" />
         </linearGradient>
         <linearGradient id="giftGoldDark" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#E2AE2B" />
-          <stop offset="100%" stop-color="#9F6C07" />
+          <stop offset="0%" stop-color="#E6B432" />
+          <stop offset="55%" stop-color="#B9820B" />
+          <stop offset="100%" stop-color="#8F6104" />
+        </linearGradient>
+        <linearGradient id="giftRedPinstripe" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#EF4444" />
+          <stop offset="50%" stop-color="#C81E2E" />
+          <stop offset="100%" stop-color="#991B1B" />
         </linearGradient>
         <radialGradient id="giftInnerBurst" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
@@ -346,72 +371,127 @@ function buildGift3DSvg() {
       </defs>
 
       <!-- Destello dorado interior (emerge al abrirse en 3D) -->
-      <circle class="merry-gift-inner-glow" cx="150" cy="145" r="78" fill="url(#giftInnerBurst)" />
+      <circle class="merry-gift-inner-glow" cx="160" cy="152" r="84" fill="url(#giftInnerBurst)" />
 
-      <!-- Interior oscuro profundo visible al abrirse (también sale y desaparece al desarmarse) -->
+      <!-- Interior oscuro profundo visible al abrirse (sale y desaparece al desarmarse) -->
       <g class="gift-inner-base">
-        <polygon points="150,104 240,142 150,182 60,142" fill="#3D0910" />
+        <polygon points="160,108 256,148 160,190 64,148" fill="#1E293B" />
+        <polygon points="160,114 246,148 160,183 74,148" fill="#0F172A" />
+        <polygon points="160,108 256,148 160,190 64,148" fill="none" stroke="url(#giftGoldRibbon)" stroke-width="1.2" opacity="0.65" />
       </g>
 
-      <!-- Pared Izquierda 3D de la caja -->
+      <!-- Pared Izquierda 3D de la caja (Plateado + líneas delgadas rojas y doradas) -->
       <g class="gift-wall-left">
-        <polygon points="56,134 150,174 150,256 56,214" fill="url(#giftLeftFace)" />
-        <!-- Brillo de arista -->
-        <polygon points="56,134 62,137 62,217 56,214" fill="rgba(255,255,255,0.16)" />
+        <polygon points="58,140 160,184 160,274 58,228" fill="url(#giftSilverLeft)" />
+        <!-- Reflejo satinado diagonal -->
+        <polygon points="58,140 160,184 160,274 58,228" fill="url(#giftMetallicSheen)" opacity="0.55" />
+        <!-- Sombra de contacto bajo la tapa -->
+        <polygon points="58,140 160,184 160,196 58,151" fill="rgba(15, 23, 42, 0.16)" />
+        <!-- Brillo de arista izquierda -->
+        <polygon points="58,140 64,143 64,231 58,228" fill="rgba(255,255,255,0.45)" />
+        <!-- Filos finos decorativos (línea delgada roja + ribete dorado) -->
+        <line x1="65" y1="147" x2="65" y2="225" stroke="url(#giftRedPinstripe)" stroke-width="1.2" opacity="0.88" />
+        <line x1="62" y1="224" x2="156" y2="266" stroke="url(#giftRedPinstripe)" stroke-width="1.2" opacity="0.85" />
+        <line x1="62" y1="221" x2="156" y2="263" stroke="url(#giftGoldRibbon)" stroke-width="0.9" opacity="0.75" />
       </g>
 
-      <!-- Pared Derecha 3D de la caja -->
+      <!-- Pared Derecha 3D de la caja (Plateado + líneas delgadas rojas y doradas) -->
       <g class="gift-wall-right">
-        <polygon points="244,134 150,174 150,256 244,214" fill="url(#giftRightFace)" />
-        <!-- Línea de vértice frontal -->
-        <line x1="150" y1="174" x2="150" y2="256" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+        <polygon points="262,140 160,184 160,274 262,228" fill="url(#giftSilverRight)" />
+        <!-- Reflejo satinado -->
+        <polygon points="262,140 160,184 160,274 262,228" fill="url(#giftMetallicSheen)" opacity="0.45" />
+        <!-- Sombra de contacto bajo la tapa -->
+        <polygon points="262,140 160,184 160,196 262,151" fill="rgba(15, 23, 42, 0.12)" />
+        <!-- Línea de vértice frontal brillante -->
+        <line x1="160" y1="184" x2="160" y2="274" stroke="rgba(255,255,255,0.75)" stroke-width="1.8" />
+        <!-- Filos finos decorativos (línea delgada roja + ribete dorado) -->
+        <line x1="255" y1="147" x2="255" y2="225" stroke="url(#giftRedPinstripe)" stroke-width="1.2" opacity="0.88" />
+        <line x1="258" y1="224" x2="164" y2="266" stroke="url(#giftRedPinstripe)" stroke-width="1.2" opacity="0.85" />
+        <line x1="258" y1="221" x2="164" y2="263" stroke="url(#giftGoldRibbon)" stroke-width="0.9" opacity="0.75" />
       </g>
 
-      <!-- Tira / Cinta lateral izquierda (se suelta y cae al abrir) -->
+      <!-- Tira / Cinta lateral izquierda (Dorada con líneas delgadas rojas en los bordes) -->
       <g class="gift-ribbon-strip-left">
-        <polygon points="92,149 114,158 114,240 92,230" fill="url(#giftGoldDark)" />
-        <polygon points="96,151 104,154 104,235 96,232" fill="rgba(255,255,255,0.28)" />
+        <polygon points="97,157 121,167 121,256 97,245" fill="url(#giftGoldDark)" />
+        <polygon points="102,159 110,162 110,251 102,247" fill="rgba(255,255,255,0.34)" />
+        <line x1="99" y1="158" x2="99" y2="246" stroke="url(#giftRedPinstripe)" stroke-width="1.4" />
+        <line x1="119" y1="166" x2="119" y2="255" stroke="url(#giftRedPinstripe)" stroke-width="1.4" />
       </g>
 
-      <!-- Tira / Cinta lateral derecha (se suelta y cae al abrir) -->
+      <!-- Tira / Cinta lateral derecha (Dorada con líneas delgadas rojas en los bordes) -->
       <g class="gift-ribbon-strip-right">
-        <polygon points="186,158 208,149 208,230 186,240" fill="url(#giftGoldRibbon)" />
-        <polygon points="196,154 203,151 203,232 196,235" fill="rgba(255,255,255,0.34)" />
+        <polygon points="199,167 223,157 223,245 199,256" fill="url(#giftGoldRibbon)" />
+        <polygon points="210,162 218,159 218,247 210,251" fill="rgba(255,255,255,0.4)" />
+        <line x1="201" y1="166" x2="201" y2="255" stroke="url(#giftRedPinstripe)" stroke-width="1.4" />
+        <line x1="221" y1="158" x2="221" y2="246" stroke="url(#giftRedPinstripe)" stroke-width="1.4" />
       </g>
 
-      <!-- Tapa 3D de la caja (se levanta y abre en 3D) -->
+      <!-- Tapa 3D de la caja (Plateado metálico + cinta cruzada dorada + pinstripes rojos) -->
       <g class="gift-lid-group">
         <!-- Borde izquierdo de la tapa -->
-        <polygon points="48,112 150,156 150,178 48,134" fill="#9E1222" />
+        <polygon points="48,116 160,164 160,188 48,140" fill="url(#giftSilverRimLeft)" />
         <!-- Borde derecho de la tapa -->
-        <polygon points="252,112 150,156 150,178 252,134" fill="#C81E32" />
-        <!-- Cara superior de la tapa -->
-        <polygon points="150,68 252,112 150,156 48,112" fill="url(#giftTopFace)" />
-        <!-- Cinta cruzada sobre la tapa (diagonal izq-der) -->
-        <polygon points="88,95 110,85 212,129 190,139" fill="url(#giftGoldRibbon)" />
-        <polygon points="190,85 212,95 110,139 88,129" fill="url(#giftGoldRibbon)" />
+        <polygon points="272,116 160,164 160,188 272,140" fill="url(#giftSilverRimRight)" />
+        <!-- Cara superior plateada de la tapa -->
+        <polygon points="160,68 272,116 160,164 48,116" fill="url(#giftSilverTop)" />
+        <polygon points="160,68 272,116 160,164 48,116" fill="url(#giftMetallicSheen)" opacity="0.6" />
+        <!-- Filo rojo fino perimetral en la tapa -->
+        <polygon points="160,74 261,116 160,158 59,116" fill="none" stroke="url(#giftRedPinstripe)" stroke-width="1.15" opacity="0.78" />
+        <!-- Cinta cruzada dorada sobre la tapa -->
+        <polygon points="92,97 116,87 228,135 204,145" fill="url(#giftGoldRibbon)" />
+        <polygon points="204,87 228,97 116,145 92,135" fill="url(#giftGoldRibbon)" />
+        <!-- Líneas delgadas rojas sobre las cintas de la tapa -->
+        <line x1="96" y1="96" x2="208" y2="144" stroke="url(#giftRedPinstripe)" stroke-width="1.25" />
+        <line x1="112" y1="89" x2="224" y2="137" stroke="url(#giftRedPinstripe)" stroke-width="1.25" />
+        <line x1="208" y1="89" x2="96" y2="137" stroke="url(#giftRedPinstripe)" stroke-width="1.25" />
+        <line x1="224" y1="96" x2="112" y2="144" stroke="url(#giftRedPinstripe)" stroke-width="1.25" />
         <!-- Extensiones de cinta en los bordes de la tapa -->
-        <polygon points="88,129 110,139 110,161 88,151" fill="url(#giftGoldDark)" />
-        <polygon points="190,139 212,129 212,151 190,161" fill="url(#giftGoldRibbon)" />
+        <polygon points="92,135 116,145 116,169 92,159" fill="url(#giftGoldDark)" />
+        <line x1="94" y1="136" x2="94" y2="160" stroke="url(#giftRedPinstripe)" stroke-width="1.25" />
+        <line x1="114" y1="144" x2="114" y2="168" stroke="url(#giftRedPinstripe)" stroke-width="1.25" />
+        <polygon points="204,145 228,135 228,159 204,169" fill="url(#giftGoldRibbon)" />
+        <line x1="206" y1="144" x2="206" y2="168" stroke="url(#giftRedPinstripe)" stroke-width="1.25" />
+        <line x1="226" y1="136" x2="226" y2="160" stroke="url(#giftRedPinstripe)" stroke-width="1.25" />
         <!-- Brillo especular superior -->
-        <polygon points="150,68 252,112 150,156 48,112" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+        <polygon points="160,68 272,116 160,164 48,116" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" />
+        <line x1="48" y1="140" x2="160" y2="188" stroke="rgba(15,23,42,0.14)" stroke-width="1" />
+        <line x1="272" y1="140" x2="160" y2="188" stroke="rgba(15,23,42,0.1)" stroke-width="1" />
       </g>
 
-      <!-- Moño 3D superior -->
+      <!-- Moño 3D superior articulado (se desamarra pieza por pieza al abrir) -->
       <g class="gift-bow-top">
-        <!-- Cola izquierda del moño -->
-        <path d="M142 104 C118 112, 92 126, 78 140 L94 142 C108 130, 128 118, 145 111 Z" fill="url(#giftGoldDark)" />
-        <!-- Cola derecha del moño -->
-        <path d="M158 104 C182 112, 208 126, 222 140 L206 142 C192 130, 172 118, 155 111 Z" fill="url(#giftGoldRibbon)" />
-        <!-- Lazo izquierdo 3D -->
-        <path d="M148 102 C122 66, 80 68, 86 98 C90 116, 124 114, 148 106 Z" fill="url(#giftGoldRibbon)" stroke="#B67F0C" stroke-width="1.5" />
-        <path d="M142 102 C122 78, 96 82, 100 96 C103 105, 124 106, 142 104 Z" fill="#B57E09" opacity="0.45" />
-        <!-- Lazo derecho 3D -->
-        <path d="M152 102 C178 66, 220 68, 214 98 C210 116, 176 114, 152 106 Z" fill="url(#giftGoldRibbon)" stroke="#B67F0C" stroke-width="1.5" />
-        <path d="M158 102 C178 78, 204 82, 200 96 C197 105, 176 106, 158 104 Z" fill="#9E6A06" opacity="0.4" />
+        <!-- Cola izquierda del moño (corte golondrina + hilo rojo) -->
+        <g class="gift-bow-tail-left">
+          <path d="M152 108 C126 116, 98 131, 80 147 L93 146 L98 153 C114 139, 134 125, 155 116 Z" fill="url(#giftGoldDark)" stroke="#9A6906" stroke-width="1" />
+          <path d="M150 111 C126 119, 102 133, 88 145" stroke="url(#giftRedPinstripe)" stroke-width="1.25" stroke-linecap="round" />
+        </g>
+
+        <!-- Cola derecha del moño (corte golondrina + hilo rojo) -->
+        <g class="gift-bow-tail-right">
+          <path d="M168 108 C194 116, 222 131, 240 147 L227 146 L222 153 C206 139, 186 125, 165 116 Z" fill="url(#giftGoldRibbon)" stroke="#A97409" stroke-width="1" />
+          <path d="M170 111 C194 119, 218 133, 232 145" stroke="url(#giftRedPinstripe)" stroke-width="1.25" stroke-linecap="round" />
+        </g>
+
+        <!-- Lazo izquierdo 3D con pliegue y borde rojo fino -->
+        <g class="gift-bow-loop-left">
+          <path d="M158 106 C128 62, 78 65, 86 101 C91 122, 130 120, 158 111 Z" fill="url(#giftGoldRibbon)" stroke="#B67F0C" stroke-width="1.4" />
+          <path d="M151 106 C128 77, 98 82, 103 99 C106 110, 130 111, 151 108 Z" fill="#A56F07" opacity="0.46" />
+          <path d="M154 104 C128 69, 88 73, 93 100 C97 115, 128 115, 154 109" fill="none" stroke="url(#giftRedPinstripe)" stroke-width="1.2" opacity="0.9" />
+        </g>
+
+        <!-- Lazo derecho 3D con pliegue y borde rojo fino -->
+        <g class="gift-bow-loop-right">
+          <path d="M162 106 C192 62, 242 65, 234 101 C229 122, 190 120, 162 111 Z" fill="url(#giftGoldRibbon)" stroke="#B67F0C" stroke-width="1.4" />
+          <path d="M169 106 C192 77, 222 82, 217 99 C214 110, 190 111, 169 108 Z" fill="#9E6A06" opacity="0.42" />
+          <path d="M166 104 C192 69, 232 73, 227 100 C223 115, 192 115, 166 109" fill="none" stroke="url(#giftRedPinstripe)" stroke-width="1.2" opacity="0.9" />
+        </g>
+
         <!-- Nudo central volumétrico -->
-        <ellipse cx="150" cy="103" rx="13" ry="11" fill="url(#giftGoldRibbon)" stroke="#A97409" stroke-width="1.5" />
-        <ellipse cx="147" cy="99" rx="5" ry="3.5" fill="rgba(255,255,255,0.65)" />
+        <g class="gift-bow-knot">
+          <ellipse cx="160" cy="107" rx="15" ry="12.5" fill="url(#giftGoldRibbon)" stroke="#A97409" stroke-width="1.4" />
+          <ellipse cx="160" cy="107" rx="11.5" ry="9" fill="none" stroke="url(#giftRedPinstripe)" stroke-width="1" opacity="0.85" />
+          <ellipse cx="156" cy="102" rx="5.5" ry="3.5" fill="rgba(255,255,255,0.72)" />
+        </g>
       </g>
     </svg>
   `;

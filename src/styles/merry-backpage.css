@@ -73,11 +73,11 @@
 /* Sombra elíptica en el suelo */
 .merry-gift-floor-shadow {
   position: absolute;
-  width: 210px;
-  height: 36px;
+  width: min(62vw, 330px);
+  height: 48px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0.08) 55%, rgba(15, 23, 42, 0) 75%);
-  transform: translateY(122px) scale(0.1);
+  transform: translateY(188px) scale(0.1);
   opacity: 0;
   pointer-events: none;
 }
@@ -88,7 +88,7 @@
 
 .merry-stage-gift.is-idle .merry-gift-floor-shadow {
   opacity: 1;
-  transform: translateY(122px) scale(1);
+  transform: translateY(188px) scale(1);
   animation: merryShadowHop 1.5s ease-in-out infinite;
 }
 
@@ -97,11 +97,11 @@
   transition: opacity 0.4s ease;
 }
 
-/* Contenedor principal del regalo */
+/* Contenedor principal del regalo (protagónico y grande) */
 .merry-gift-scene {
   position: relative;
-  width: 280px;
-  height: 280px;
+  width: min(82vw, 450px);
+  height: min(82vw, 450px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -127,14 +127,14 @@
 }
 
 .merry-stage-gift.is-idle .merry-gift-scene:hover .merry-gift-svg {
-  filter: drop-shadow(0 24px 36px rgba(180, 35, 50, 0.26));
+  filter: drop-shadow(0 28px 44px rgba(148, 163, 184, 0.45));
 }
 
 .merry-gift-svg {
-  width: 260px;
-  height: 260px;
+  width: min(78vw, 425px);
+  height: min(78vw, 425px);
   overflow: visible;
-  filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.16));
+  filter: drop-shadow(0 22px 34px rgba(15, 23, 42, 0.18));
   transition: filter 0.25s ease;
   transform-style: preserve-3d;
 }
@@ -142,11 +142,11 @@
 /* Destello interior dorado que aparece al abrirse la caja */
 .merry-gift-inner-glow {
   opacity: 0;
-  transform-origin: 150px 145px;
+  transform-origin: 160px 152px;
   transform: scale(0.2);
 }
 
-/* Animación completa al hacer clic: giro 3D -> tiras caen -> caja se abre y desarma saliendo cada pieza */
+/* Animación completa al hacer clic: giro 3D -> lazo se desamarra -> tiras caen -> caja se abre y desarma */
 .merry-stage-gift.is-opening .merry-gift-scene {
   opacity: 1;
   pointer-events: none;
@@ -154,37 +154,58 @@
 }
 
 .merry-stage-gift.is-opening .gift-ribbon-strip-left {
-  transform-origin: 105px 150px;
-  animation: merryStripFallLeft 0.7s cubic-bezier(0.45, 0.05, 0.85, 0.45) 0.55s forwards;
+  transform-origin: 109px 160px;
+  animation: merryStripFallLeft 0.7s cubic-bezier(0.45, 0.05, 0.85, 0.45) 0.58s forwards;
 }
 
 .merry-stage-gift.is-opening .gift-ribbon-strip-right {
-  transform-origin: 195px 150px;
-  animation: merryStripFallRight 0.7s cubic-bezier(0.45, 0.05, 0.85, 0.45) 0.55s forwards;
+  transform-origin: 211px 160px;
+  animation: merryStripFallRight 0.7s cubic-bezier(0.45, 0.05, 0.85, 0.45) 0.58s forwards;
 }
 
-.merry-stage-gift.is-opening .gift-bow-top {
-  transform-origin: 150px 92px;
-  animation: merryBowPopOff 0.75s cubic-bezier(0.25, 0.8, 0.35, 1) 0.5s forwards;
+/* Desamarrado articulado del lazo (colas halan -> lazos se aflojan y abren -> nudo se suelta) */
+.merry-stage-gift.is-opening .gift-bow-tail-left {
+  transform-origin: 152px 110px;
+  animation: merryBowTailUntieLeft 0.68s cubic-bezier(0.25, 0.8, 0.35, 1) 0.42s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-bow-tail-right {
+  transform-origin: 168px 110px;
+  animation: merryBowTailUntieRight 0.68s cubic-bezier(0.25, 0.8, 0.35, 1) 0.42s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-bow-loop-left {
+  transform-origin: 158px 108px;
+  animation: merryBowLoopUntieLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-bow-loop-right {
+  transform-origin: 162px 108px;
+  animation: merryBowLoopUntieRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+}
+
+.merry-stage-gift.is-opening .gift-bow-knot {
+  transform-origin: 160px 107px;
+  animation: merryBowKnotRelease 0.56s cubic-bezier(0.25, 0.8, 0.35, 1) 0.54s forwards;
 }
 
 .merry-stage-gift.is-opening .gift-lid-group {
-  transform-origin: 150px 115px;
+  transform-origin: 160px 118px;
   animation: merryLidOpen3D 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
 }
 
 .merry-stage-gift.is-opening .gift-wall-left {
-  transform-origin: 150px 235px;
+  transform-origin: 160px 250px;
   animation: merryWallDisassembleLeft 1.15s cubic-bezier(0.32, 0.08, 0.24, 1) 0.85s forwards;
 }
 
 .merry-stage-gift.is-opening .gift-wall-right {
-  transform-origin: 150px 235px;
+  transform-origin: 160px 250px;
   animation: merryWallDisassembleRight 1.15s cubic-bezier(0.32, 0.08, 0.24, 1) 0.85s forwards;
 }
 
 .merry-stage-gift.is-opening .gift-inner-base {
-  transform-origin: 150px 143px;
+  transform-origin: 160px 149px;
   animation: merryInnerBaseExit 0.82s cubic-bezier(0.4, 0, 0.2, 1) 1.12s forwards;
 }
 
@@ -489,12 +510,12 @@
 }
 
 @keyframes merryShadowDrop {
-  0% { opacity: 0; transform: translateY(122px) scale(0.18); }
-  42% { opacity: 1; transform: translateY(122px) scale(1.12); }
-  62% { opacity: 0.52; transform: translateY(122px) scale(0.76); }
-  78% { opacity: 0.96; transform: translateY(122px) scale(1.05); }
-  90% { opacity: 0.72; transform: translateY(122px) scale(0.88); }
-  100% { opacity: 1; transform: translateY(122px) scale(1); }
+  0% { opacity: 0; transform: translateY(188px) scale(0.18); }
+  42% { opacity: 1; transform: translateY(188px) scale(1.12); }
+  62% { opacity: 0.52; transform: translateY(188px) scale(0.76); }
+  78% { opacity: 0.96; transform: translateY(188px) scale(1.05); }
+  90% { opacity: 0.72; transform: translateY(188px) scale(0.88); }
+  100% { opacity: 1; transform: translateY(188px) scale(1); }
 }
 
 /* Salto alegre cada 1.5s */
@@ -516,19 +537,19 @@
 @keyframes merryShadowHop {
   0%, 58%, 100% {
     opacity: 1;
-    transform: translateY(122px) scale(1);
+    transform: translateY(188px) scale(1);
   }
   66% {
     opacity: 1;
-    transform: translateY(122px) scale(1.08);
+    transform: translateY(188px) scale(1.08);
   }
   78% {
     opacity: 0.56;
-    transform: translateY(122px) scale(0.78);
+    transform: translateY(188px) scale(0.78);
   }
   89% {
     opacity: 1;
-    transform: translateY(122px) scale(1.04);
+    transform: translateY(188px) scale(1.04);
   }
 }
 
@@ -558,10 +579,35 @@
   100% { opacity: 0; transform: translate(70px, 190px) rotate(75deg); }
 }
 
-@keyframes merryBowPopOff {
-  0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
-  45% { opacity: 1; transform: translate(0, -52px) scale(1.12) rotate(14deg); }
-  100% { opacity: 0; transform: translate(28px, -110px) scale(0.75) rotate(48deg); }
+/* Desamarrado real del lazo pieza por pieza */
+@keyframes merryBowTailUntieLeft {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  40% { opacity: 1; transform: translate(-28px, 14px) rotate(-18deg) scale(1.04); }
+  100% { opacity: 0; transform: translate(-92px, 56px) rotate(-46deg) scale(0.82); }
+}
+
+@keyframes merryBowTailUntieRight {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  40% { opacity: 1; transform: translate(28px, 14px) rotate(18deg) scale(1.04); }
+  100% { opacity: 0; transform: translate(92px, 56px) rotate(46deg) scale(0.82); }
+}
+
+@keyframes merryBowLoopUntieLeft {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  38% { opacity: 1; transform: translate(-18px, -16px) rotate(-22deg) scale(1.08, 0.86); }
+  100% { opacity: 0; transform: translate(-86px, -68px) rotate(-62deg) scale(0.7, 0.65); }
+}
+
+@keyframes merryBowLoopUntieRight {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  38% { opacity: 1; transform: translate(18px, -16px) rotate(22deg) scale(1.08, 0.86); }
+  100% { opacity: 0; transform: translate(86px, -68px) rotate(62deg) scale(0.7, 0.65); }
+}
+
+@keyframes merryBowKnotRelease {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  45% { opacity: 1; transform: translate(0, -24px) scale(1.12); }
+  100% { opacity: 0; transform: translate(0, -64px) scale(0.55); }
 }
 
 /* Tapa y caras se abren en 3D */
