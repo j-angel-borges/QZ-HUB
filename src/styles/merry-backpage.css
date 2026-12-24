@@ -70,9 +70,126 @@
   display: none;
 }
 
+/* Sala minimalista en perspectiva detrás del regalo (Chimenea izq + Árbol der) */
+.merry-room-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  perspective: 1100px;
+  overflow: hidden;
+}
+
+.merry-room-horizon {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 64%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0) 0%, rgba(148, 163, 184, 0.34) 22%, rgba(212, 155, 26, 0.28) 50%, rgba(148, 163, 184, 0.34) 78%, rgba(148, 163, 184, 0) 100%);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity 0.7s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.merry-room-prop {
+  position: absolute;
+  bottom: 24%;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.merry-room-fireplace {
+  left: clamp(2%, 7vw, 12%);
+  width: clamp(190px, 24vw, 320px);
+  transform: translate3d(-44px, 34px, -120px) rotateY(16deg) scale(0.9);
+  filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.1));
+}
+
+.merry-room-tree {
+  right: clamp(2%, 7vw, 12%);
+  width: clamp(180px, 23vw, 305px);
+  transform: translate3d(44px, 34px, -120px) rotateY(-16deg) scale(0.9);
+  filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.1));
+}
+
+.merry-room-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.merry-fp-flame {
+  transform-origin: 148px 294px;
+  animation: merryFlameFlicker 2.2s ease-in-out infinite;
+}
+
+.merry-fp-flame-inner {
+  transform-origin: 148px 294px;
+  animation: merryFlameFlicker 1.7s ease-in-out infinite reverse;
+}
+
+/* Entrada 0.5s después de situarse el regalo en el centro */
+.merry-stage-gift.is-room-entered .merry-room-horizon {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.merry-stage-gift.is-room-entered .merry-room-fireplace {
+  opacity: 0.92;
+  transform: translate3d(0, 0, -60px) rotateY(12deg) scale(1);
+}
+
+.merry-stage-gift.is-room-entered .merry-room-tree {
+  opacity: 0.92;
+  transform: translate3d(0, 0, -60px) rotateY(-12deg) scale(1);
+}
+
+/* Al abrir el regalo, la sala también se desvanece limpiamente dejando el fondo blanco puro */
+.merry-stage-gift.is-opening .merry-room-horizon {
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity 0.65s ease 0.35s, transform 0.65s ease 0.35s;
+}
+
+.merry-stage-gift.is-opening .merry-room-fireplace {
+  opacity: 0;
+  transform: translate3d(-72px, 18px, -140px) rotateY(22deg) scale(0.86);
+  transition: opacity 0.72s ease 0.35s, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s;
+}
+
+.merry-stage-gift.is-opening .merry-room-tree {
+  opacity: 0;
+  transform: translate3d(72px, 18px, -140px) rotateY(-22deg) scale(0.86);
+  transition: opacity 0.72s ease 0.35s, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s;
+}
+
+@keyframes merryFlameFlicker {
+  0%, 100% { transform: scale(1, 1); opacity: 0.92; }
+  50% { transform: scale(0.95, 1.07); opacity: 1; }
+}
+
+@media (max-width: 900px) {
+  .merry-room-prop {
+    bottom: 28%;
+  }
+  .merry-room-fireplace {
+    left: -18px;
+    width: clamp(135px, 34vw, 195px);
+  }
+  .merry-room-tree {
+    right: -18px;
+    width: clamp(130px, 33vw, 190px);
+  }
+}
+
 /* Sombra elíptica en el suelo */
 .merry-gift-floor-shadow {
   position: absolute;
+  z-index: 2;
   width: min(62vw, 330px);
   height: 48px;
   border-radius: 50%;
@@ -100,6 +217,7 @@
 /* Contenedor principal del regalo (protagónico y grande) */
 .merry-gift-scene {
   position: relative;
+  z-index: 3;
   width: min(82vw, 450px);
   height: min(82vw, 450px);
   display: flex;

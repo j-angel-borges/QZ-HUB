@@ -288,6 +288,157 @@ async function renderComposedPostalDataUrl(card) {
   return dataUrl;
 }
 
+function buildRoomFireplaceSvg() {
+  return `
+    <svg class="merry-room-svg merry-fireplace-svg" viewBox="0 0 320 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="fpSilverFront" x1="40" y1="70" x2="260" y2="330" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F8FAFC" />
+          <stop offset="55%" stop-color="#E2E8F0" />
+          <stop offset="100%" stop-color="#CBD5E1" />
+        </linearGradient>
+        <linearGradient id="fpSilverSide" x1="250" y1="80" x2="305" y2="330" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#CBD5E1" />
+          <stop offset="100%" stop-color="#94A3B8" />
+        </linearGradient>
+        <linearGradient id="fpMantelTop" x1="30" y1="84" x2="295" y2="112" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="100%" stop-color="#DCE4EE" />
+        </linearGradient>
+        <linearGradient id="fpGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFF5C0" />
+          <stop offset="50%" stop-color="#F5C84B" />
+          <stop offset="100%" stop-color="#C58B12" />
+        </linearGradient>
+        <linearGradient id="fpRed" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#EF4444" />
+          <stop offset="100%" stop-color="#B91C1C" />
+        </linearGradient>
+        <radialGradient id="fpFlameGlow" cx="50%" cy="68%" r="52%">
+          <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0.95" />
+          <stop offset="50%" stop-color="#F5C84B" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#EF4444" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Sombra arquitectónica de maqueta en el suelo -->
+      <ellipse cx="164" cy="336" rx="122" ry="14" fill="rgba(15, 23, 42, 0.1)" />
+
+      <!-- Conducto superior minimalista en perspectiva -->
+      <polygon points="82,16 226,16 226,102 82,102" fill="url(#fpSilverFront)" stroke="#CBD5E1" stroke-width="1" />
+      <polygon points="226,16 258,30 258,108 226,102" fill="url(#fpSilverSide)" />
+      <line x1="94" y1="16" x2="94" y2="96" stroke="url(#fpRed)" stroke-width="1.1" opacity="0.6" />
+      <line x1="214" y1="16" x2="214" y2="96" stroke="url(#fpGold)" stroke-width="1.2" opacity="0.8" />
+
+      <!-- Cuerpo principal de la chimenea (perspectiva maqueta 3D) -->
+      <polygon points="44,114 252,114 252,328 44,328" fill="url(#fpSilverFront)" stroke="#CBD5E1" stroke-width="1.2" />
+      <polygon points="252,114 286,128 286,320 252,328" fill="url(#fpSilverSide)" />
+
+      <!-- Repisa superior (Mantel) -->
+      <polygon points="30,98 264,98 298,112 64,112" fill="url(#fpMantelTop)" stroke="rgba(255,255,255,0.9)" stroke-width="1" />
+      <polygon points="30,98 264,98 264,116 30,116" fill="#E2E8F0" />
+      <polygon points="264,98 298,112 298,128 264,116" fill="#94A3B8" />
+      <!-- Ribete dorado + línea delgada roja en la repisa -->
+      <line x1="34" y1="113" x2="260" y2="113" stroke="url(#fpGold)" stroke-width="2" />
+      <line x1="34" y1="108" x2="260" y2="108" stroke="url(#fpRed)" stroke-width="1.1" opacity="0.85" />
+
+      <!-- Marco interior y boca de la chimenea -->
+      <rect x="86" y="166" width="124" height="162" rx="4" fill="#1E293B" />
+      <rect x="94" y="174" width="108" height="154" rx="2" fill="#0F172A" />
+      <rect x="82" y="162" width="132" height="166" rx="5" fill="none" stroke="url(#fpGold)" stroke-width="1.6" />
+      <rect x="76" y="156" width="144" height="172" rx="6" fill="none" stroke="url(#fpRed)" stroke-width="1" opacity="0.72" />
+
+      <!-- Fuego geométrico minimalista dorado/rojo -->
+      <circle cx="148" cy="272" r="46" fill="url(#fpFlameGlow)" />
+      <path class="merry-fp-flame" d="M148 232 C164 252, 174 268, 168 292 C164 306, 132 306, 128 292 C122 268, 132 252, 148 232 Z" fill="url(#fpGold)" />
+      <path class="merry-fp-flame-inner" d="M148 252 C158 266, 162 278, 158 294 C154 302, 142 302, 138 294 C134 278, 138 266, 148 252 Z" fill="url(#fpRed)" opacity="0.82" />
+      <!-- Base de leños geométricos -->
+      <rect x="116" y="298" width="64" height="8" rx="4" fill="#64748B" />
+      <rect x="124" y="293" width="48" height="6" rx="3" fill="#94A3B8" />
+
+      <!-- Base/Zócalo inferior -->
+      <polygon points="34,324 262,324 294,316 286,326 262,336 34,336" fill="#CBD5E1" />
+      <line x1="36" y1="326" x2="260" y2="326" stroke="url(#fpGold)" stroke-width="1.3" />
+    </svg>
+  `;
+}
+
+function buildRoomTreeSvg() {
+  return `
+    <svg class="merry-room-svg merry-tree-svg" viewBox="0 0 300 380" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="treeSilverLeft" x1="50" y1="60" x2="150" y2="330" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F8FAFC" />
+          <stop offset="55%" stop-color="#DCE4EE" />
+          <stop offset="100%" stop-color="#B0BECE" />
+        </linearGradient>
+        <linearGradient id="treeSilverRight" x1="150" y1="60" x2="255" y2="330" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E2E8F0" />
+          <stop offset="55%" stop-color="#B8C4D4" />
+          <stop offset="100%" stop-color="#8896A8" />
+        </linearGradient>
+        <linearGradient id="treeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFF7CC" />
+          <stop offset="48%" stop-color="#F5C84B" />
+          <stop offset="100%" stop-color="#C58B12" />
+        </linearGradient>
+        <linearGradient id="treeRed" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#EF4444" />
+          <stop offset="100%" stop-color="#B91C1C" />
+        </linearGradient>
+      </defs>
+
+      <!-- Sombra de maqueta -->
+      <ellipse cx="150" cy="354" rx="102" ry="13" fill="rgba(15, 23, 42, 0.1)" />
+
+      <!-- Base / Tronco arquitectónico dorado-plateado -->
+      <polygon points="134,308 150,314 150,352 134,346" fill="#94A3B8" />
+      <polygon points="166,308 150,314 150,352 166,346" fill="#64748B" />
+      <ellipse cx="150" cy="350" rx="34" ry="8" fill="#E2E8F0" stroke="url(#treeGold)" stroke-width="1.4" />
+
+      <!-- Nivel 3 (Base del árbol - facetado 3D plateado) -->
+      <polygon points="150,188 46,310 150,326" fill="url(#treeSilverLeft)" />
+      <polygon points="150,188 254,310 150,326" fill="url(#treeSilverRight)" />
+      <polyline points="52,306 150,322 248,306" fill="none" stroke="url(#treeGold)" stroke-width="1.8" />
+      <polyline points="58,300 150,315 242,300" fill="none" stroke="url(#treeRed)" stroke-width="1.15" opacity="0.85" />
+
+      <!-- Nivel 2 (Medio) -->
+      <polygon points="150,118 68,232 150,248" fill="url(#treeSilverLeft)" />
+      <polygon points="150,118 232,232 150,248" fill="url(#treeSilverRight)" />
+      <polyline points="74,228 150,244 226,228" fill="none" stroke="url(#treeGold)" stroke-width="1.7" />
+      <polyline points="80,222 150,237 220,222" fill="none" stroke="url(#treeRed)" stroke-width="1.15" opacity="0.85" />
+
+      <!-- Nivel 1 (Superior) -->
+      <polygon points="150,54 92,158 150,172" fill="url(#treeSilverLeft)" />
+      <polygon points="150,54 208,158 150,172" fill="url(#treeSilverRight)" />
+      <polyline points="98,154 150,168 202,154" fill="none" stroke="url(#treeGold)" stroke-width="1.6" />
+      <polyline points="103,148 150,161 197,148" fill="none" stroke="url(#treeRed)" stroke-width="1.1" opacity="0.85" />
+
+      <!-- Arista central brillante -->
+      <line x1="150" y1="54" x2="150" y2="326" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" />
+
+      <!-- Esferas minimalistas doradas y rojas -->
+      <circle cx="122" cy="142" r="4.5" fill="url(#treeGold)" />
+      <circle cx="176" cy="134" r="3.8" fill="url(#treeRed)" />
+      <circle cx="110" cy="216" r="5" fill="url(#treeRed)" />
+      <circle cx="186" cy="206" r="5.5" fill="url(#treeGold)" />
+      <circle cx="136" cy="202" r="4" fill="url(#treeGold)" />
+      <circle cx="96" cy="288" r="5.5" fill="url(#treeGold)" />
+      <circle cx="168" cy="278" r="4.8" fill="url(#treeRed)" />
+      <circle cx="204" cy="292" r="5.2" fill="url(#treeGold)" />
+
+      <!-- Estrella dorada en la punta -->
+      <polygon
+        points="150,18 155,34 172,34 158,44 163,60 150,50 137,60 142,44 128,34 145,34"
+        fill="url(#treeGold)"
+        stroke="#C58B12"
+        stroke-width="1"
+      />
+      <circle cx="150" cy="40" r="3" fill="#FFFFFF" opacity="0.8" />
+    </svg>
+  `;
+}
+
 function buildGift3DSvg() {
   return `
     <svg class="merry-gift-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Regalo 3D interactivo">
@@ -575,8 +726,18 @@ export async function mountMerryBackpage({ onExit } = {}) {
       ← QZ-Hub
     </button>
 
-    <!-- ESCENA 1: REGALO 3D -->
+    <!-- ESCENA 1: SALA MINIMALISTA EN PERSPECTIVA + REGALO 3D -->
     <section class="merry-stage-gift" id="merry-stage-gift" aria-label="Regalo interactivo">
+      <div class="merry-room-backdrop" aria-hidden="true">
+        <div class="merry-room-horizon"></div>
+        <div class="merry-room-prop merry-room-fireplace">
+          ${buildRoomFireplaceSvg()}
+        </div>
+        <div class="merry-room-prop merry-room-tree">
+          ${buildRoomTreeSvg()}
+        </div>
+      </div>
+
       <div class="merry-gift-floor-shadow" aria-hidden="true"></div>
       <div class="merry-gift-scene" id="merry-gift-trigger" role="button" tabindex="0" aria-label="Abrir regalo navideño">
         ${buildGift3DSvg()}
@@ -656,6 +817,13 @@ export async function mountMerryBackpage({ onExit } = {}) {
     if (!stageGift.classList.contains('is-opening')) {
       stageGift.classList.remove('is-dropped');
       stageGift.classList.add('is-idle');
+
+      // 0.5s después de situarse el regalo en el centro: entran chimenea y árbol en perspectiva
+      addMerryTimer(() => {
+        if (!stageGift.classList.contains('is-opening')) {
+          stageGift.classList.add('is-room-entered');
+        }
+      }, 500);
     }
   }, 3060);
 
