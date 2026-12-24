@@ -643,9 +643,10 @@ async function fetchPendingOutboxFromFirestore() {
   );
   const pendingCount = eligiblePendingItems.length;
   const firstPending = eligiblePendingItems[0];
+  const sanitizedMergedItems = sanitizeQueueAttachmentsForStorage(mergedItems);
 
   await chrome.storage.local.set({
-    outboxQueue: mergedItems,
+    outboxQueue: sanitizedMergedItems,
     activeCampaignName: firstPending?.campaignName || 'Sin campaña activa para este navegador',
     activeCampaignId: firstPending?.campaignId || ''
   });
@@ -654,29 +655,84 @@ async function fetchPendingOutboxFromFirestore() {
     await scheduleNextDispatchIfIdle();
   }
 
-  return mergedItems;
+  return sanitizedMergedItems;
 }
 
-// ─── Bóveda en Memoria para Adjuntos Pesados (Videos/PDFs) ───────────────────
-// Evita guardar strings base64 de 30MB+ dentro de `outboxQueue` en cada `chrome.storage.local.set`
-// o enviarlos de vuelta en cada PONG/STATUS_UPDATED a las pestañas web.
+// ─── Bóveda en Memoria para Adjuntos Pesados + On-Demand Pull (Temporadas) ──
+// Evita superar la cuota de 10 MB de chrome.storage.local cuando hay 100-500+ tarjetas únicas (~140 KB c/u)
+// o videos pesados, y recupera cada adjunto bajo demanda desde Firestore si el SW MV3 durmió.
 const attachmentVaultMemory = new Map();
+const MAX_INLINE_STORAGE_ATT_ITEMS = 5;
+const MAX_INLINE_STORAGE_TOTAL_BYTES = Math.floor(1.5 * 1024 * 1024); // 1.5 MB acumulados
 
-function stripHeavyAttachmentsForQueue(attachments = [], itemId = '') {
+function stripHeavyAttachmentsForQueue(attachments = [], itemId = '', options = {}) {
   if (!Array.isArray(attachments) || attachments.length === 0) return [];
-  const fullWithData = attachments.filter(a => a && a.dataUrl);
-  if (fullWithData.length > 0 && itemId) {
+  const forceMetadataOnly = Boolean(options.forceMetadataOnly);
+  const cacheInMemory = options.cacheInMemory !== false;
+  const fullWithData = attachments.filter(a => a && typeof a.dataUrl === 'string' && a.dataUrl.length > 20);
+  if (fullWithData.length > 0 && itemId && cacheInMemory) {
     attachmentVaultMemory.set(itemId, attachments);
   }
-  return attachments.map(a => ({
-    id: a.id || `att-${Date.now()}`,
-    name: a.name || 'archivo',
-    type: a.type || a.mimeType || 'application/octet-stream',
-    mimeType: a.mimeType || a.type || 'application/octet-stream',
-    size: Number(a.size) || 0,
-    // Solo conservar dataUrl inline en storage si es liviano (< 2 MB); los videos pesados viven en attachmentVaultMemory
-    dataUrl: a.dataUrl && String(a.dataUrl).length < 2 * 1024 * 1024 ? a.dataUrl : undefined
-  }));
+  return attachments
+    .map(a => {
+      if (!a) return null;
+      const rawDataUrl = typeof a.dataUrl === 'string' ? a.dataUrl : '';
+      const hasData = rawDataUrl.length > 20;
+      const hasCloud = Boolean(a.hasCloudDataUrl || hasData);
+      const keepInline =
+        !forceMetadataOnly &&
+        hasData &&
+        rawDataUrl.length < MAX_INLINE_STORAGE_TOTAL_BYTES;
+      const meta = {
+        id: a.id || `att-${Date.now()}`,
+        name: a.name || 'archivo',
+        type: a.type || a.mimeType || 'application/octet-stream',
+        mimeType: a.mimeType || a.type || 'application/octet-stream',
+        size: Number(a.size) || (hasData ? rawDataUrl.length : 0),
+        hasCloudDataUrl: hasCloud
+      };
+      if (keepInline) {
+        meta.dataUrl = rawDataUrl;
+      }
+      return meta;
+    })
+    .filter(Boolean);
+}
+
+function sanitizeQueueAttachmentsForStorage(queue = []) {
+  if (!Array.isArray(queue) || queue.length === 0) return [];
+  let itemsWithAttachments = 0;
+  let totalInlineBytes = 0;
+
+  for (const item of queue) {
+    if (!item) continue;
+    const atts = Array.isArray(item.attachments) ? item.attachments : [];
+    if (atts.length > 0 || item.hasCloudDataUrl) {
+      itemsWithAttachments += 1;
+      for (const a of atts) {
+        if (a && typeof a.dataUrl === 'string') {
+          totalInlineBytes += a.dataUrl.length;
+        }
+      }
+    }
+  }
+
+  const forceMetadataOnly =
+    itemsWithAttachments > MAX_INLINE_STORAGE_ATT_ITEMS ||
+    totalInlineBytes > MAX_INLINE_STORAGE_TOTAL_BYTES;
+
+  return queue.map(item => {
+    if (!item) return item;
+    const atts = Array.isArray(item.attachments) ? item.attachments : [];
+    if (atts.length === 0) return item;
+    const stripped = stripHeavyAttachmentsForQueue(atts, item.id, { forceMetadataOnly });
+    const hasCloud = Boolean(item.hasCloudDataUrl || stripped.some(a => a && a.hasCloudDataUrl));
+    return {
+      ...item,
+      attachments: stripped,
+      ...(hasCloud ? { hasCloudDataUrl: true } : {})
+    };
+  });
 }
 
 function getFullAttachmentsForItem(item) {
@@ -684,6 +740,50 @@ function getFullAttachmentsForItem(item) {
   const fromVault = attachmentVaultMemory.get(item.id);
   if (Array.isArray(fromVault) && fromVault.length > 0) return fromVault;
   return Array.isArray(item.attachments) ? item.attachments : [];
+}
+
+async function fetchSingleOutboxAttachmentsFromFirestore(itemId, projectId = 'zentryos') {
+  if (!itemId) return [];
+  const projectsToTry = projectId
+    ? [projectId, ...FIRESTORE_PROJECTS.filter(p => p !== projectId)]
+    : FIRESTORE_PROJECTS;
+
+  for (const proj of projectsToTry) {
+    try {
+      const url = `https://firestore.googleapis.com/v1/projects/${proj}/databases/(default)/documents/whatsapp_outbox/${encodeURIComponent(itemId)}`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const docJson = await res.json();
+      const parsed = parseFirestoreDoc(docJson);
+      if (!parsed) continue;
+      const rawAtts = Array.isArray(parsed.attachments) ? parsed.attachments : [];
+      const validAtts = rawAtts.filter(
+        a => a && typeof a.dataUrl === 'string' && a.dataUrl.length > 20
+      );
+      if (validAtts.length > 0) {
+        attachmentVaultMemory.set(itemId, validAtts);
+        return validAtts;
+      }
+      if (typeof parsed.imageDataUrl === 'string' && parsed.imageDataUrl.length > 20) {
+        const single = [
+          {
+            id: `cloud-${itemId}`,
+            name: parsed.imageName || 'tarjeta-temporada.jpg',
+            type: 'image/jpeg',
+            mimeType: 'image/jpeg',
+            size: parsed.imageDataUrl.length,
+            dataUrl: parsed.imageDataUrl,
+            hasCloudDataUrl: true
+          }
+        ];
+        attachmentVaultMemory.set(itemId, single);
+        return single;
+      }
+    } catch (err) {
+      console.warn(`[TickTool SW] Error descargando adjunto on-demand (${proj}) para ${itemId}:`, err);
+    }
+  }
+  return [];
 }
 
 async function createFirestoreOutboxDoc(item, projectId = 'zentryos') {
@@ -990,19 +1090,70 @@ async function processNextOutboxItem(forceAnyPending = false) {
       return { ok: false, reason: 'DAILY_LIMIT_REACHED' };
     }
 
-    // Asegurar texto 100% libre de marca de agua
-    const cleanMessage = stripAnyWatermark(nextItem.messageBody || nextItem.renderedMessage);
+    // Asegurar texto 100% libre de marca de agua (permitiendo renderedMessage === '' si hay adjunto o hasCloudDataUrl)
+    const rawCleanMessage = stripAnyWatermark(nextItem.messageBody || nextItem.renderedMessage);
+    const isCaptionless = Boolean(nextItem.captionless || !rawCleanMessage);
+    const cleanMessage = isCaptionless ? '' : rawCleanMessage;
     const cleanPhone = String(nextItem.phoneE164 || nextItem.phoneDisplay || nextItem.phone || '').replace(/\D/g, '');
     const contactName = nextItem.leadName || nextItem.contactName || '';
-    const attachments = getFullAttachmentsForItem(nextItem);
+    let attachments = getFullAttachmentsForItem(nextItem);
+    const hasAttachmentRef = Boolean(
+      nextItem.hasCloudDataUrl ||
+      (Array.isArray(attachments) && attachments.length > 0)
+    );
 
-    if ((!cleanPhone && !contactName) || (!cleanMessage && attachments.length === 0)) {
+    if ((!cleanPhone && !contactName) || (!cleanMessage && !hasAttachmentRef)) {
       await markLocalAndCloudStatus(nextItem.id, 'cancelled', {
         cancelReason: 'Teléfono/contacto o mensaje inválido'
       }, nextItem._projectId);
       await scheduleNextDispatchIfIdle(false);
       return { ok: false, reason: 'INVALID_ITEM' };
     }
+
+    // On-Demand Pull: si el ítem requiere adjunto pero no trae dataUrl en memoria/storage, descargar SOLO este doc
+    const needsCloudPull =
+      Boolean(nextItem.hasCloudDataUrl) ||
+      (Array.isArray(attachments) &&
+        attachments.length > 0 &&
+        attachments.some(att => att && (att.hasCloudDataUrl === true || !att.dataUrl)));
+
+    if (needsCloudPull) {
+      const alreadyHydrated =
+        Array.isArray(attachments) &&
+        attachments.length > 0 &&
+        attachments.every(att => att && typeof att.dataUrl === 'string' && att.dataUrl.length > 20);
+      if (!alreadyHydrated) {
+        const pulledAttachments = await fetchSingleOutboxAttachmentsFromFirestore(
+          nextItem.id,
+          nextItem._projectId || FIRESTORE_PROJECTS[0]
+        );
+        if (Array.isArray(pulledAttachments) && pulledAttachments.length > 0) {
+          attachments = pulledAttachments;
+        }
+      }
+    }
+
+    const hydratedAttachments = (Array.isArray(attachments) ? attachments : []).filter(
+      att => att && typeof att.dataUrl === 'string' && att.dataUrl.length > 20
+    );
+
+    if (hasAttachmentRef && hydratedAttachments.length === 0 && !cleanMessage) {
+      await markLocalAndCloudStatus(
+        nextItem.id,
+        'not_finished',
+        {
+          failedAt: new Date().toISOString(),
+          errorReason: 'CLOUD_ATTACHMENT_FETCH_FAILED',
+          failureReason: 'No se pudo descargar el adjunto desde Firestore para envío sin texto'
+        },
+        nextItem._projectId
+      );
+      attachmentVaultMemory.delete(nextItem.id);
+      await scheduleNextDispatchIfIdle(false);
+      return { ok: false, reason: 'CLOUD_ATTACHMENT_FETCH_FAILED' };
+    }
+
+    attachments = hydratedAttachments;
 
     // ─── COMPUERTA DUAL ESTRICTA (CRITERIO 1: NAVEGADOR + CRITERIO 2: NÚMERO WHATSAPP WEB) ───
     // Refrescar conexión e identidad real de WhatsApp Web antes de enviar cualquier mensaje.
@@ -1043,6 +1194,7 @@ async function processNextOutboxItem(forceAnyPending = false) {
       phone: cleanPhone,
       leadName: contactName,
       message: cleanMessage,
+      captionless: isCaptionless,
       attachments,
       mode: nextItem.mode || (cleanPhone ? 'PHONE_URL' : 'SEARCH_CONTACT_NAME'),
       projectId: nextItem._projectId || 'zentryos',
@@ -1054,7 +1206,7 @@ async function processNextOutboxItem(forceAnyPending = false) {
       startedAt: startedAtIso
     };
 
-    // Guardar solo versión ligera en storage para no saturar si hay video pesado
+    // Guardar solo versión ligera en storage para no saturar cuota de 10 MB
     await chrome.storage.local.set({
       inFlightDispatch: {
         ...inFlightPayload,
@@ -1063,7 +1215,9 @@ async function processNextOutboxItem(forceAnyPending = false) {
     });
 
     const sendUrl = cleanPhone
-      ? `https://web.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(cleanMessage)}`
+      ? isCaptionless
+        ? `https://web.whatsapp.com/send?phone=${cleanPhone}`
+        : `https://web.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(cleanMessage)}`
       : `https://web.whatsapp.com/`;
 
     if (!connected || !targetTab) {
@@ -1153,7 +1307,13 @@ async function logConversationEntryToFirestore(item, direction = 'outbound', ext
   const cleanPhone = String(item.phoneE164 || item.normalizedPhone || item.phoneDisplay || item.phone || '').replace(/\D/g, '');
   if (!cleanPhone) return;
   const tsMs = Number(meta.timestamp) > 0 ? Number(meta.timestamp) : Date.now();
-  const bodyText = String(extraText || item.renderedMessage || item.messageBody || '');
+  const hasMedia = Boolean(
+    meta.hasMedia ||
+    item.hasCloudDataUrl ||
+    (Array.isArray(item.attachments) && item.attachments.length > 0)
+  );
+  const rawBodyText = String(extraText || item.renderedMessage || item.messageBody || '').trim();
+  const bodyText = rawBodyText || (hasMedia ? '[Imagen Temporada]' : '');
   const dedupKey = meta.messageId
     ? `${cleanPhone}|${direction}|${meta.messageId}`
     : `${cleanPhone}|${direction}|${item.id || ''}|${bodyText.slice(0, 120)}|${Math.floor(tsMs / 60000)}`;
@@ -1172,7 +1332,7 @@ async function logConversationEntryToFirestore(item, direction = 'outbound', ext
     campaignName: { stringValue: String(item.campaignName || '') },
     senderAccountId: { stringValue: String(item.senderAccountId || '') },
     senderPhone: { stringValue: String(item.senderPhone || '') },
-    hasMedia: { booleanValue: Boolean(Array.isArray(item.attachments) && item.attachments.length > 0) }
+    hasMedia: { booleanValue: hasMedia }
   };
   try {
     const url = `https://firestore.googleapis.com/v1/projects/${proj}/databases/(default)/documents/whatsapp_conversations/${encodeURIComponent(docId)}`;
@@ -1880,6 +2040,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             mapById.set(inFlightId, existingById.get(inFlightId));
           }
 
+          let incomingAttItemsCount = 0;
+          let incomingAttTotalBytes = 0;
+          for (const item of incomingItems) {
+            if (!item) continue;
+            const atts = Array.isArray(item.attachments) ? item.attachments : [];
+            if (atts.length > 0 || item.hasCloudDataUrl) {
+              incomingAttItemsCount += 1;
+              for (const a of atts) {
+                if (a && typeof a.dataUrl === 'string') incomingAttTotalBytes += a.dataUrl.length;
+              }
+            }
+          }
+          const forceMetaOnlyPush =
+            incomingAttItemsCount > MAX_INLINE_STORAGE_ATT_ITEMS ||
+            incomingAttTotalBytes > MAX_INLINE_STORAGE_TOTAL_BYTES;
+
           for (const item of incomingItems) {
             if (item && item.id) {
               const existing = existingById.get(item.id) || {};
@@ -1887,7 +2063,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 Array.isArray(item.attachments) && item.attachments.length > 0
                   ? item.attachments
                   : existing.attachments || [];
-              const lightAtts = stripHeavyAttachmentsForQueue(rawAtts, item.id);
+              const lightAtts = stripHeavyAttachmentsForQueue(rawAtts, item.id, {
+                forceMetadataOnly: forceMetaOnlyPush
+              });
+              const cleanBody = stripAnyWatermark(item.messageBody || item.renderedMessage);
+              const itemHasCloud = Boolean(
+                item.hasCloudDataUrl || lightAtts.some(a => a && a.hasCloudDataUrl)
+              );
+              const itemCaptionless = Boolean(item.captionless || (!cleanBody && (lightAtts.length > 0 || itemHasCloud)));
               // Preservar estado 'dispatched'/'replied' si la extensión ya lo envió localmente
               const resolvedStatus =
                 existing.status === 'dispatched' || existing.status === 'replied'
@@ -1900,11 +2083,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 dispatchedAt: existing.dispatchedAt || item.dispatchedAt || null,
                 _projectId: item._projectId || 'zentryos',
                 attachments: lightAtts,
-                messageBody: stripAnyWatermark(item.messageBody || item.renderedMessage)
+                ...(itemHasCloud ? { hasCloudDataUrl: true } : {}),
+                ...(itemCaptionless ? { captionless: true } : {}),
+                messageBody: cleanBody,
+                renderedMessage: cleanBody
               });
             }
           }
-          const merged = Array.from(mapById.values());
+          const merged = sanitizeQueueAttachmentsForStorage(Array.from(mapById.values()));
           const firstPending = merged.find(i => i.status === 'pending' && isItemEligibleForThisBrowser(i));
           const hasEligibleInIncoming = incomingItems.some(
             i => i && i.status === 'pending' && isItemEligibleForThisBrowser(i)
@@ -1988,8 +2174,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
           await chrome.storage.local.set(updates);
           const { inFlightDispatch } = await chrome.storage.local.get(['inFlightDispatch']);
+          let hydratedInFlight = inFlightDispatch || null;
+          if (hydratedInFlight && hydratedInFlight.outboxId) {
+            const vaultAtts = attachmentVaultMemory.get(hydratedInFlight.outboxId);
+            if (Array.isArray(vaultAtts) && vaultAtts.length > 0) {
+              hydratedInFlight = { ...hydratedInFlight, attachments: vaultAtts };
+            }
+          }
           const state = await getDispatcherState();
-          sendResponse({ ok: true, inFlightDispatch: inFlightDispatch || null, state });
+          sendResponse({ ok: true, inFlightDispatch: hydratedInFlight, state });
           break;
         }
 
@@ -2013,6 +2206,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           await chrome.storage.local.remove(['inFlightDispatch']);
           if (completedId) {
             inFlightOutboxIdsMemory.delete(completedId);
+            attachmentVaultMemory.delete(completedId);
             dispatchedOutboxIdsMemory.add(completedId);
             const nowIso = new Date().toISOString();
             const current = await getDispatcherState();
@@ -2041,7 +2235,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             });
 
             if (matchedItem) {
-              logConversationEntryToFirestore(matchedItem, 'outbound').catch(() => {});
+              const itemHasMedia = Boolean(
+                matchedItem.hasCloudDataUrl ||
+                (Array.isArray(matchedItem.attachments) && matchedItem.attachments.length > 0) ||
+                (Array.isArray(inFlightDispatch?.attachments) && inFlightDispatch.attachments.length > 0)
+              );
+              logConversationEntryToFirestore(matchedItem, 'outbound', '', { hasMedia: itemHasMedia }).catch(() => {});
             }
           }
           // Programar el siguiente mensaje pendiente ahora que la pestaña quedó libre
@@ -2063,14 +2262,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             const matchedItem = current.outboxQueue.find(i => i.id === failedId);
             const projectId = matchedItem?._projectId || inFlightDispatch?.projectId || 'zentryos';
 
-            if (reason === 'INVALID_PHONE_NUMBER') {
+            if (
+              reason === 'INVALID_PHONE_NUMBER' ||
+              reason === 'MEDIA_MODAL_NOT_OPENED' ||
+              reason === 'CLOUD_ATTACHMENT_FETCH_FAILED'
+            ) {
+              attachmentVaultMemory.delete(failedId);
+              const failureMessages = {
+                INVALID_PHONE_NUMBER: 'Número de teléfono no válido en WhatsApp Web',
+                MEDIA_MODAL_NOT_OPENED: 'El visor multimedia de WhatsApp Web nunca abrió para enviar el adjunto',
+                CLOUD_ATTACHMENT_FETCH_FAILED: 'No se pudo descargar el adjunto desde Firestore'
+              };
               await markLocalAndCloudStatus(
                 failedId,
                 'not_finished',
                 {
                   failedAt: nowIso,
-                  errorReason: 'INVALID_PHONE_NUMBER',
-                  failureReason: 'Número de teléfono no válido en WhatsApp Web'
+                  errorReason: String(reason),
+                  failureReason: failureMessages[reason] || String(reason)
                 },
                 projectId
               );
@@ -2079,6 +2288,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               // o marcar 'not_finished' tras 2 intentos para no bloquear el resto de la campaña
               const retryCount = Number(matchedItem?.retryCount || 0) + 1;
               if (retryCount >= 2) {
+                attachmentVaultMemory.delete(failedId);
                 await markLocalAndCloudStatus(
                   failedId,
                   'not_finished',
@@ -2110,11 +2320,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         case 'TICKTOOL_TEST_SEND_NOW': {
           const cleanPhone = String(message.phone || '').replace(/\D/g, '');
           const contactName = String(message.leadName || message.contactName || 'Prueba Tick Tool').trim();
+          const rawAttachments = Array.isArray(message.attachments) ? message.attachments : [];
+          const hasRawAttachments = rawAttachments.length > 0 || Boolean(message.hasCloudDataUrl);
           const cleanMessage = stripAnyWatermark(
-            message.message || 'Hola 👋, prueba de conexión automática desde Zentry Tick Tool (Sin marca de agua).'
+            message.captionless
+              ? ''
+              : message.message !== undefined && message.message !== null
+                ? message.message
+                : hasRawAttachments
+                  ? ''
+                  : 'Hola 👋, prueba de conexión automática desde Zentry Tick Tool (Sin marca de agua).'
           );
           const itemId = message.id || `direct_${Date.now()}`;
-          const rawAttachments = Array.isArray(message.attachments) ? message.attachments : [];
           const lightAttachments = stripHeavyAttachmentsForQueue(rawAttachments, itemId);
           const envTest = detectBrowserEnvironment();
           const senderAccTest = resolveItemSenderAccount({
@@ -2140,6 +2357,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             stepLabel: 'Envío Individual',
             messageBody: cleanMessage,
             renderedMessage: cleanMessage,
+            captionless: Boolean(message.captionless || (!cleanMessage && hasRawAttachments)),
+            hasCloudDataUrl: Boolean(message.hasCloudDataUrl || lightAttachments.some(a => a && a.hasCloudDataUrl)),
             attachments: lightAttachments,
             scheduledFor: message.scheduledFor || new Date().toISOString(),
             status: 'pending',
@@ -2151,7 +2370,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           // Evitar duplicar si el mismo ID ya existe en la cola
           const filteredQueue = current.outboxQueue.filter(i => i.id !== testItem.id);
           await chrome.storage.local.set({
-            outboxQueue: [testItem, ...filteredQueue],
+            outboxQueue: sanitizeQueueAttachmentsForStorage([testItem, ...filteredQueue]),
             isPaused: false
           });
           // Registrar también en Firestore whatsapp_outbox para que aparezca en todas las vistas de Cola Outbox
