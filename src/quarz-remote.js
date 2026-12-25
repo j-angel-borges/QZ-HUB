@@ -213,8 +213,9 @@ export function renderQuarzRemote() {
           Sensibilidad del Trackpad: <span id="qz-rem-sens-val">${_sensitivity}</span>x
           <input id="qz-rem-sens" type="range" min="0.8" max="4.0" step="0.2" value="${_sensitivity}" />
         </label>
-        <div class="qz-rem-modal-row" style="justify-content:flex-end; margin-top:4px;">
+        <div class="qz-rem-modal-row" style="justify-content:flex-end; margin-top:4px; flex-wrap:wrap;">
           <button type="button" id="qz-rem-close-cfg" class="qz-rem-tool-btn">Cerrar</button>
+          <button type="button" id="qz-rem-open-local" class="qz-rem-tool-btn" title="Abre http://IP:8765 directo para evitar bloqueo HTTPS">⚡ Modo Local Wi-Fi</button>
           <button type="button" id="qz-rem-connect" class="qz-rem-tool-btn gold">🔌 Conectar</button>
         </div>
       </div>
@@ -401,6 +402,15 @@ function setupQuarzRemoteEvents(cockpit) {
   document.getElementById('qz-rem-connect')?.addEventListener('click', () => {
     connectBridge();
     modal?.classList.remove('open');
+  });
+  document.getElementById('qz-rem-open-local')?.addEventListener('click', () => {
+    const h = (document.getElementById('qz-rem-host')?.value || localStorage.getItem(STORAGE_PC_HOST) || '').trim();
+    const p = (document.getElementById('qz-rem-port')?.value || localStorage.getItem(STORAGE_PC_PORT) || '8765').trim();
+    if (h) {
+      localStorage.setItem(STORAGE_PC_HOST, h);
+      localStorage.setItem(STORAGE_PC_PORT, p);
+      window.location.href = `http://${h}:${p}/`;
+    }
   });
 
   document.getElementById('qz-rem-fs')?.addEventListener('click', toggleFullscreen);

@@ -244,6 +244,175 @@ async def ws_recv(reader: asyncio.StreamReader):
     return data.decode("utf-8", errors="ignore")
 
 
+LOCAL_UI_HTML = """<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>QUARZ REMOTE</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(circle at 18% 12%,#fff 0%,#f4f6f9 55%,#e9edf3 100%);color:#0f172a;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.app{display:flex;flex-direction:column;width:100%;height:100dvh}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(255,255,255,.9);border-bottom:1px solid rgba(184,156,80,.38);min-height:46px}
+.grp{display:flex;align-items:center;gap:6px}
+.brand{font-weight:800;letter-spacing:.1em;font-size:.9rem;color:#0f172a}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid rgba(15,23,42,.12);font-family:monospace;font-size:.72rem}
+.dot{width:8px;height:8px;border-radius:50%;background:#ef4444}
+.dot.ok{background:#16a34a;box-shadow:0 0 8px rgba(22,163,74,.65)}
+.tabs{display:inline-flex;background:#eef2f6;border:1px solid rgba(184,156,80,.4);border-radius:9px;padding:2px;gap:2px}
+.tab{padding:5px 12px;border-radius:7px;border:none;background:transparent;color:#475569;font-weight:700;font-size:.78rem;cursor:pointer}
+.tab.active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
+.btn{padding:6px 10px;border-radius:8px;border:1px solid rgba(15,23,42,.14);background:#fff;color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:600;cursor:pointer}
+.btn.gold{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
+.split{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:10px;padding:10px;min-height:0}
+.kbd{display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;min-height:0}
+.macros{display:flex;gap:5px}
+.mbtn{flex:1;padding:6px 4px;border-radius:8px;border:1px solid rgba(15,23,42,.1);background:#f8fafc;color:#334155;font-family:monospace;font-size:.68rem;font-weight:700}
+.mbtn:active{background:#d4af37;color:#fff}
+.rows{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
+.row{flex:1;display:flex;gap:5px;min-height:0}
+.k{flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:.98rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14);padding:0;min-width:0}
+.k.wide{flex:1.5;font-family:monospace;font-size:.76rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);color:#334155}
+.k.space{flex:3.4;font-family:monospace;font-size:.7rem;letter-spacing:.12em;color:#64748b}
+.k.win{flex:1.15;font-family:monospace;font-size:.7rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-color:rgba(184,156,80,.42)}
+.k.fn{flex:.95;font-family:monospace;font-size:.7rem;background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.5);color:#8a6d1f}
+.k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
+.k.on,.k:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px)}
+.right{display:flex;flex-direction:column;gap:8px;min-height:0}
+.pad{flex:1;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
+.hint{pointer-events:none;text-align:center;opacity:.55;padding:10px}
+.hint b{display:block;letter-spacing:.14em;color:#9a7d2e;margin-bottom:4px}
+.hint small{color:#475569;font-size:.72rem}
+.clicks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cbtn{padding:14px 8px;border-radius:12px;border:1px solid rgba(184,156,80,.45);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.76rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12)}
+.cbtn:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
+.tv{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.88);border:1.5px solid rgba(184,156,80,.45);border-radius:18px;padding:12px}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:8px}
+.dbtn{border-radius:14px;border:1px solid rgba(184,156,80,.45);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);font-size:1.1rem;font-weight:700;color:#0f172a}
+.dbtn.ok{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;font-size:.95rem}
+.tvbar{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <div class="grp">
+      <span class="brand">QUARZ REMOTE</span>
+      <span class="pill"><span id="dot" class="dot"></span><span id="st">Conectando...</span></span>
+    </div>
+    <div class="grp">
+      <div class="tabs">
+        <button class="tab active" id="t-pc">💻 PC</button>
+        <button class="tab" id="t-tv">📺 TV</button>
+      </div>
+      <button class="btn" id="fs">⛶</button>
+    </div>
+  </div>
+  <div class="split">
+    <div class="kbd">
+      <div class="macros">
+        <button class="mbtn" data-combo="Alt,Tab">Alt+Tab</button>
+        <button class="mbtn" data-pk="VolumeDown">🔉</button>
+        <button class="mbtn" data-pk="VolumeMute">🔇</button>
+        <button class="mbtn" data-pk="VolumeUp">🔊</button>
+        <button class="mbtn" data-pk="MediaPlayPause">⏯</button>
+        <button class="mbtn" data-pk="ArrowLeft">◀</button>
+        <button class="mbtn" data-pk="ArrowUp">▲</button>
+        <button class="mbtn" data-pk="ArrowDown">▼</button>
+        <button class="mbtn" data-pk="ArrowRight">▶</button>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="right">
+      <div id="pc-r" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+        <div class="pad" id="pad"><div class="hint"><b>QUARZ TRACKPAD</b><small>1 dedo: mover / tap clic izq • 2 dedos: scroll / clic der</small></div></div>
+        <div class="clicks">
+          <button class="cbtn" id="lc">CLIC IZQ</button>
+          <button class="cbtn" id="rc">CLIC DER</button>
+        </div>
+      </div>
+      <div class="tv" id="tv-r">
+        <div class="dpad">
+          <div></div><button class="dbtn" data-tk="up">▲</button><div></div>
+          <button class="dbtn" data-tk="left">◀</button><button class="dbtn ok" data-tk="ok">OK</button><button class="dbtn" data-tk="right">▶</button>
+          <div></div><button class="dbtn" data-tk="down">▼</button><div></div>
+        </div>
+        <div class="tvbar">
+          <button class="btn" data-tk="back">↩ Atrás</button>
+          <button class="btn" data-tk="home">🏠 Home</button>
+          <button class="btn" data-tk="vol_down">🔉</button>
+          <button class="btn" data-tk="vol_up">🔊</button>
+          <button class="btn" data-tk="mute">🔇</button>
+          <button class="btn" data-tk="play_pause">⏯</button>
+          <button class="btn" data-tk="power">⏻</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let ws, mode='pc', shift=false, sym=false, sens=1.8;
+const R1=[['1','2','3','4','5','6','7','8','9','0','BS'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
+const R2=[['!','@','#','$','%','^','&','*','(',')','BS'],['-','_','=','+','[',']','{','}','/','\\\\'],[':',';','"',"'",'<','>','?','¿','¡','~','ENT'],['SH','|','`','€','°','TAB',',','.','/','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
+const WM={ESC:'Escape',CTRL:'Control',WIN:'Win',ALT:'Alt',F2:'F2',F4:'F4',F11:'F11',F12:'F12'};
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+function connect(){
+  ws=new WebSocket('ws://'+location.host);
+  ws.onopen=()=>{document.getElementById('dot').classList.add('ok');document.getElementById('st').textContent='Conectado'};
+  ws.onclose=()=>{document.getElementById('dot').classList.remove('ok');document.getElementById('st').textContent='Reconectando...';setTimeout(connect,1500)};
+}
+connect();
+function drawKbd(){
+  const r=sym?R2:R1;
+  const el=document.getElementById('rows');
+  el.innerHTML=r.map(row=>'<div class="row">'+row.map(k=>{
+    if(k==='SH')return `<button class="k wide ${shift?'on':''}" data-s="SH">⇧</button>`;
+    if(k==='BS')return `<button class="k wide" data-s="BS">⌫</button>`;
+    if(k==='SYM')return `<button class="k wide ${sym?'on':''}" data-s="SYM">${sym?'ABC':'123'}</button>`;
+    if(k==='SP')return `<button class="k space" data-s="SP">ESPACIO</button>`;
+    if(k==='ENT')return `<button class="k enter" data-s="ENT">↵</button>`;
+    if(k==='TAB')return `<button class="k wide" data-s="TAB">⇥</button>`;
+    if(k==='ESC'||k==='CTRL'||k==='WIN'||k==='ALT')return `<button class="k win" data-s="${k}">${k==='WIN'?'⊞ Win':k}</button>`;
+    if(k==='F2'||k==='F4'||k==='F11'||k==='F12')return `<button class="k fn" data-s="${k}">${k}</button>`;
+    const d=(!sym&&shift)?k.toUpperCase():k;
+    return `<button class="k" data-c="${d.replace(/"/g,'&quot;')}">${d}</button>`;
+  }).join('')+'</div>').join('');
+  el.querySelectorAll('.k').forEach(b=>b.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    const s=b.dataset.s, c=b.dataset.c;
+    if(s==='SH'){shift=!shift;drawKbd();return}
+    if(s==='SYM'){sym=!sym;drawKbd();return}
+    if(s==='BS'){send({target:'pc',action:'key',key:'Backspace'});return}
+    if(s==='ENT'){send(mode==='tv'?{target:'tv',action:'key',key:'ok'}:{target:'pc',action:'key',key:'Enter'});return}
+    if(s==='SP'){send(mode==='tv'?{target:'tv',action:'text',text:' '}:{target:'pc',action:'key',key:'Space'});return}
+    if(s==='TAB'){send({target:'pc',action:'key',key:'Tab'});return}
+    if(s&&WM[s]){send({target:'pc',action:'key',key:WM[s]});return}
+    if(c){send({target:mode,action:'text',text:c});if(shift&&!sym){shift=false;drawKbd()}}
+  }));
+}
+drawKbd();
+document.getElementById('t-pc').onclick=()=>{mode='pc';document.getElementById('t-pc').classList.add('active');document.getElementById('t-tv').classList.remove('active');document.getElementById('pc-r').style.display='flex';document.getElementById('tv-r').style.display='none'};
+document.getElementById('t-tv').onclick=()=>{mode='tv';document.getElementById('t-tv').classList.add('active');document.getElementById('t-pc').classList.remove('active');document.getElementById('pc-r').style.display='none';document.getElementById('tv-r').style.display='flex'};
+document.getElementById('fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})};
+document.body.addEventListener('pointerdown',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})},{once:true});
+document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'key',key:b.dataset.pk})}));
+document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
+document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'tv',action:'key',key:b.dataset.tk})}));
+document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'click',button:'left'})});
+document.getElementById('rc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'click',button:'right'})});
+const pad=document.getElementById('pad');
+let lx=0,ly=0,st=0,mv=false,mt=0,lt=0;
+pad.addEventListener('touchstart',e=>{e.preventDefault();st=Date.now();mv=false;mt=Math.max(mt,e.touches.length);lx=e.touches[0].clientX;ly=e.touches[0].clientY},{passive:false});
+pad.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0],dx=t.clientX-lx,dy=t.clientY-ly;lx=t.clientX;ly=t.clientY;if(Math.abs(dx)>1.5||Math.abs(dy)>1.5)mv=true;if(e.touches.length===1)send({target:'pc',action:'move',dx:Math.round(dx*sens),dy:Math.round(dy*sens)});else send({target:'pc',action:'scroll',dy:Math.round(-dy*4)})},{passive:false});
+pad.addEventListener('touchend',e=>{e.preventDefault();if(e.touches.length===0){if(!mv&&Date.now()-st<240){if(mt>=2)send({target:'pc',action:'click',button:'right'});else{const n=Date.now(),d=n-lt<280;lt=n;send({target:'pc',action:'click',button:'left',double:d})}}mt=0}},{passive:false});
+</script>
+</body>
+</html>"""
+
+
 async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
     peer = writer.get_extra_info("peername")
     try:
@@ -257,12 +426,11 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
 
         ws_key = headers.get("sec-websocket-key")
         if not ws_key:
-            # Simple HTTP health check response
-            body = json.dumps({"status": "ok", "service": "Quarz Remote v1.0", "tv_ip": current_tv_ip}).encode()
+            body = LOCAL_UI_HTML.encode("utf-8")
             resp = (
                 b"HTTP/1.1 200 OK\r\n"
-                b"Content-Type: application/json\r\n"
-                b"Access-Control-Allow-Origin: *\r\n"
+                b"Content-Type: text/html; charset=utf-8\r\n"
+                b"Cache-Control: no-store\r\n"
                 + f"Content-Length: {len(body)}\r\n\r\n".encode()
                 + body
             )
