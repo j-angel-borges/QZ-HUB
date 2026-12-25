@@ -364,15 +364,36 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
   </div>
 </div>
 <script>
-let ws, mode='pc', shift=false, sym=false, sens=1.8;
+let ws, wsOk=false, httpOk=false, mode='pc', shift=false, sym=false, sens=1.8;
 const R1=[['q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
 const R2=[['!','@','#','$','%','^','&','*','(',')','BS'],['-','_','=','+','[',']','{','}','/','\\\\','ENT'],['SH',':',';','"',"'",'<','>','?','¿','¡','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
 const WM={ESC:'Escape',CTRL:'Control',WIN:'Win',ALT:'Alt',F2:'F2',F4:'F4',F11:'F11',F12:'F12'};
-function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+function updateUi(){
+  const dot=document.getElementById('dot'), st=document.getElementById('st');
+  if(wsOk){dot.classList.add('ok');st.textContent='Conectado (WS)';}
+  else if(httpOk){dot.classList.add('ok');st.textContent='Conectado (Wi-Fi)';}
+  else{dot.classList.remove('ok');st.textContent='Reconectando...';}
+}
+let moveDx=0, moveDy=0, moveTimer=null;
+function sendHttp(o){fetch('/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(()=>{});}
+function send(o){
+  if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return;}
+  if(o.action==='move'){
+    moveDx+=o.dx; moveDy+=o.dy;
+    if(!moveTimer){moveTimer=setTimeout(()=>{const d={target:'pc',action:'move',dx:moveDx,dy:moveDy};moveDx=0;moveDy=0;moveTimer=null;sendHttp(d);},28);}
+  } else {
+    sendHttp(o);
+  }
+}
+function checkPing(){fetch('/ping').then(r=>{if(r.ok){httpOk=true;updateUi();}}).catch(()=>{httpOk=false;updateUi();});}
+checkPing(); setInterval(checkPing,5000);
 function connect(){
-  ws=new WebSocket('ws://'+location.host);
-  ws.onopen=()=>{document.getElementById('dot').classList.add('ok');document.getElementById('st').textContent='Conectado'};
-  ws.onclose=()=>{document.getElementById('dot').classList.remove('ok');document.getElementById('st').textContent='Reconectando...';setTimeout(connect,1500)};
+  try{
+    ws=new WebSocket('ws://'+location.host+'/ws');
+    ws.onopen=()=>{wsOk=true;updateUi();};
+    ws.onerror=()=>{wsOk=false;updateUi();};
+    ws.onclose=()=>{wsOk=false;updateUi();setTimeout(connect,2500);};
+  }catch(_){wsOk=false;updateUi();}
 }
 connect();
 function drawKbd(){
@@ -424,11 +445,50 @@ pad.addEventListener('touchend',e=>{e.preventDefault();if(e.touches.length===0){
 </html>"""
 
 
+def dispatch_command(msg: dict):
+    target = msg.get("target", "pc")
+    action = msg.get("action", "")
+    if target == "pc":
+        if action == "move":
+            pc_move(msg.get("dx", 0), msg.get("dy", 0))
+        elif action == "click":
+            pc_click(msg.get("button", "left"), msg.get("double", False))
+        elif action == "down":
+            pc_mouse_down(msg.get("button", "left"))
+        elif action == "up":
+            pc_mouse_up(msg.get("button", "left"))
+        elif action == "scroll":
+            pc_scroll(msg.get("dy", 0))
+        elif action == "key":
+            pc_key(msg.get("key", ""))
+        elif action == "combo":
+            pc_combo(msg.get("keys", []))
+        elif action == "text":
+            pc_type_text(msg.get("text", ""))
+        return None
+    elif target == "tv":
+        if action == "connect":
+            ok, out = tv_connect(msg.get("ip", ""))
+            return {"type": "tv_status", "ok": ok, "message": out, "tv_ip": current_tv_ip}
+        elif action == "key":
+            ok, out = tv_key(msg.get("key", ""))
+            if not ok:
+                return {"type": "tv_error", "message": out}
+        elif action == "text":
+            ok, out = tv_text(msg.get("text", ""))
+            if not ok:
+                return {"type": "tv_error", "message": out}
+    return None
+
+
 async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
     peer = writer.get_extra_info("peername")
     try:
         request = await reader.readuntil(b"\r\n\r\n")
         lines = request.decode("utf-8", errors="ignore").split("\r\n")
+        req_line = lines[0].split(" ") if lines else ["GET", "/"]
+        method = req_line[0].upper() if len(req_line) > 0 else "GET"
+        path = req_line[1] if len(req_line) > 1 else "/"
         headers = {}
         for line in lines[1:]:
             if ":" in line:
@@ -437,11 +497,48 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
 
         ws_key = headers.get("sec-websocket-key")
         if not ws_key:
+            if method == "POST" and path.startswith("/cmd"):
+                cl = int(headers.get("content-length", "0") or "0")
+                raw_body = await reader.readexactly(cl) if cl > 0 else b"{}"
+                try:
+                    msg = json.loads(raw_body.decode("utf-8", errors="ignore"))
+                    dispatch_command(msg)
+                except Exception:
+                    pass
+                body = b'{"ok":true}'
+                resp = (
+                    b"HTTP/1.1 200 OK\r\n"
+                    b"Content-Type: application/json\r\n"
+                    b"Connection: close\r\n"
+                    + f"Content-Length: {len(body)}\r\n\r\n".encode()
+                    + body
+                )
+                writer.write(resp)
+                await writer.drain()
+                writer.close()
+                return
+
+            if path.startswith("/ping"):
+                body = b'{"ok":true}'
+                resp = (
+                    b"HTTP/1.1 200 OK\r\n"
+                    b"Content-Type: application/json\r\n"
+                    b"Cache-Control: no-store\r\n"
+                    b"Connection: close\r\n"
+                    + f"Content-Length: {len(body)}\r\n\r\n".encode()
+                    + body
+                )
+                writer.write(resp)
+                await writer.drain()
+                writer.close()
+                return
+
             body = LOCAL_UI_HTML.encode("utf-8")
             resp = (
                 b"HTTP/1.1 200 OK\r\n"
                 b"Content-Type: text/html; charset=utf-8\r\n"
                 b"Cache-Control: no-store\r\n"
+                b"Connection: close\r\n"
                 + f"Content-Length: {len(body)}\r\n\r\n".encode()
                 + body
             )
@@ -473,38 +570,9 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             except json.JSONDecodeError:
                 continue
 
-            target = msg.get("target", "pc")
-            action = msg.get("action", "")
-
-            if target == "pc":
-                if action == "move":
-                    pc_move(msg.get("dx", 0), msg.get("dy", 0))
-                elif action == "click":
-                    pc_click(msg.get("button", "left"), msg.get("double", False))
-                elif action == "down":
-                    pc_mouse_down(msg.get("button", "left"))
-                elif action == "up":
-                    pc_mouse_up(msg.get("button", "left"))
-                elif action == "scroll":
-                    pc_scroll(msg.get("dy", 0))
-                elif action == "key":
-                    pc_key(msg.get("key", ""))
-                elif action == "combo":
-                    pc_combo(msg.get("keys", []))
-                elif action == "text":
-                    pc_type_text(msg.get("text", ""))
-            elif target == "tv":
-                if action == "connect":
-                    ok, out = tv_connect(msg.get("ip", ""))
-                    await ws_send(writer, json.dumps({"type": "tv_status", "ok": ok, "message": out, "tv_ip": current_tv_ip}))
-                elif action == "key":
-                    ok, out = tv_key(msg.get("key", ""))
-                    if not ok:
-                        await ws_send(writer, json.dumps({"type": "tv_error", "message": out}))
-                elif action == "text":
-                    ok, out = tv_text(msg.get("text", ""))
-                    if not ok:
-                        await ws_send(writer, json.dumps({"type": "tv_error", "message": out}))
+            reply = dispatch_command(msg)
+            if reply:
+                await ws_send(writer, json.dumps(reply))
 
     except (asyncio.IncompleteReadError, ConnectionResetError, BrokenPipeError):
         pass
