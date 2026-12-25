@@ -485,7 +485,7 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .hud{position:absolute;top:10px;left:50%;transform:translateX(-50%) scale(.92);padding:5px 12px;border-radius:999px;background:rgba(15,23,42,.88);color:#f8fafc;border:1px solid rgba(212,175,55,.65);font-family:monospace;font-size:.72rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;white-space:nowrap;z-index:5}
 .hud.show{opacity:1;transform:translateX(-50%) scale(1)}
 .finger{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.42) 0%,rgba(184,156,80,.08) 70%);border:1.5px solid rgba(184,156,80,.75);pointer-events:none;z-index:4}
-.clicks{display:grid;grid-template-columns:1fr .65fr 1fr;gap:6px}
+.clicks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cbtn{padding:12px 6px;border-radius:12px;border:1px solid rgba(184,156,80,.45);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12)}
 .cbtn.on,.cbtn:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
 .tv{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.88);border:1.5px solid rgba(184,156,80,.45);border-radius:18px;padding:12px}
@@ -534,14 +534,12 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
             <button class="nk s" data-nc="#">#</button><button class="nk" data-nc="0">0</button><button class="nk s" data-nc="*">*</button>
           </div>
           <div class="utilpad">
-            <button class="uk g" data-combo="Win,Tab">⊞ Vista</button>
-            <button class="uk g" data-combo="Win,D">🖥 Desk</button>
-            <button class="uk g" data-combo="Alt,Tab">Alt+Tab</button>
+            <button class="uk g" style="grid-column:span 2" data-combo="Win,D">🖥 Desk</button>
             <button class="uk" data-pk="Tab">⇥ Tab</button>
-            <button class="uk" data-zoom="-120">🔍-</button>
-            <button class="uk" data-combo="Control,0">100%</button>
-            <button class="uk" data-zoom="120">🔍+</button>
             <button class="uk" data-pk="Delete">Supr</button>
+            <button class="uk" data-zoom="-120">🔍-</button>
+            <button class="uk" style="grid-column:span 2" data-combo="Control,0">100%</button>
+            <button class="uk" data-zoom="120">🔍+</button>
             <button class="uk" data-pk="VolumeDown">🔉</button>
             <button class="uk" data-pk="VolumeMute">🔇</button>
             <button class="uk" data-pk="VolumeUp">🔊</button>
@@ -562,7 +560,6 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
         </div>
         <div class="clicks">
           <button class="cbtn" id="lc">CLIC IZQ</button>
-          <button class="cbtn" id="drag-lock" title="Bloquear arrastre">✊ DRAG</button>
           <button class="cbtn" id="rc">CLIC DER</button>
         </div>
       </div>
@@ -878,19 +875,10 @@ document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('pointerd
 document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
 document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'tv',action:'key',key:b.dataset.tk})}));
 
-// Click & Drag Lock buttons
-const dragBtn=document.getElementById('drag-lock');
+// Click buttons
 const pad=document.getElementById('pad');
-function setDragLock(on){
-  dragLocked=on;
-  dragBtn.classList.toggle('on',on);
-  pad.classList.toggle('dragging',on);
-  send({target:'pc',action:on?'down':'up',button:'left'});
-  showHud(on?'✊ Arrastrando...':'Soltado');
-}
-dragBtn.addEventListener('pointerdown',e=>{e.preventDefault();setDragLock(!dragLocked);});
-document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();if(dragLocked)setDragLock(false);else send({target:'pc',action:'down',button:'left'});});
-document.getElementById('lc').addEventListener('pointerup',e=>{e.preventDefault();if(!dragLocked)send({target:'pc',action:'up',button:'left'});});
+document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'down',button:'left'});});
+document.getElementById('lc').addEventListener('pointerup',e=>{e.preventDefault();send({target:'pc',action:'up',button:'left'});});
 document.getElementById('rc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'click',button:'right'});});
 
 // Full Windows Precision Multitouch Gesture Engine (1, 2, 3, 4 fingers + pinch + tap-and-drag)

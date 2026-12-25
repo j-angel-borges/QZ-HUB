@@ -162,14 +162,12 @@ export function renderQuarzRemote() {
               <button type="button" class="qz-rem-num-key sym" data-num-char="*">*</button>
             </div>
             <div class="qz-rem-utilpad">
-              <button type="button" class="qz-rem-util-key gold-tint" data-pc-combo="Win,Tab">⊞ Vista</button>
-              <button type="button" class="qz-rem-util-key gold-tint" data-pc-combo="Win,D">🖥 Desk</button>
-              <button type="button" class="qz-rem-util-key gold-tint" data-pc-combo="Alt,Tab">Alt+Tab</button>
+              <button type="button" class="qz-rem-util-key gold-tint" style="grid-column:span 2" data-pc-combo="Win,D">🖥 Desk</button>
               <button type="button" class="qz-rem-util-key" data-pc-key="Tab">⇥ Tab</button>
-              <button type="button" class="qz-rem-util-key" data-pc-zoom="-120">🔍-</button>
-              <button type="button" class="qz-rem-util-key" data-pc-combo="Control,0">100%</button>
-              <button type="button" class="qz-rem-util-key" data-pc-zoom="120">🔍+</button>
               <button type="button" class="qz-rem-util-key" data-pc-key="Delete">Supr</button>
+              <button type="button" class="qz-rem-util-key" data-pc-zoom="-120">🔍-</button>
+              <button type="button" class="qz-rem-util-key" style="grid-column:span 2" data-pc-combo="Control,0">100%</button>
+              <button type="button" class="qz-rem-util-key" data-pc-zoom="120">🔍+</button>
               <button type="button" class="qz-rem-util-key" data-pc-key="VolumeDown">🔉</button>
               <button type="button" class="qz-rem-util-key" data-pc-key="VolumeMute">🔇</button>
               <button type="button" class="qz-rem-util-key" data-pc-key="VolumeUp">🔊</button>
