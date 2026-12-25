@@ -2,16 +2,15 @@
    QZ-HUB — NAV EXPLORER DOCK (Desktop Top Capsule, Tablet Top Bar, Mobile Bottom Dock)
    ============================================================================== */
 
-/* Animación de entrada pausada para flechas de navegación (aparecen tras 3s) */
+/* Animación de entrada coordinada y fluida para flechas de navegación */
 @keyframes navArrowEntrance {
   0% {
     opacity: 0;
-    transform: translateY(6px) scale(0.88);
-    pointer-events: none;
+    transform: translate3d(0, 4px, 0) scale(0.94);
   }
   100% {
     opacity: var(--nav-btn-opacity, 1);
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -30,17 +29,17 @@
   box-shadow: none !important;
   color: #0f172a;
   cursor: pointer;
-  transition: transform 0.14s ease, opacity 0.16s ease, color 0.16s ease;
+  transition: transform 160ms var(--qz-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)), opacity 180ms ease, color 180ms ease;
   -webkit-tap-highlight-color: transparent;
-  animation: navArrowEntrance 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.5s backwards;
+  animation: navArrowEntrance 260ms var(--qz-ease-decel, cubic-bezier(0.16, 1, 0.3, 1)) 60ms backwards;
 }
 
 .nav-explorer-btn[data-nav-action="forward"] {
-  animation-delay: 1.65s;
+  animation-delay: 105ms;
 }
 
 .nav-explorer-btn[data-nav-action="up"] {
-  animation-delay: 1.8s;
+  animation-delay: 150ms;
 }
 
 .nav-explorer-btn:hover:not(:disabled) {

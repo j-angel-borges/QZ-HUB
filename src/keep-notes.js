@@ -1483,8 +1483,12 @@ function openKeepLabelsModal(container) {
   }
 
   const closeModal = () => {
-    modalOverlay.style.display = 'none';
-    refreshKeepWorkspace(container);
+    modalOverlay.classList.remove('is-open');
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(() => {
+      modalOverlay.style.display = 'none';
+      refreshKeepWorkspace(container);
+    }, reduced ? 0 : 190);
   };
 
   if (closeBtn) closeBtn.onclick = closeModal;
@@ -1493,8 +1497,10 @@ function openKeepLabelsModal(container) {
   };
 
   renderLabelsRows();
+  modalOverlay.classList.add('qz-modal-managed');
   modalOverlay.style.display = 'flex';
-  setTimeout(() => createInput?.focus(), 50);
+  requestAnimationFrame(() => modalOverlay.classList.add('is-open'));
+  setTimeout(() => createInput?.focus(), 60);
 }
 
 // ------------------------------------------------------------------------------
@@ -1669,8 +1675,15 @@ function openKeepEditModal(noteId, container) {
           window.removeKeepReminderFromPersonal(target.id);
         }
       }
-      modalOverlay.style.display = 'none';
-      refreshKeepWorkspace(container);
+      const closeSmooth = () => {
+        modalOverlay.classList.remove('is-open');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.setTimeout(() => {
+          modalOverlay.style.display = 'none';
+          refreshKeepWorkspace(container);
+        }, reduced ? 0 : 190);
+      };
+      closeSmooth();
     };
 
     const saveAndClose = () => {
@@ -1703,8 +1716,12 @@ function openKeepEditModal(noteId, container) {
 
         saveKeepNotes(all);
       }
-      modalOverlay.style.display = 'none';
-      refreshKeepWorkspace(container);
+      modalOverlay.classList.remove('is-open');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(() => {
+        modalOverlay.style.display = 'none';
+        refreshKeepWorkspace(container);
+      }, reduced ? 0 : 190);
     };
 
     modalDialog.querySelector('#btn-modal-close').onclick = saveAndClose;
@@ -1716,7 +1733,9 @@ function openKeepEditModal(noteId, container) {
   };
 
   renderModalContent();
+  modalOverlay.classList.add('qz-modal-managed');
   modalOverlay.style.display = 'flex';
+  requestAnimationFrame(() => modalOverlay.classList.add('is-open'));
 }
 
 function refreshKeepWorkspace(parent) {

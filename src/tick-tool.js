@@ -391,10 +391,10 @@ export function renderTickToolCardHTML() {
         </div>
 
         <div style="display: flex; align-items: center; gap: 6px;">
-          <button id="tick-toggle-mode-btn" type="button" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(30, 41, 59, 0.9); color: #e2e8f0; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+          <button id="tick-toggle-mode-btn" type="button" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(30, 41, 59, 0.9); color: #e2e8f0; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;">
             ${SVG.zap} <span>Cambiar Vista</span>
           </button>
-          <a href="https://zentry-erp.web.app/?view=tick-tool" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; border: none; background: #10b981; color: #052e16; font-size: 11.5px; font-weight: 700; text-decoration: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
+          <a href="https://zentry-erp.web.app/?view=tick-tool" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; border: none; background: #10b981; color: #052e16; font-size: 11.5px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
             <span>↗ Abrir</span>
           </a>
         </div>
@@ -486,21 +486,21 @@ function renderTickToolBody() {
     <!-- Sub-Navegación Interna de Tick Tool -->
     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 16px; background:#ffffff; border-bottom:1px solid #e2e8f0; position:sticky; top:0; z-index:10;">
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-        <button data-tick-tab="wizard" class="tick-tab-btn" style="padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; border:none; transition:all 0.15s; display:inline-flex; align-items:center; gap:5px; ${
+        <button data-tick-tab="wizard" class="tick-tab-btn" style="padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; border:none; transition:background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; display:inline-flex; align-items:center; gap:5px; ${
           tickState.activeTab === 'wizard'
             ? 'background:#0f172a; color:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.18);'
             : 'background:#f1f5f9; color:#475569;'
         }">
           ${SVG.layers} Campañas
         </button>
-        <button data-tick-tab="individual" class="tick-tab-btn" style="padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; border:none; transition:all 0.15s; display:inline-flex; align-items:center; gap:5px; ${
+        <button data-tick-tab="individual" class="tick-tab-btn" style="padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; border:none; transition:background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; display:inline-flex; align-items:center; gap:5px; ${
           tickState.activeTab === 'individual'
             ? 'background:#059669; color:#ffffff; box-shadow:0 2px 6px rgba(5,150,105,0.28);'
             : 'background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;'
         }">
           ${SVG.user} Individual
         </button>
-        <button data-tick-tab="outbox" class="tick-tab-btn" style="padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; border:none; transition:all 0.15s; display:inline-flex; align-items:center; gap:6px; ${
+        <button data-tick-tab="outbox" class="tick-tab-btn" style="padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; border:none; transition:background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; display:inline-flex; align-items:center; gap:6px; ${
           tickState.activeTab === 'outbox'
             ? 'background:#0f172a; color:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.18);'
             : 'background:#f1f5f9; color:#475569;'
@@ -510,7 +510,7 @@ function renderTickToolBody() {
             pendingCount > 0 ? '#10b981' : '#cbd5e1'
           }; color:${pendingCount > 0 ? '#052e16' : '#334155'};">${activeOutboxList.length}</span>
         </button>
-        <button data-tick-tab="preview" class="tick-tab-btn" style="padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; border:none; transition:all 0.15s; display:inline-flex; align-items:center; gap:5px; ${
+        <button data-tick-tab="preview" class="tick-tab-btn" style="padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; border:none; transition:background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; display:inline-flex; align-items:center; gap:5px; ${
           tickState.activeTab === 'preview'
             ? 'background:#0f172a; color:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.18);'
             : 'background:#f1f5f9; color:#475569;'
@@ -598,7 +598,7 @@ function renderWizardTabHTML(validLeads, previewLead, previewVars) {
               : tickState.step > s.num
               ? '#f0fdf4'
               : '#ffffff'
-          }; cursor:pointer; transition:all 0.15s;">
+          }; cursor:pointer; transition:background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;">
           <div style="font-size:11.5px; font-weight:700; color:${
             tickState.step === s.num ? '#065f46' : '#1e293b'
           };">${s.title}</div>
@@ -1565,7 +1565,7 @@ function renderIndividualAgendaTabHTML() {
                       isSelected ? '#10b981' : '#e2e8f0'
                     }; background:${
                     isSelected ? '#ecfdf5' : '#ffffff'
-                  }; cursor:pointer; display:flex; flex-direction:column; gap:2px; transition:all 0.12s;"
+                  }; cursor:pointer; display:flex; flex-direction:column; gap:2px; transition:background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;"
                   >
                     <div style="font-size:11.5px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                       ${c.name}

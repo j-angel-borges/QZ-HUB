@@ -145,7 +145,7 @@ body[data-module="zentry"] .sidebar-nav .nav-link.active {
   justify-content: center;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sidebar-header-toggle-btn:hover {
@@ -215,7 +215,7 @@ body[data-module="zentry"] .sidebar-nav .nav-link.active {
   background: rgba(83, 59, 135, 0.04);
   border: 1px solid rgba(83, 59, 135, 0.14);
   border-radius: 0px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .nav-section-zentry:hover {
@@ -298,7 +298,7 @@ body[data-module="zentry"] .sidebar-nav .nav-link.active {
   text-decoration: none;
   font-size: 13px;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .nav-link:hover {
@@ -376,7 +376,7 @@ body[data-module="zentry"] .sidebar-nav .nav-link.active {
   font-size: 12px;
   color: var(--text-muted);
   text-decoration: none;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .page-node:hover {
@@ -747,7 +747,7 @@ body[data-module="zentry"] .workspace-banner {
   border-radius: 8px;
   padding: 14px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 4px 12px rgba(74, 81, 96, 0.05);
   overflow: hidden;
   min-width: 0;
@@ -1062,7 +1062,7 @@ body[data-module="zentry"] .workspace-banner {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
 }
@@ -1131,7 +1131,7 @@ body[data-module="zentry"] .workspace-banner {
   font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
 }
 
@@ -1270,7 +1270,7 @@ body[data-module="zentry"] .workspace-banner {
   padding: 16px 20px;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
   cursor: pointer;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
@@ -1347,7 +1347,7 @@ body[data-module="zentry"] .workspace-banner {
   align-items: center;
   justify-content: center;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sidebar-toggle-btn:hover {
@@ -1413,7 +1413,7 @@ body[data-module="zentry"] .workspace-banner {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   font-size: 14px;
 }
 
@@ -1585,7 +1585,7 @@ body[data-module="zentry"] .workspace-banner {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   box-shadow: 0 2px 8px rgba(83, 59, 135, 0.2);
 }
 
@@ -1603,7 +1603,7 @@ body[data-module="zentry"] .workspace-banner {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-reset-tasks:hover {
@@ -1755,7 +1755,7 @@ body[data-module="zentry"] .workspace-banner {
   padding: 8px 18px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   outline: none;
   display: inline-flex;
   align-items: center;
@@ -1880,7 +1880,7 @@ body[data-module="zentry"] .workspace-banner {
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 6px 12px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mit-item:hover {
@@ -1904,7 +1904,7 @@ body[data-module="zentry"] .workspace-banner {
   color: var(--text-main);
   outline: none;
   font-family: var(--font-family-body);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mit-item.checked {
@@ -2088,7 +2088,7 @@ body[data-module="zentry"] .workspace-banner {
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 10px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mock-event:hover {
@@ -2211,7 +2211,7 @@ body[data-module="zentry"] .workspace-banner {
   padding: 4px 8px;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-connect-gcal-inline:hover {
@@ -2243,7 +2243,7 @@ body[data-module="zentry"] .workspace-banner {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 10px 30px rgba(194, 190, 159, 0.15);
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2301,7 +2301,7 @@ body[data-module="zentry"] .workspace-banner {
   font-weight: 700;
   letter-spacing: 0.5px;
   margin-top: 10px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .selector-card:hover .btn-selector-enter {
@@ -2332,7 +2332,7 @@ body[data-module="zentry"] .workspace-banner {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-back-to-selector:hover {
@@ -2406,7 +2406,7 @@ body[data-module="zentry"] .workspace-banner {
   align-items: center;
   gap: 6px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-open-journal:hover {
@@ -2426,7 +2426,7 @@ body[data-module="zentry"] .workspace-banner {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-open-personal-board:hover {
@@ -2478,7 +2478,7 @@ body[data-module="zentry"] .workspace-banner {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .date-nav-btn:hover {
@@ -2506,7 +2506,7 @@ body[data-module="zentry"] .workspace-banner {
   font-weight: 500;
   cursor: pointer;
   margin-left: 8px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .date-nav-today-btn:hover {
@@ -2523,7 +2523,7 @@ body[data-module="zentry"] .workspace-banner {
   font-size: 0.8rem;
   font-family: 'Inter', sans-serif;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2546,7 +2546,7 @@ body[data-module="zentry"] .workspace-banner {
   border-radius: 8px;
   font-size: 1rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2633,7 +2633,7 @@ body[data-module="zentry"] .workspace-banner {
   padding: 2px 4px;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   font-size: 12px;
   display: flex;
   align-items: center;
@@ -2665,7 +2665,7 @@ body[data-module="zentry"] .workspace-banner {
   padding: 2px 6px;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   letter-spacing: 0.5px;
 }
 
@@ -2740,7 +2740,7 @@ body[data-module="zentry"] .workspace-banner {
   font-size: 0.75rem;
   font-family: 'Inter', sans-serif;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-gcal-sync:hover {
@@ -2810,7 +2810,7 @@ body[data-module="zentry"] .workspace-banner {
   cursor: pointer;
   position: relative;
   flex-shrink: 0;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .timeblock-checkbox:checked {
@@ -2835,7 +2835,7 @@ body[data-module="zentry"] .workspace-banner {
   cursor: pointer;
   padding: 0 4px;
   border-radius: 4px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2857,7 +2857,7 @@ body[data-module="zentry"] .workspace-banner {
   padding: 4px 0;
   resize: none;
   overflow: hidden;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .timeblock-text::placeholder {
@@ -2956,7 +2956,7 @@ body[data-module="zentry"] .workspace-banner {
   letter-spacing: 0.8px;
   font-family: 'Space Grotesk', sans-serif;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3264,7 +3264,7 @@ body[data-module="zentry"] .workspace-banner {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .tb-modal-close-btn:hover {
@@ -3299,7 +3299,7 @@ body[data-module="zentry"] .workspace-banner {
   outline: none;
   box-sizing: border-box;
   background: rgba(248, 250, 252, 0.8);
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .tb-modal-input:focus {
@@ -3389,7 +3389,7 @@ body[data-module="zentry"] .workspace-banner {
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3409,7 +3409,7 @@ body[data-module="zentry"] .workspace-banner {
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   margin-left: auto;
   box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
 }
@@ -4921,7 +4921,7 @@ body:not([data-module="zentry"]) .timeblock-text {
   text-decoration: none;
   color: inherit;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-sizing: border-box;
 }
 
@@ -4962,7 +4962,7 @@ body:not([data-module="zentry"]) .timeblock-text {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   flex-shrink: 0;
 }
 
@@ -5056,7 +5056,7 @@ body[data-module="zentry"] .deadline-section-title {
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   text-align: center;
 }
 
@@ -5142,7 +5142,7 @@ body[data-module="zentry"] .deadline-mode-btn.active {
   font-weight: 600;
   cursor: pointer;
   width: 100%;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-add-slot:hover {
@@ -5258,7 +5258,7 @@ body[data-module="zentry"] .cal-unit-badge {
   cursor: pointer;
   padding: 2px 8px;
   font-size: 12px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .cal-nav-btn:hover {
@@ -5313,7 +5313,7 @@ body[data-module="zentry"] .cal-unit-badge {
   position: relative;
   background: rgba(255, 255, 255, 0.4);
   border: 1px solid transparent;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .cal-day-cell:hover {
@@ -5411,7 +5411,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border-radius: 6px;
   padding: 8px 10px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -5540,7 +5540,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-family: 'Space Mono', monospace;
   color: #fbbf24;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .terminal-host-pill:hover {
@@ -5564,7 +5564,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -5586,7 +5586,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border-radius: 6px;
   font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -5659,7 +5659,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-family: 'Space Mono', monospace;
   font-size: 11.5px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   color: #0f172a;
   font-weight: 600;
   display: inline-flex;
@@ -6078,7 +6078,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   text-decoration: none;
   color: inherit;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   flex: 0.85;
   box-sizing: border-box;
 }
@@ -6147,7 +6147,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 700;
   cursor: pointer;
   margin-top: 10px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   width: 100%;
 }
 
@@ -6213,7 +6213,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 3px 7px;
   font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   color: #0f172a;
 }
 
@@ -6237,7 +6237,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   position: relative;
   overflow: hidden;
 }
@@ -6418,7 +6418,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 2px 0;
   color: #0f172a;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   text-align: center;
 }
 
@@ -6524,7 +6524,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   color: inherit;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
   min-height: 230px;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .selection-unit-card:hover {
@@ -6605,7 +6605,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 700;
   cursor: pointer;
   margin-top: 14px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .selection-unit-card:hover .btn-unit-enter {
@@ -6735,7 +6735,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid rgba(15, 23, 42, 0.07);
   background: #ffffff;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   text-align: left;
 }
 
@@ -6829,7 +6829,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11px;
   color: #334155;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .btn-prompt-pill:hover {
@@ -6891,7 +6891,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center !important;
   gap: 6px !important;
   cursor: pointer !important;
-  transition: all 0.2s !important;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s !important;
   box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
 }
 
@@ -7012,7 +7012,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
   position: relative;
   overflow: hidden;
@@ -7118,7 +7118,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   border: 1px solid transparent;
 }
 
@@ -7141,7 +7141,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 600;
   cursor: pointer;
   border: 1px solid #cbd5e1;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-test-microapp:hover {
@@ -7162,7 +7162,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 600;
   cursor: pointer;
   border: 1px solid #cbd5e1;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-copy-microapp:hover {
@@ -7282,7 +7282,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid #b89c50;
   border-radius: 3px;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
-  transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .vault-bolt.bolt-top {
@@ -7362,7 +7362,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border-radius: 50%;
   background: #1e293b;
   border: 1.5px solid rgba(184, 156, 80, 0.4);
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
@@ -7418,7 +7418,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border-color: #10b981 !important;
   box-shadow: 0 0 50px rgba(16, 185, 129, 0.4), 0 25px 60px -15px rgba(0, 0, 0, 0.8) !important;
   transform: scale(1.02);
-  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Vault Jammed Error Animation */
@@ -7447,7 +7447,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-lock-personal:hover {
@@ -7471,7 +7471,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   margin-bottom: 16px;
   position: relative;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-sizing: border-box;
   width: 100%;
 }
@@ -7570,7 +7570,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11.5px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
-  transition: all 0.2s !important;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s !important;
   flex-shrink: 0 !important;
   width: auto !important;
   max-width: fit-content !important;
@@ -7611,7 +7611,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   color: inherit;
   background: rgba(15, 23, 42, 0.02);
   border: 1px solid rgba(0, 0, 0, 0.04);
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .dropdown-board-item:hover {
@@ -7727,7 +7727,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   color: #e2e8f0;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: left;
 }
 
@@ -7800,7 +7800,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-return-active-proto:hover {
@@ -7931,7 +7931,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 16px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .proto-entry-card:hover {
@@ -8035,7 +8035,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-select-proto:hover {
@@ -8138,7 +8138,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11.5px;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   white-space: nowrap;
 }
 
@@ -8184,7 +8184,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   cursor: pointer;
   font-size: 11px;
   font-family: inherit;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-proto-via:hover {
@@ -8265,7 +8265,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: #f8fafc;
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 6px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .proto-block-row:hover {
@@ -8300,7 +8300,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 13px;
   color: #10b981;
   flex-shrink: 0;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .proto-block-row.is-completed .proto-block-check {
@@ -8371,7 +8371,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid rgba(37, 99, 235, 0.2);
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .btn-proto-detail:hover {
@@ -8494,7 +8494,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   text-decoration: none;
   font-size: 12px;
   font-weight: 600;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-proto-back:hover {
@@ -8583,7 +8583,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border-radius: 8px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .proto-day-chip:hover {
@@ -8704,7 +8704,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border-radius: 8px;
   padding: 12px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .via-option-card:hover {
@@ -8799,7 +8799,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 8px;
   padding: 14px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .proto-fullpage-block-card.is-completed {
@@ -9181,7 +9181,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   white-space: nowrap !important;
   flex-shrink: 0 !important;
   cursor: pointer !important;
-  transition: all 0.2s !important;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s !important;
 }
 
 .btn-tracker-history-box:hover {
@@ -9336,7 +9336,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: rgba(37, 99, 235, 0.06);
   border-radius: 4px;
   border: 1px solid rgba(37, 99, 235, 0.15);
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-proto-fullscreen:hover {
@@ -9358,7 +9358,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: #f8fafc;
   border: 1px solid rgba(0, 0, 0, 0.05);
   border-radius: 6px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .proto-compact-block-row:hover {
@@ -9435,7 +9435,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   color: #475569;
   border-radius: 3px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .btn-opt-pill.is-active {
@@ -9462,7 +9462,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   color: #64748b;
 }
 
@@ -9504,7 +9504,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 600;
   color: #475569;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   text-align: center;
   white-space: nowrap;
 }
@@ -9550,7 +9550,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: #f8fafc !important;
   color: #475569 !important;
   box-sizing: border-box !important;
-  transition: all 0.15s !important;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s !important;
 }
 
 .btn-fullpage-action:hover {
@@ -9631,7 +9631,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border-radius: 3px !important;
   cursor: pointer !important;
   white-space: nowrap !important;
-  transition: all 0.15s !important;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s !important;
 }
 
 .btn-opt-pill.is-active {
@@ -9728,7 +9728,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .prod-sub-col:hover {
@@ -9840,7 +9840,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: #ffffff;
   color: #0f172a;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .btn-prod-ctrl:hover {
@@ -9873,7 +9873,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   gap: 7px;
   border-radius: 4px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   text-align: left;
 }
 
@@ -10052,7 +10052,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   border-radius: 4px;
 }
 
@@ -10204,7 +10204,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   position: sticky;
   top: 10px;
   z-index: 1000;
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 
 /* Mantiene el centrado perfecto con sidebar colapsado o expandido */
@@ -10234,7 +10234,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid rgba(203, 213, 225, 0.75);
   color: #475569;
   text-decoration: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
@@ -10279,7 +10279,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   cursor: pointer;
   font-family: inherit;
   font-size: inherit;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .crumb-nav-link:hover {
@@ -10304,7 +10304,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .crumb-nav-btn:hover {
@@ -10371,7 +10371,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 4px 10px;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .currency-btn.active {
@@ -10394,7 +10394,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 700;
   color: #475569;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   user-select: none;
 }
@@ -10505,7 +10505,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 24px 20px;
   display: flex;
   flex-direction: column;
-  transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
   cursor: pointer;
   box-sizing: border-box;
@@ -10553,7 +10553,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   justify-content: center;
   margin-bottom: 12px;
   border: 1px solid rgba(83, 59, 135, 0.14);
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .family-select-card:hover .family-card-icon-badge {
@@ -10800,7 +10800,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid rgba(124, 77, 255, 0.32);
   background: linear-gradient(180deg, #ffffff 0%, #faf8fd 100%);
   color: #4c2f82;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11224,7 +11224,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   justify-content: center;
   text-align: center;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   box-sizing: border-box;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   height: 100%;
@@ -11536,7 +11536,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid rgba(124, 77, 255, 0.32);
   background: linear-gradient(180deg, #ffffff 0%, #faf8fd 100%);
   color: #4c2f82;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11866,7 +11866,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 600;
   color: #475569;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   flex-shrink: 0;
   white-space: nowrap;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
@@ -12133,7 +12133,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mode-tab-pill:hover {
@@ -12259,7 +12259,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .config-pill-btn:hover {
@@ -12393,7 +12393,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .category-tab-btn:hover {
@@ -12427,7 +12427,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
 
@@ -12521,7 +12521,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   color: #cbd5e1;
   border-radius: 3px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .angle-mini-btn:hover {
@@ -12553,7 +12553,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   color: #64748b;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .angle-btn:hover {
@@ -12642,7 +12642,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: #533b87;
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
 }
 
@@ -12756,7 +12756,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-add-to-custom:hover {
@@ -12787,7 +12787,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.1s ease;
+  transition: transform 0.1s ease, opacity 0.1s ease, background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease, box-shadow 0.1s ease;
   box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
@@ -13055,7 +13055,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-whatsapp-custom:hover {
@@ -13076,7 +13076,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-view-quote-custom:hover {
@@ -13245,7 +13245,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-sprint-action:hover {
@@ -13289,7 +13289,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sprint-day-card.is-completed {
@@ -13338,7 +13338,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 700;
   color: #64748b;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 .btn-toggle-sprint-day.active {
@@ -13426,7 +13426,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-copy-morning-prompt:hover {
@@ -13593,7 +13593,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
 }
 
@@ -13641,7 +13641,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
@@ -13686,7 +13686,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 6px 14px;
   box-sizing: border-box;
   box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.2), 0 1px 3px 1px rgba(60, 64, 67, 0.1);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .keep-search-bar:focus-within {
@@ -14437,7 +14437,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 13.5px;
   font-weight: 500;
   color: #5f6368;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   text-align: left;
 }
 
@@ -14612,7 +14612,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 10.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .keep-card-label-chip:hover {
@@ -15136,7 +15136,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-sprinter-day-tab:hover {
@@ -15185,7 +15185,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 600;
   color: #64748b;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   text-align: center;
 }
 
@@ -15266,7 +15266,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 2px 6px;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-isha-count.active {
@@ -15318,7 +15318,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 700;
   padding: 2px 7px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-isha-done:hover {
@@ -15356,7 +15356,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sprinter-block-item.is-completed {
@@ -15413,7 +15413,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-weight: 700;
   color: #475569;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-sprinter-done:hover {
@@ -15665,7 +15665,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-clear-custom-inline:hover {
@@ -16007,7 +16007,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: #ffffff;
   color: #0f172a;
   outline: none;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sorteo-ficha-input:focus {
@@ -16028,7 +16028,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   color: #334155;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-sync-ficha:hover {
@@ -16117,7 +16117,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
   position: relative;
 }
@@ -16232,7 +16232,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-row-pencil:hover {
@@ -16295,7 +16295,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   background: #ffffff;
   color: #0f172a;
   outline: none;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sorteo-field-input:focus {
@@ -16323,7 +16323,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border-radius: 8px;
   cursor: pointer;
   box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.3);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-sorteo-save:hover {
@@ -16340,7 +16340,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-sorteo-cancel:hover {
@@ -16458,7 +16458,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid #e2e8f0;
   border-radius: 16px;
   padding: 22px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .whoto-card:hover {
@@ -16620,7 +16620,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 22px;
   text-align: center;
   position: relative;
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .prize-card:hover {
@@ -16830,7 +16830,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 24px;
   display: flex;
   flex-direction: column;
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .addon-card:hover {
@@ -16911,7 +16911,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-addon-expand:hover {
@@ -16943,7 +16943,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   pointer-events: none;
   opacity: 0;
   transform: translateY(12px);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sorteo-toast-container.visible {
@@ -17046,7 +17046,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-save-ficha-pill:hover {
@@ -17283,7 +17283,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-table-pencil:hover {
@@ -17358,7 +17358,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-save-ticket:hover {
@@ -17572,7 +17572,7 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   padding: 20px;
   text-align: center;
   position: relative;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .prize-spotlight-card:hover {
@@ -18162,7 +18162,7 @@ body {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-keep-drawer-toggle:hover {
@@ -18246,7 +18246,7 @@ body {
   background: rgba(255, 255, 255, 0.85);
   text-align: left;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .keep-drawer-parent-btn:hover {
@@ -18375,7 +18375,7 @@ textarea,
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mobile-fullscreen-btn.is-active {
@@ -18679,8 +18679,8 @@ button:active:not(:disabled),
 .demobook-card-link:active .demobook-card-minimal,
 .dropdown-board-item:active,
 .keep-drawer-parent-btn:active {
-  transform: scale(0.93) !important;
-  transition: transform 110ms ease !important;
+  transform: scale(0.975);
+  transition: transform 95ms ease;
 }
 
 /* 7. Accessibility: Respect Reduced Motion */
@@ -19518,7 +19518,7 @@ body {
     border: none;
     background: rgba(83, 59, 135, 0.22);
     cursor: pointer;
-    transition: all 320ms var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
+    transition: transform 320ms var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)), opacity 320ms var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)), background-color 320ms var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)), border-color 320ms var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)), color 320ms var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)), box-shadow 320ms var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
   }
 
   .family-page-dot.active {
@@ -21406,7 +21406,7 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
 /* 2. +0.2s: Aparece el borde de líneas cortadas girando */
 .rhizome-stage.is-intro-boot .rhizome-nucleus-node .nucleus-ring {
   opacity: 0;
-  animation-name: spinSlow, rhizomeIntroRingReveal;
+  animation-name: nucleusSpin, rhizomeIntroRingReveal;
   animation-duration: 28s, 360ms;
   animation-timing-function: linear, cubic-bezier(0.22, 1, 0.36, 1);
   animation-delay: 0ms, 200ms;

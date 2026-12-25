@@ -7,6 +7,32 @@ let _expandedBranch = null; // null | 'quarz' | 'zentry'
 let _expandedZentryGroup = null; // null | 'recursos' | 'gestion' | 'mesa'
 let _rhizomeResizeObserver = null;
 let _rhizomeIntroPlayed = false;
+let _rhizomeTrackRaf = null;
+let _rhizomeIntroTimer = null;
+let _rhizomeCollapseTimer = null;
+let _rhizomePopupCloseTimer = null;
+let _popupSessionId = 0;
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function clearRhizomeSchedulers() {
+  if (_rhizomeTrackRaf) {
+    cancelAnimationFrame(_rhizomeTrackRaf);
+    _rhizomeTrackRaf = null;
+  }
+  if (_rhizomeIntroTimer) {
+    clearTimeout(_rhizomeIntroTimer);
+    _rhizomeIntroTimer = null;
+  }
+  if (_rhizomeCollapseTimer) {
+    clearTimeout(_rhizomeCollapseTimer);
+    _rhizomeCollapseTimer = null;
+  }
+}
 
 const RHIZOME_DATA = {
   quarz: {
@@ -125,13 +151,16 @@ const RHIZOME_DATA = {
 
 export function renderRhizomeHome(container, options = {}) {
   if (!container) return;
+  clearRhizomeSchedulers();
+
   const isPopup = Boolean(options.isPopup);
   const onClosePopup = typeof options.onClose === 'function' ? options.onClose : null;
 
   const isFocused = _expandedBranch !== null;
   const isQuarzOpen = _expandedBranch === 'quarz';
   const isZentryOpen = _expandedBranch === 'zentry';
-  const shouldPlayIntro = !isPopup && !isFocused && !_rhizomeIntroPlayed;
+  const reducedMotion = prefersReducedMotion();
+  const shouldPlayIntro = !isPopup && !isFocused && !_rhizomeIntroPlayed && !reducedMotion;
   if (shouldPlayIntro) {
     _rhizomeIntroPlayed = true;
   }
@@ -252,19 +281,21 @@ export function renderRhizomeHome(container, options = {}) {
                     <span class="zentry-group-count">${grp.items.length}</span>
                   </button>
                   <div class="zentry-group-leaves">
-                    ${grp.items.map((item, iIdx) => `
-                      <a href="${item.href}" class="rhizome-leaf-node leaf-zentry" style="--leaf-i: ${gIdx + iIdx}">
-                        <span class="leaf-icon icon-zentry">
-                          ${item.icon === 'logo'
-                            ? `<img src="/assets/zentry/zentry_logo_192.png" alt="Zentry" class="zentry-mini-logo" />`
-                            : item.icon}
-                        </span>
-                        <div class="leaf-info">
-                          <strong>${item.title}</strong>
-                        </div>
-                        <span class="leaf-arrow">→</span>
-                      </a>
-                    `).join('')}
+                    <div class="zentry-group-leaves-inner">
+                      ${grp.items.map((item, iIdx) => `
+                        <a href="${item.href}" class="rhizome-leaf-node leaf-zentry" style="--leaf-i: ${gIdx + iIdx}">
+                          <span class="leaf-icon icon-zentry">
+                            ${item.icon === 'logo'
+                              ? `<img src="/assets/zentry/zentry_logo_192.png" alt="Zentry" class="zentry-mini-logo" />`
+                              : item.icon}
+                          </span>
+                          <div class="leaf-info">
+                            <strong>${item.title}</strong>
+                          </div>
+                          <span class="leaf-arrow">→</span>
+                        </a>
+                      `).join('')}
+                    </div>
                   </div>
                 </div>
               `;
@@ -282,16 +313,28 @@ export function renderRhizomeHome(container, options = {}) {
   `;
 
   attachRhizomeEvents(container, options, onClosePopup);
-  requestAnimationFrame(() => drawRhizomeConnections(container));
+
+  // Initial SVG build + live frame-locked tracking during CSS motion
+  // (updates d/cx/cy in-place so CSS stroke-draw animations NEVER replay or jump!)
+  requestAnimationFrame(() => {
+    drawRhizomeConnections(container, { forceRebuild: true });
+    if (shouldPlayIntro) {
+      trackRhizomeConnections(container, 1750);
+    } else if (_expandedBranch !== null) {
+      trackRhizomeConnections(container, 460);
+    } else if (isPopup) {
+      trackRhizomeConnections(container, 360);
+    }
+  });
+
   if (shouldPlayIntro) {
-    window.setTimeout(() => {
+    _rhizomeIntroTimer = window.setTimeout(() => {
+      _rhizomeIntroTimer = null;
       const stageEl = container.querySelector('#rhizome-stage');
       if (stageEl) stageEl.classList.remove('is-intro-boot');
-      drawRhizomeConnections(container);
-    }, 1850);
-  }
-  if (_expandedBranch !== null) {
-    setTimeout(() => drawRhizomeConnections(container), 520);
+      // Sync in-place without destroying existing SVG nodes
+      drawRhizomeConnections(container, { forceRebuild: false });
+    }, 1820);
   }
 }
 
@@ -307,12 +350,21 @@ function attachRhizomeEvents(container, options, onClosePopup) {
     if (_expandedBranch === null) return;
     if (!stageEl || stageEl.classList.contains('is-closing')) return;
 
-    stageEl.classList.add('is-closing');
-    window.setTimeout(() => {
+    if (prefersReducedMotion()) {
       _expandedBranch = null;
       _expandedZentryGroup = null;
       renderRhizomeHome(container, options);
-    }, 500);
+      return;
+    }
+
+    stageEl.classList.add('is-closing');
+    trackRhizomeConnections(container, 280);
+    _rhizomeCollapseTimer = window.setTimeout(() => {
+      _rhizomeCollapseTimer = null;
+      _expandedBranch = null;
+      _expandedZentryGroup = null;
+      renderRhizomeHome(container, options);
+    }, 285);
   };
 
   if (quarzBtn) {
@@ -386,12 +438,21 @@ function attachRhizomeEvents(container, options, onClosePopup) {
     });
   }
 
+  // In-place Zentry sub-branch toggle (zero DOM wipe, smooth grid-row glide + live SVG sync)
   container.querySelectorAll('.zentry-group-pill[data-zentry-group]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const grpId = btn.dataset.zentryGroup;
       _expandedZentryGroup = _expandedZentryGroup === grpId ? null : grpId;
-      renderRhizomeHome(container, options);
+
+      container.querySelectorAll('.zentry-subbranch').forEach((sub) => {
+        const pill = sub.querySelector('.zentry-group-pill[data-zentry-group]');
+        const subId = pill ? pill.dataset.zentryGroup : null;
+        const shouldBeOpen = _expandedZentryGroup === null || _expandedZentryGroup === subId;
+        sub.classList.toggle('is-open', shouldBeOpen);
+      });
+
+      trackRhizomeConnections(container, 320);
     });
   });
 
@@ -401,13 +462,35 @@ function attachRhizomeEvents(container, options, onClosePopup) {
   const stage = container.querySelector('#rhizome-stage');
   if (stage && typeof ResizeObserver !== 'undefined') {
     _rhizomeResizeObserver = new ResizeObserver(() => {
-      requestAnimationFrame(() => drawRhizomeConnections(container));
+      requestAnimationFrame(() => drawRhizomeConnections(container, { forceRebuild: false }));
     });
     _rhizomeResizeObserver.observe(stage);
   }
 }
 
-function drawRhizomeConnections(scopeEl) {
+function trackRhizomeConnections(scopeEl, durationMs = 420) {
+  if (_rhizomeTrackRaf) {
+    cancelAnimationFrame(_rhizomeTrackRaf);
+    _rhizomeTrackRaf = null;
+  }
+  if (prefersReducedMotion()) {
+    drawRhizomeConnections(scopeEl, { forceRebuild: false });
+    return;
+  }
+  const startTime = performance.now();
+  const tick = (now) => {
+    drawRhizomeConnections(scopeEl, { forceRebuild: false });
+    if (now - startTime < durationMs) {
+      _rhizomeTrackRaf = requestAnimationFrame(tick);
+    } else {
+      _rhizomeTrackRaf = null;
+      drawRhizomeConnections(scopeEl, { forceRebuild: false });
+    }
+  };
+  _rhizomeTrackRaf = requestAnimationFrame(tick);
+}
+
+function drawRhizomeConnections(scopeEl, opts = {}) {
   const root = scopeEl || document;
   const stage = root.querySelector('#rhizome-stage');
   const svg = root.querySelector('#rhizome-svg-layer');
@@ -421,6 +504,8 @@ function drawRhizomeConnections(scopeEl) {
   if (!stage || !svg || !group || !rootEl || !quarzEl || !zentryEl) return;
 
   const sRect = stage.getBoundingClientRect();
+  if (sRect.width < 2 || sRect.height < 2) return;
+
   const vb = `0 0 ${Math.max(1, sRect.width)} ${Math.max(1, sRect.height)}`;
   svg.setAttribute('viewBox', vb);
   if (dotsSvg) dotsSvg.setAttribute('viewBox', vb);
@@ -462,49 +547,88 @@ function drawRhizomeConnections(scopeEl) {
     return `M ${a.x} ${a.y} C ${a.x + dx} ${a.y + dy}, ${b.x - dx} ${b.y - dy}, ${b.x} ${b.y}`;
   };
 
-  const rootPt = centerOf(rootEl);
-  const quarzPt = centerOf(quarzEl);
-  const zentryPt = centerOf(zentryEl);
-
-  let html = '';
-  let dotsHtml = '';
+  const modeKey = _expandedBranch || 'root';
+  const existingMode = group.dataset.rhizomeMode || '';
+  const mustRebuild = Boolean(opts.forceRebuild) || existingMode !== modeKey || group.childElementCount === 0;
 
   if (_expandedBranch === null) {
-    html = `
-      <path d="${makeCurve(rootPt, quarzPt)}" pathLength="1" class="rhizome-vein vein-quarz is-intro-vein" />
-      <path d="${makeCurve(rootPt, quarzPt)}" class="rhizome-vein-pulse pulse-quarz is-intro-pulse" />
-      <path d="${makeCurve(rootPt, zentryPt)}" pathLength="1" class="rhizome-vein vein-zentry is-intro-vein" />
-      <path d="${makeCurve(rootPt, zentryPt)}" class="rhizome-vein-pulse pulse-zentry is-intro-pulse" />
-    `;
-  } else if (_expandedBranch === 'quarz') {
-    const startPt = bottomCenterOf(quarzEl);
-    stage.querySelectorAll('#rhizome-children-quarz .rhizome-leaf-node').forEach(leaf => {
-      const pt = topCenterOf(leaf);
-      const dy = Math.max(24, (pt.y - startPt.y) * 0.52);
-      html += `<path d="M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" pathLength="1" class="rhizome-vein vein-quarz-sub is-highlighted is-animated-vein" />`;
-      dotsHtml += `
-        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo halo-quarz is-animated-dot" />
-        <circle cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot dot-quarz is-animated-dot" />
+    const rootPt = centerOf(rootEl);
+    const quarzPt = centerOf(quarzEl);
+    const zentryPt = centerOf(zentryEl);
+    const dQuarz = makeCurve(rootPt, quarzPt);
+    const dZentry = makeCurve(rootPt, zentryPt);
+
+    if (mustRebuild) {
+      group.dataset.rhizomeMode = modeKey;
+      group.innerHTML = `
+        <path data-vein="quarz" d="${dQuarz}" pathLength="1" class="rhizome-vein vein-quarz is-intro-vein" />
+        <path data-vein="quarz-pulse" d="${dQuarz}" class="rhizome-vein-pulse pulse-quarz is-intro-pulse" />
+        <path data-vein="zentry" d="${dZentry}" pathLength="1" class="rhizome-vein vein-zentry is-intro-vein" />
+        <path data-vein="zentry-pulse" d="${dZentry}" class="rhizome-vein-pulse pulse-zentry is-intro-pulse" />
       `;
-    });
-  } else if (_expandedBranch === 'zentry') {
-    const startPt = bottomCenterOf(zentryEl);
-    stage.querySelectorAll('#rhizome-children-zentry .zentry-group-pill').forEach(pill => {
-      const pt = topCenterOf(pill);
-      const dy = Math.max(24, (pt.y - startPt.y) * 0.52);
-      html += `<path d="M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}" pathLength="1" class="rhizome-vein vein-zentry-sub is-highlighted is-animated-vein" />`;
-      dotsHtml += `
-        <circle cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo halo-zentry is-animated-dot" />
-        <circle cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot dot-zentry is-animated-dot" />
-      `;
-    });
+      if (dotsGroup) dotsGroup.innerHTML = '';
+    } else {
+      group.querySelector('[data-vein="quarz"]')?.setAttribute('d', dQuarz);
+      group.querySelector('[data-vein="quarz-pulse"]')?.setAttribute('d', dQuarz);
+      group.querySelector('[data-vein="zentry"]')?.setAttribute('d', dZentry);
+      group.querySelector('[data-vein="zentry-pulse"]')?.setAttribute('d', dZentry);
+    }
+    return;
   }
 
-  group.innerHTML = html;
-  if (dotsGroup) dotsGroup.innerHTML = dotsHtml;
+  const isQuarz = _expandedBranch === 'quarz';
+  const startPt = bottomCenterOf(isQuarz ? quarzEl : zentryEl);
+  const targets = stage.querySelectorAll(
+    isQuarz
+      ? '#rhizome-children-quarz .rhizome-leaf-node'
+      : '#rhizome-children-zentry .zentry-group-pill'
+  );
+
+  const veinClass = isQuarz ? 'vein-quarz-sub' : 'vein-zentry-sub';
+  const haloClass = isQuarz ? 'halo-quarz' : 'halo-zentry';
+  const dotClass = isQuarz ? 'dot-quarz' : 'dot-zentry';
+
+  const existingPaths = group.querySelectorAll('path[data-vein-idx]');
+  if (mustRebuild || existingPaths.length !== targets.length) {
+    group.dataset.rhizomeMode = modeKey;
+    let html = '';
+    let dotsHtml = '';
+    targets.forEach((el, idx) => {
+      const pt = topCenterOf(el);
+      const dy = Math.max(24, (pt.y - startPt.y) * 0.52);
+      const d = `M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}`;
+      html += `<path data-vein-idx="${idx}" d="${d}" pathLength="1" class="rhizome-vein ${veinClass} is-highlighted is-animated-vein" />`;
+      dotsHtml += `
+        <circle data-halo-idx="${idx}" cx="${pt.x}" cy="${pt.y}" r="6.5" class="rhizome-endpoint-halo ${haloClass} is-animated-dot" />
+        <circle data-dot-idx="${idx}" cx="${pt.x}" cy="${pt.y}" r="3.6" class="rhizome-endpoint-dot ${dotClass} is-animated-dot" />
+      `;
+    });
+    group.innerHTML = html;
+    if (dotsGroup) dotsGroup.innerHTML = dotsHtml;
+  } else {
+    targets.forEach((el, idx) => {
+      const pt = topCenterOf(el);
+      const dy = Math.max(24, (pt.y - startPt.y) * 0.52);
+      const d = `M ${startPt.x} ${startPt.y} C ${startPt.x} ${startPt.y + dy}, ${pt.x} ${pt.y - dy}, ${pt.x} ${pt.y}`;
+      group.querySelector(`path[data-vein-idx="${idx}"]`)?.setAttribute('d', d);
+      if (dotsGroup) {
+        const halo = dotsGroup.querySelector(`circle[data-halo-idx="${idx}"]`);
+        const dot = dotsGroup.querySelector(`circle[data-dot-idx="${idx}"]`);
+        if (halo) {
+          halo.setAttribute('cx', String(pt.x));
+          halo.setAttribute('cy', String(pt.y));
+        }
+        if (dot) {
+          dot.setAttribute('cx', String(pt.x));
+          dot.setAttribute('cy', String(pt.y));
+        }
+      }
+    });
+  }
 }
 
 export function resetRhizomeState() {
+  clearRhizomeSchedulers();
   _expandedBranch = null;
   _expandedZentryGroup = null;
 }
@@ -516,6 +640,12 @@ export function openRhizomePopup() {
   const overlay = document.getElementById('rhizome-popup-overlay');
   const mount = document.getElementById('rhizome-popup-mount');
   if (!overlay || !mount) return;
+
+  if (_rhizomePopupCloseTimer) {
+    clearTimeout(_rhizomePopupCloseTimer);
+    _rhizomePopupCloseTimer = null;
+  }
+  _popupSessionId += 1;
 
   resetRhizomeState();
   document.body.classList.add('rhizome-popup-open');
@@ -529,7 +659,17 @@ export function openRhizomePopup() {
 export function closeRhizomePopup() {
   const overlay = document.getElementById('rhizome-popup-overlay');
   document.body.classList.remove('rhizome-popup-open');
-  if (!overlay) return;
+  if (!overlay || !overlay.classList.contains('is-open')) return;
+
+  const session = ++_popupSessionId;
   overlay.classList.remove('is-open');
-  resetRhizomeState();
+  clearRhizomeSchedulers();
+
+  // Defer state reset until fade-out finishes so popup content never snaps mid-exit
+  _rhizomePopupCloseTimer = window.setTimeout(() => {
+    _rhizomePopupCloseTimer = null;
+    if (session !== _popupSessionId) return;
+    _expandedBranch = null;
+    _expandedZentryGroup = null;
+  }, prefersReducedMotion() ? 0 : 260);
 }

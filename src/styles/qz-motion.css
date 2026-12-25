@@ -1,0 +1,536 @@
+/* ==========================================================================
+   QZ-HUB — UNIFIED MOTION ARCHITECTURE & ANTI-JANK ENGINE (v2.0)
+   ==========================================================================
+   - Calibrated deceleration curves (zero rubber-banding / violent overshoot)
+   - GPU-composited properties only (transform, opacity)
+   - Eliminates layout jumps, scrollbar shift, fixed-element transform traps,
+     double-draw SVG snaps, sticky mobile hovers, and modal pop-in/out snaps
+   - Respects prefers-reduced-motion globally
+   ========================================================================== */
+
+:root {
+  /* Authoritative Motion Curves */
+  --qz-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --qz-ease-decel: cubic-bezier(0.16, 1, 0.3, 1);
+  --qz-ease-accel: cubic-bezier(0.4, 0, 1, 1);
+  --qz-ease-spring: cubic-bezier(0.22, 1.08, 0.36, 1);
+
+  /* Harmonize Legacy Tokens Across style.css */
+  --ease-out-expo: var(--qz-ease-standard);
+  --ease-in-out-quint: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: var(--qz-ease-spring);
+  --ease-bounce: var(--qz-ease-spring);
+  --ease-bounce-soft: var(--qz-ease-decel);
+  --ease-snappy: var(--qz-ease-standard);
+
+  /* Calibrated Durations (crisp, responsive, unified rhythm) */
+  --dur-micro: 140ms;
+  --dur-fast: 210ms;
+  --dur-base: 290ms;
+  --dur-slow: 400ms;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --dur-micro: 120ms;
+    --dur-fast: 185ms;
+    --dur-base: 250ms;
+    --dur-slow: 340ms;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. VIEWPORT & SCROLLBAR STABILITY (ZERO HORIZONTAL SHIFT & RESIZE JANK)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .workspace:not(.rhizome-home-active):not(.repertorio-view-active) {
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Freeze transitions during viewport resize / orientation change to prevent
+   cross-breakpoint layout rubber-banding and corrupt frame jumps */
+html.qz-resizing *,
+html.qz-resizing *::before,
+html.qz-resizing *::after {
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* Smooth dual-brand theme colorimetry transition (no layout properties) */
+body,
+.workspace,
+.mobile-header-bar {
+  transition: background-color 240ms var(--qz-ease-standard), color 220ms var(--qz-ease-standard), border-color 220ms var(--qz-ease-standard);
+}
+
+/* Smooth boot reveal once handleRouting finishes */
+html.qz-app-ready #app {
+  transition: opacity 220ms var(--qz-ease-decel);
+}
+
+/* --------------------------------------------------------------------------
+   2. VIEW ENTER / EXIT ORCHESTRATION (CLEAN, NO PERMANENT TRANSFORM TRAP)
+   NOTE: main.js removes .qz-view-entering / .qz-header-entering / .qz-stagger-item
+   on animationend so position:fixed, position:sticky, crisp text, and :hover
+   transforms are NEVER permanently hijacked.
+   -------------------------------------------------------------------------- */
+@keyframes qzSmoothViewEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes qzSmoothViewExit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes qzSmoothHeaderEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes qzSmoothCardStagger {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.qz-view-exiting {
+  animation: qzSmoothViewExit 145ms var(--qz-ease-accel) forwards !important;
+  pointer-events: none !important;
+  will-change: transform, opacity;
+}
+
+.qz-view-entering {
+  animation: qzSmoothViewEnter var(--dur-base) var(--qz-ease-decel) both !important;
+  will-change: transform, opacity;
+}
+
+/* Fullscreen Rhizome Home has its own internal stage choreography; use pure
+   opacity cross-fade so overflow:hidden never clips a vertical slide */
+.workspace.rhizome-home-active #workspace-content.qz-view-entering {
+  animation: qzModalBackdropIn 240ms var(--qz-ease-decel) both !important;
+}
+
+.qz-header-entering {
+  animation: qzSmoothHeaderEnter 240ms var(--qz-ease-decel) both !important;
+  will-change: transform, opacity;
+}
+
+.qz-stagger-item {
+  animation: qzSmoothCardStagger 270ms var(--qz-ease-decel) both !important;
+  animation-delay: calc(var(--stagger-i, 0) * 34ms) !important;
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   3. UNIFIED MODALS — SMOOTH BOTH ENTER & EXIT (NO display:none SNAP)
+   Supports .show, .active, and .is-open seamlessly across all modals.
+   -------------------------------------------------------------------------- */
+.modal-overlay {
+  display: flex !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  animation: none !important;
+  transition:
+    opacity 200ms var(--qz-ease-standard),
+    visibility 0s linear 200ms !important;
+}
+
+.modal-overlay.show,
+.modal-overlay.active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  animation: none !important;
+  transition:
+    opacity 230ms var(--qz-ease-decel),
+    visibility 0s linear 0s !important;
+}
+
+.modal-overlay .modal-content,
+.modal-overlay .glass-modal,
+.modal-overlay .modal-dialog {
+  animation: none !important;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  transition:
+    transform 240ms var(--qz-ease-standard),
+    opacity 190ms var(--qz-ease-standard) !important;
+}
+
+.modal-overlay.show .modal-content,
+.modal-overlay.show .glass-modal,
+.modal-overlay.show .modal-dialog,
+.modal-overlay.active .modal-content,
+.modal-overlay.active .glass-modal,
+.modal-overlay.active .modal-dialog {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 280ms var(--qz-ease-decel),
+    opacity 220ms var(--qz-ease-decel) !important;
+}
+
+@media (max-width: 768px) {
+  .modal-overlay .modal-content,
+  .modal-overlay .glass-modal,
+  .modal-overlay .modal-dialog {
+    transform: translate3d(0, 28px, 0) scale(0.985);
+  }
+
+  .modal-overlay.show .modal-content,
+  .modal-overlay.show .glass-modal,
+  .modal-overlay.show .modal-dialog,
+  .modal-overlay.active .modal-content,
+  .modal-overlay.active .glass-modal,
+  .modal-overlay.active .modal-dialog {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Keep Notes Modals — graceful enter & exit via .is-open (compatible with style="display:flex") */
+.keep-edit-modal-overlay,
+.keep-labels-modal-overlay {
+  transition:
+    opacity 200ms var(--qz-ease-standard),
+    visibility 0s linear 200ms !important;
+}
+
+.keep-edit-modal-overlay.qz-modal-managed,
+.keep-labels-modal-overlay.qz-modal-managed {
+  display: flex !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.keep-edit-modal-overlay.qz-modal-managed.is-open,
+.keep-labels-modal-overlay.qz-modal-managed.is-open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity 220ms var(--qz-ease-decel),
+    visibility 0s linear 0s !important;
+}
+
+.keep-edit-modal-overlay.qz-modal-managed .keep-edit-modal-dialog,
+.keep-labels-modal-overlay.qz-modal-managed .keep-labels-dialog {
+  animation: none !important;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  transition:
+    transform 240ms var(--qz-ease-decel),
+    opacity 190ms var(--qz-ease-standard) !important;
+}
+
+.keep-edit-modal-overlay.qz-modal-managed.is-open .keep-edit-modal-dialog,
+.keep-labels-modal-overlay.qz-modal-managed.is-open .keep-labels-dialog {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* --------------------------------------------------------------------------
+   4. RHIZOME POPUP & FOCUS STAGE — ZERO FIXED-ELEMENT TELEPORT & ZERO JANK
+   -------------------------------------------------------------------------- */
+/* Only blur & gently recede content blocks — NEVER apply transform to
+   fixed chrome (.desktop-nav-explorer / .mobile-header-bar), which previously
+   overrode translateX(-50%) and made the top capsule jump sideways! */
+.workspace > :not(#rhizome-popup-overlay):not(.desktop-nav-explorer):not(.mobile-header-bar) {
+  transition:
+    filter 280ms var(--qz-ease-standard),
+    transform 300ms var(--qz-ease-standard),
+    opacity 240ms var(--qz-ease-standard) !important;
+}
+
+.workspace > .desktop-nav-explorer,
+.workspace > .mobile-header-bar {
+  transition: opacity 220ms var(--qz-ease-standard) !important;
+}
+
+body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay):not(.desktop-nav-explorer):not(.mobile-header-bar) {
+  filter: blur(10px) saturate(88%) brightness(0.93) !important;
+  transform: scale(0.988) !important;
+  pointer-events: none !important;
+}
+
+body.rhizome-popup-open .workspace > .desktop-nav-explorer,
+body.rhizome-popup-open .workspace > .mobile-header-bar {
+  filter: none !important;
+  opacity: 0.18 !important;
+  pointer-events: none !important;
+}
+
+/* Unified Rhizome Popup Overlay & Shell timing */
+.rhizome-popup-overlay {
+  background: rgba(15, 23, 42, 0.44) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  transition:
+    opacity 240ms var(--qz-ease-standard),
+    visibility 0s linear 240ms !important;
+}
+
+.rhizome-popup-overlay.is-open {
+  transition:
+    opacity 260ms var(--qz-ease-decel),
+    visibility 0s linear 0s !important;
+}
+
+.rhizome-popup-shell {
+  transform: translate3d(0, 16px, 0) scale(0.955);
+  opacity: 0;
+  transition:
+    transform 300ms var(--qz-ease-decel),
+    opacity 230ms var(--qz-ease-standard) !important;
+}
+
+.rhizome-popup-overlay.is-open .rhizome-popup-shell {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+/* Constant backdrop-filter + pure opacity fade = 60fps on mobile/tablet */
+.rhizome-focus-backdrop {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  transition: opacity 260ms var(--qz-ease-standard) !important;
+}
+
+/* Synchronized Rhizome focus choreography (matches live rAF SVG tracker) */
+.rhizome-stage.has-focus .rhizome-branch.is-expanded .rhizome-brand-node {
+  animation: rhizomeHeaderRise 320ms var(--qz-ease-decel) both !important;
+}
+
+.rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-children.is-open,
+.rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .rhizome-children.is-open {
+  animation: rhizomeSectionsReveal 320ms var(--qz-ease-decel) 90ms both !important;
+}
+
+.rhizome-vein.is-animated-vein {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: rhizomeVeinDraw 300ms var(--qz-ease-decel) 100ms forwards !important;
+}
+
+.rhizome-endpoint-dot.is-animated-dot,
+.rhizome-endpoint-halo.is-animated-dot {
+  opacity: 0;
+  animation: rhizomeDotAppear 200ms var(--qz-ease-standard) 260ms forwards !important;
+}
+
+/* Clean, unified 300ms collapse choreography */
+.rhizome-stage.is-closing .rhizome-branch.is-expanded .rhizome-children.is-open {
+  animation: rhizomeSectionsCollapse 280ms var(--qz-ease-accel) forwards !important;
+}
+
+.rhizome-stage.is-closing .rhizome-branch.is-expanded .rhizome-brand-node {
+  animation: rhizomeHeaderRetreat 280ms var(--qz-ease-accel) forwards !important;
+}
+
+.rhizome-stage.is-closing .rhizome-vein.is-animated-vein {
+  animation: rhizomeVeinRetract 220ms var(--qz-ease-accel) forwards !important;
+}
+
+.rhizome-stage.is-closing .rhizome-endpoint-dot.is-animated-dot,
+.rhizome-stage.is-closing .rhizome-endpoint-halo.is-animated-dot {
+  animation: rhizomeDotFadeOut 150ms ease forwards !important;
+}
+
+/* Smooth in-place toggle for Zentry sub-branch leaves (no full DOM wipe!) */
+.zentry-group-leaves {
+  display: grid !important;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows 260ms var(--qz-ease-standard),
+    opacity 200ms var(--qz-ease-standard);
+}
+
+.zentry-group-leaves > .zentry-group-leaves-inner {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-top: 6px;
+}
+
+.zentry-subbranch.is-open .zentry-group-leaves {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   5. SMOOTH ACCORDIONS (CONSOLIDATED BOARDS DROPDOWN)
+   -------------------------------------------------------------------------- */
+.consolidated-dropdown-wrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms var(--qz-ease-standard),
+    opacity 200ms var(--qz-ease-standard);
+}
+
+.consolidated-dropdown-wrapper > .consolidated-dropdown-menu {
+  min-height: 0;
+  overflow: hidden;
+  animation: none !important;
+}
+
+#consolidated-boards-card.is-expanded .consolidated-dropdown-wrapper {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.dropdown-chevron {
+  display: inline-block;
+  transition: transform 240ms var(--qz-ease-standard) !important;
+}
+
+#consolidated-boards-card.is-expanded .dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+/* --------------------------------------------------------------------------
+   6. TACTILE MICRO-INTERACTIONS & HOVER HYGIENE (DESKTOP vs TOUCH)
+   Neutralizes global button:active !important transform hijacking so
+   positioned/translated buttons NEVER teleport on press.
+   -------------------------------------------------------------------------- */
+button,
+.demobook-card-minimal,
+.kanban-card,
+.keep-card,
+.dropdown-board-item,
+.keep-drawer-parent-btn,
+.rhizome-leaf-node,
+.rhizome-brand-node {
+  transition:
+    transform var(--dur-fast) var(--qz-ease-standard),
+    box-shadow var(--dur-fast) var(--qz-ease-standard),
+    background-color var(--dur-micro) ease,
+    border-color var(--dur-micro) ease,
+    color var(--dur-micro) ease,
+    opacity var(--dur-micro) ease;
+}
+
+/* Override the dangerous global `button:active { transform: scale(0.93) !important; }`
+   with safe, proportional feedback that respects positioned buttons */
+button:active:not(:disabled) {
+  transform: scale(0.975);
+  transition: transform 95ms var(--qz-ease-standard);
+}
+
+/* Preserve exact centering transforms on fixed/centered triggers */
+.desktop-rhizome-pill.rhizome-icon-trigger:active:not(:disabled) {
+  transform: scale(0.95) !important;
+}
+
+.nav-explorer-btn:active:not(:disabled) {
+  transform: scale(0.92) !important;
+}
+
+.mobile-header-bar .mobile-header-right button:active:not(:disabled) {
+  transform: scale(0.94) !important;
+}
+
+.demobook-card-link:active .demobook-card-minimal,
+.dropdown-board-item:active,
+.keep-drawer-parent-btn:active {
+  transform: scale(0.985) !important;
+  transition: transform 95ms var(--qz-ease-standard) !important;
+}
+
+/* Hover lift ONLY on devices with real fine pointer (prevents sticky hover
+   jumps on iPad/iPhone/Android touchscreens) */
+@media (hover: hover) and (pointer: fine) {
+  .demobook-card-minimal:hover,
+  .kanban-card:hover,
+  .keep-card:hover,
+  .dropdown-board-item:hover,
+  .wt-compact-card:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .demobook-card-minimal:hover,
+  .kanban-card:hover,
+  .keep-card:hover,
+  .dropdown-board-item:hover,
+  .rhizome-brand-node:hover,
+  .rhizome-leaf-node:hover,
+  .rhizome-nucleus-node:hover,
+  .wt-compact-card:hover {
+    transform: none !important;
+  }
+}
+
+/* Keep Right Drawer Pagination — crisp directional glide */
+.keep-drawer-page-forward {
+  animation: qzSlideInRight 250ms var(--qz-ease-decel) both !important;
+}
+
+.keep-drawer-page-back {
+  animation: qzSlideInLeft 250ms var(--qz-ease-decel) both !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. ACCESSIBILITY — UNIVERSAL REDUCED MOTION SUPPORT
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rhizome-stage.is-intro-boot .rhizome-nucleus-node,
+  .rhizome-stage.is-intro-boot .rhizome-nucleus-node .nucleus-ring,
+  .rhizome-stage.is-intro-boot .rhizome-nucleus-node .nucleus-logo,
+  .rhizome-stage.is-intro-boot .rhizome-nucleus-node .nucleus-title,
+  .rhizome-stage.is-intro-boot .rhizome-vein.is-intro-vein,
+  .rhizome-stage.is-intro-boot .rhizome-vein-pulse.is-intro-pulse,
+  .rhizome-stage.is-intro-boot .rhizome-branch .rhizome-brand-node,
+  .rhizome-vein.is-animated-vein,
+  .rhizome-endpoint-dot.is-animated-dot,
+  .rhizome-endpoint-halo.is-animated-dot {
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+    transform: none !important;
+  }
+}

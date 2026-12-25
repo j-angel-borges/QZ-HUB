@@ -80,6 +80,7 @@ import {
 import './styles/wt-icons.css';
 import './styles/wt-nav.css';
 import './styles/wt-copy.css';
+import './styles/qz-motion.css';
  
 // App State
 const state = {
@@ -2476,38 +2477,40 @@ const renderers = {
               </div>
 
               <!-- MENÚ DESPLEGABLE DE TABLEROS -->
-              <div class="consolidated-dropdown-menu" id="consolidated-boards-dropdown" style="display: none;">
-                <a href="#backlog/quarz" class="dropdown-board-item quarz-item">
-                  <img src="/assets/quarz/QUARZ_3D_Cuarzo_Vertical_QZ-removebg-preview.png" alt="QUARZ" class="dropdown-item-icon-img" style="width: 20px; height: 20px; max-width: 20px; max-height: 20px; object-fit: contain;" />
-                  <div class="dropdown-item-info">
-                    <strong>QUARZ</strong>
-                  </div>
-                  <span class="dropdown-arrow">➔</span>
-                </a>
+              <div class="consolidated-dropdown-wrapper" aria-hidden="true">
+                <div class="consolidated-dropdown-menu" id="consolidated-boards-dropdown" style="display: flex;">
+                  <a href="#backlog/quarz" class="dropdown-board-item quarz-item">
+                    <img src="/assets/quarz/QUARZ_3D_Cuarzo_Vertical_QZ-removebg-preview.png" alt="QUARZ" class="dropdown-item-icon-img" style="width: 20px; height: 20px; max-width: 20px; max-height: 20px; object-fit: contain;" />
+                    <div class="dropdown-item-info">
+                      <strong>QUARZ</strong>
+                    </div>
+                    <span class="dropdown-arrow">➔</span>
+                  </a>
 
-                <a href="#backlog/zentry" class="dropdown-board-item zentry-item">
-                  <span class="dropdown-zentry-badge"><img src="/assets/zentry/zentry_logo_192.png" alt="Zentry" class="zentry-logo-badge-img" /></span>
-                  <div class="dropdown-item-info">
-                    <strong>ZENTRY</strong>
-                  </div>
-                  <span class="dropdown-arrow">➔</span>
-                </a>
+                  <a href="#backlog/zentry" class="dropdown-board-item zentry-item">
+                    <span class="dropdown-zentry-badge"><img src="/assets/zentry/zentry_logo_192.png" alt="Zentry" class="zentry-logo-badge-img" /></span>
+                    <div class="dropdown-item-info">
+                      <strong>ZENTRY</strong>
+                    </div>
+                    <span class="dropdown-arrow">➔</span>
+                  </a>
 
-                <a href="#backlog/personal-board" class="dropdown-board-item personal-item">
-                  <span class="dropdown-personal-badge">👤</span>
-                  <div class="dropdown-item-info">
-                    <strong>PERSONAL</strong>
-                  </div>
-                  <span class="dropdown-arrow">➔</span>
-                </a>
+                  <a href="#backlog/personal-board" class="dropdown-board-item personal-item">
+                    <span class="dropdown-personal-badge">👤</span>
+                    <div class="dropdown-item-info">
+                      <strong>PERSONAL</strong>
+                    </div>
+                    <span class="dropdown-arrow">➔</span>
+                  </a>
 
-                <a href="#backlog/global" class="dropdown-board-item global-item">
-                  <span class="dropdown-global-badge" style="font-size: 16px;">🌐</span>
-                  <div class="dropdown-item-info">
-                    <strong>GLOBAL</strong>
-                  </div>
-                  <span class="dropdown-arrow">➔</span>
-                </a>
+                  <a href="#backlog/global" class="dropdown-board-item global-item">
+                    <span class="dropdown-global-badge" style="font-size: 16px;">🌐</span>
+                    <div class="dropdown-item-info">
+                      <strong>GLOBAL</strong>
+                    </div>
+                    <span class="dropdown-arrow">➔</span>
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -2521,24 +2524,17 @@ const renderers = {
         </div>
       `;
 
-      // Evento para desplegar/contraer menú de tableros (Acordeón con efecto bounce)
+      // Evento para desplegar/contraer menú de tableros (Acordeón fluido sin salto)
       const toggleBoardsBtn = container.querySelector('#btn-toggle-boards');
-      const boardsDropdown = container.querySelector('#consolidated-boards-dropdown');
+      const boardsWrapper = container.querySelector('.consolidated-dropdown-wrapper');
       const boardsCard = container.querySelector('#consolidated-boards-card');
-      if (toggleBoardsBtn && boardsDropdown && boardsCard) {
+      if (toggleBoardsBtn && boardsWrapper && boardsCard) {
         toggleBoardsBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const isExpanded = boardsCard.classList.contains('is-expanded');
-          const chevron = toggleBoardsBtn.querySelector('.dropdown-chevron');
-          if (isExpanded) {
-            boardsCard.classList.remove('is-expanded');
-            boardsDropdown.style.display = 'none';
-            if (chevron) chevron.textContent = '▼';
-          } else {
-            boardsCard.classList.add('is-expanded');
-            boardsDropdown.style.display = 'flex';
-            if (chevron) chevron.textContent = '▲';
-          }
+          const willExpand = !boardsCard.classList.contains('is-expanded');
+          boardsCard.classList.toggle('is-expanded', willExpand);
+          boardsWrapper.setAttribute('aria-hidden', String(!willExpand));
+          toggleBoardsBtn.setAttribute('aria-expanded', String(willExpand));
         });
       }
 
@@ -3462,10 +3458,10 @@ const renderers = {
             </div>
             
             <div style="display: flex; align-items: center; gap: 8px;">
-              <button id="reload-crm-btn" type="button" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.12); background: #ffffff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+              <button id="reload-crm-btn" type="button" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.12); background: #ffffff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;">
                 <span>🔄 Recargar</span>
               </button>
-              <a href="https://zentry-erp.web.app/crm" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; border: none; background: #533b87; color: #ffffff; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(83, 59, 135, 0.25);">
+              <a href="https://zentry-erp.web.app/crm" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; border: none; background: #533b87; color: #ffffff; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease; box-shadow: 0 2px 8px rgba(83, 59, 135, 0.25);">
                 <span>↗ Abrir CRM Completo</span>
               </a>
             </div>
@@ -6384,41 +6380,117 @@ function handleRouting() {
   }
 }
 
-// Smooth View Enter/Exit Transition Orchestrator
+// Smooth View Enter/Exit Transition Orchestrator (Race-Safe & Transform-Clean)
 let _routeTransitionTimer = null;
+let _routeTransitionSeq = 0;
+let _lastRenderedRouteKey = '';
+
+function getCurrentRouteKey() {
+  const cleanPath = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  const rawHash = (window.location.hash || '#home').trim();
+  return `${cleanPath}|${rawHash}`;
+}
+
+function playAndCleanAnimation(el, className, fallbackMs = 450) {
+  if (!el) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    el.classList.remove(className);
+    el.removeEventListener('animationend', onEnd);
+  };
+  const onEnd = (ev) => {
+    if (ev.target === el) cleanup();
+  };
+  el.addEventListener('animationend', onEnd);
+  window.setTimeout(cleanup, fallbackMs);
+}
+
 function applyViewEntranceAnimation() {
   const container = document.getElementById('workspace-content') || document.querySelector('.workspace-content');
   if (!container) return;
 
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   container.classList.remove('qz-view-exiting', 'qz-view-entering');
-  void container.offsetWidth; // force reflow for clean replay
-  container.classList.add('qz-view-entering');
 
-  // Stagger first 10 major cards/columns/sections for lush bounce cascade
-  const items = container.querySelectorAll('.demobook-card-minimal, .kanban-column, .keep-card, .bento-card, .consolidated-boards-card, .crm-embedded-section, .keep-entry-card, .glass-panel');
+  if (prefersReduced) return;
+
+  // Cleanly animate content and remove class on completion so fixed/sticky
+  // children and GPU layers are never trapped by a lingering transform
+  playAndCleanAnimation(container, 'qz-view-entering', 420);
+
+  // Coordinate header & properties entry with body (only when visible)
+  const wsHeader = document.querySelector('.workspace-header');
+  if (wsHeader && wsHeader.style.display !== 'none') {
+    playAndCleanAnimation(wsHeader, 'qz-header-entering', 360);
+  }
+  const propBlock = document.getElementById('properties-block');
+  if (propBlock && propBlock.style.display !== 'none') {
+    playAndCleanAnimation(propBlock, 'qz-header-entering', 360);
+  }
+
+  // Skip card stagger inside fullscreen Rhizome Home (it has its own choreography)
+  const ws = document.querySelector('.workspace');
+  if (ws && ws.classList.contains('rhizome-home-active')) return;
+
+  // Gently stagger first 8 major cards/columns/sections and clean up after finish
+  const items = container.querySelectorAll(
+    '.demobook-card-minimal, .kanban-column, .keep-card, .bento-card, .consolidated-boards-card, .crm-embedded-section, .keep-entry-card, .glass-panel, .wt-compact-card'
+  );
   items.forEach((el, idx) => {
-    if (idx < 10) {
+    if (idx < 8) {
       el.style.setProperty('--stagger-i', String(idx));
       el.classList.remove('qz-stagger-item');
       void el.offsetWidth;
       el.classList.add('qz-stagger-item');
+
+      const delayMs = idx * 34;
+      let cleaned = false;
+      const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        el.classList.remove('qz-stagger-item');
+        el.style.removeProperty('--stagger-i');
+        el.removeEventListener('animationend', onEnd);
+      };
+      const onEnd = (ev) => {
+        if (ev.target === el) cleanup();
+      };
+      el.addEventListener('animationend', onEnd);
+      window.setTimeout(cleanup, 380 + delayMs);
     }
   });
 }
 
 function handleRoutingWithTransition() {
+  const nextRouteKey = getCurrentRouteKey();
+  if (nextRouteKey === _lastRenderedRouteKey && !_routeTransitionTimer) {
+    return;
+  }
+
   const container = document.getElementById('workspace-content') || document.querySelector('.workspace-content');
+  const seq = ++_routeTransitionSeq;
+
   if (_routeTransitionTimer) {
     clearTimeout(_routeTransitionTimer);
     _routeTransitionTimer = null;
   }
 
-  // Close mobile sidebar drawer gracefully when navigating
+  // Close overlays & drawers gracefully before switching routes
   closeSidebarMobile();
+  closeRhizomePopup();
 
-  if (!container || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!container || prefersReduced) {
+    _lastRenderedRouteKey = nextRouteKey;
     handleRouting();
-    applyViewEntranceAnimation();
+    const ws = document.querySelector('.workspace');
+    if (ws) ws.scrollTop = 0;
     return;
   }
 
@@ -6427,16 +6499,22 @@ function handleRoutingWithTransition() {
 
   _routeTransitionTimer = setTimeout(() => {
     _routeTransitionTimer = null;
+    if (seq !== _routeTransitionSeq) return;
+    _lastRenderedRouteKey = getCurrentRouteKey();
     handleRouting();
     const ws = document.querySelector('.workspace');
     if (ws) ws.scrollTop = 0;
     applyViewEntranceAnimation();
-  }, 190);
+  }, 145);
 }
 
-// Listen to Hash Changes & Back/Forward on /merry
+// Listen to Hash Changes & Back/Forward on /merry (deduplicated via route key)
 window.addEventListener('hashchange', handleRoutingWithTransition);
-window.addEventListener('popstate', handleRouting);
+window.addEventListener('popstate', () => {
+  if (getCurrentRouteKey() !== _lastRenderedRouteKey) {
+    handleRoutingWithTransition();
+  }
+});
 initNavExplorer();
 
 // PWA Service Worker & Install Handler
@@ -6536,8 +6614,24 @@ document.getElementById('rhizome-popup-overlay')?.addEventListener('click', (e) 
   }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeRhizomePopup();
+  if (e.key === 'Escape') {
+    closeRhizomePopup();
+    document.querySelectorAll('.modal-overlay.show, .modal-overlay.active').forEach((m) => {
+      m.classList.remove('show', 'active');
+    });
+  }
 });
+
+// Viewport resize transition-freeze guard (prevents cross-breakpoint jump glitches)
+let _qzResizeTimer = null;
+window.addEventListener('resize', () => {
+  document.documentElement.classList.add('qz-resizing');
+  if (_qzResizeTimer) clearTimeout(_qzResizeTimer);
+  _qzResizeTimer = setTimeout(() => {
+    document.documentElement.classList.remove('qz-resizing');
+    _qzResizeTimer = null;
+  }, 140);
+}, { passive: true });
 
 // Sidebar Backdrop Click Event Handler
 document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
@@ -7056,6 +7150,7 @@ taskForm.addEventListener('submit', (e) => {
 checkOAuthCallback();
 buildDocTree();
 try {
+  _lastRenderedRouteKey = getCurrentRouteKey();
   handleRouting();
 } finally {
   document.documentElement.classList.add('qz-app-ready');
