@@ -477,7 +477,11 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .fab-kbd{top:50%;right:-15px;transform:translateY(-50%)}
 .split.kbd-full .fab-kbd{right:8px}
 .fab-pad{bottom:8px;left:8px}
-.pad{position:relative;flex:1.22;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;overflow:hidden;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
+.pad-wrap{flex:1.22;display:flex;gap:6px;min-height:0}
+.pad{position:relative;flex:1;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;overflow:hidden;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
+.scroller{width:34px;flex-shrink:0;border-radius:14px;border:1.5px solid rgba(184,156,80,.5);background:linear-gradient(180deg,#fdfaf0 0%,#f1f5f9 50%,#fdfaf0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:none;box-shadow:inset 0 2px 10px rgba(15,23,42,.06)}
+.scroller span{width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none}
+.scroller.active{border-color:#d4af37;background:linear-gradient(180deg,#f5ebd0 0%,#fdfaf0 50%,#f5ebd0 100%)}
 .pad.dragging{border-color:#d4af37;box-shadow:inset 0 0 0 2px rgba(212,175,55,.45)}
 .hint{pointer-events:none;text-align:center;opacity:.48;padding:10px}
 .hint b{display:block;letter-spacing:.14em;color:#9a7d2e;margin-bottom:3px;font-size:.82rem}
@@ -550,12 +554,17 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
             <button class="uk g" data-pk="ArrowRight">▶</button>
           </div>
         </div>
-        <div class="pad" id="pad">
-          <div id="hud" class="hud"></div>
-          <button class="fab-tog fab-pad" id="tog-pad" title="Expandir trackpad hacia arriba (ocultar bloque numérico)">▲</button>
-          <div class="hint">
-            <b>PRECISION TRACKPAD</b>
-            <small>1 dedo: mover / tap / doble tap+arrastrar<br>2 dedos: scroll H/V / pellizcar zoom / clic der<br>3 dedos: multiventana / cambiar app / escritorio<br>4 dedos: escritorios virtuales / maximizar</small>
+        <div class="pad-wrap">
+          <div class="pad" id="pad">
+            <div id="hud" class="hud"></div>
+            <button class="fab-tog fab-pad" id="tog-pad" title="Expandir trackpad hacia arriba (ocultar bloque numérico)">▲</button>
+            <div class="hint">
+              <b>PRECISION TRACKPAD</b>
+              <small>1 dedo: mover / tap / doble tap+arrastrar<br>2 dedos: pellizcar zoom / tap clic der • Barra der: scroll<br>3 dedos: multiventana / cambiar app / escritorio<br>4 dedos: escritorios virtuales / maximizar</small>
+            </div>
+          </div>
+          <div class="scroller" id="scroller" title="Desliza 1 dedo para Scroll">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
         </div>
         <div class="clicks">
@@ -947,16 +956,11 @@ pad.addEventListener('touchmove',e=>{
   } else if(n===2){
     const curDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
     const dPinch=curDist-pinchDist;
-    if(Math.abs(dPinch)>14){
+    if(Math.abs(dPinch)>12){
       send({target:'pc',action:'zoom',delta:dPinch>0?120:-120});
       showHud(dPinch>0?'🔍 Zoom +':'🔍 Zoom -');
       pinchDist=curDist;
       mv=true;
-    } else {
-      const dir=naturalScroll?1:-1;
-      const sy=Math.abs(dy)>0.6?Math.round(dy*dir*scrollSpd*2):0;
-      const sx=Math.abs(dx)>1.2?Math.round(-dx*dir*scrollSpd*2):0;
-      if(sy||sx)send({target:'pc',action:'scroll',dy:sy,dx:sx});
     }
   } else if(n===3 && !multiFired){
     if(Math.hypot(totX,totY)>52){
@@ -1019,6 +1023,27 @@ pad.addEventListener('touchcancel',()=>{
   if(tapDragging){tapDragging=false;pad.classList.remove('dragging');send({target:'pc',action:'up',button:'left'});}
   maxT=0; multiFired=false;
 });
+
+// Dedicated Right-Side Vertical Scroller (1 finger = pure smooth scroll, zero zoom conflict)
+const scroller=document.getElementById('scroller');
+let scY=0;
+scroller.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  scroller.classList.add('active');
+  scY=e.touches[0].clientY;
+},{passive:false});
+scroller.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  const y=e.touches[0].clientY;
+  const dy=y-scY;
+  scY=y;
+  const dir=naturalScroll?1:-1;
+  if(Math.abs(dy)>0.5){
+    send({target:'pc',action:'scroll',dy:Math.round(dy*dir*scrollSpd*2.4),dx:0});
+  }
+},{passive:false});
+scroller.addEventListener('touchend',e=>{e.preventDefault();scroller.classList.remove('active');},{passive:false});
+scroller.addEventListener('touchcancel',()=>scroller.classList.remove('active'));
 </script>
 </body>
 </html>"""

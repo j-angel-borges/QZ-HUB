@@ -432,9 +432,16 @@
   border-color: #b89c50;
 }
 
+.qz-rem-pad-wrap {
+  flex: 1.15;
+  display: flex;
+  gap: 6px;
+  min-height: 0;
+}
+
 .qz-rem-trackpad {
   position: relative;
-  flex: 1.15;
+  flex: 1;
   width: 100%;
   background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
   border: 1.5px solid rgba(184, 156, 80, 0.55);

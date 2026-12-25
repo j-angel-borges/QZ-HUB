@@ -178,11 +178,19 @@ export function renderQuarzRemote() {
               <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowRight">▶</button>
             </div>
           </div>
-          <div id="qz-rem-trackpad" class="qz-rem-trackpad">
-            <button type="button" id="qz-rem-tog-pad" class="qz-rem-fab qz-rem-fab-pad" title="Expandir trackpad hacia arriba">▲</button>
-            <div class="qz-rem-trackpad-hint">
-              <strong>PRECISION TRACKPAD</strong>
-              <span>1 dedo: mover/tap/arrastrar • 2 dedos: scroll H/V + zoom • 3 dedos: multiventana • 4 dedos: escritorios</span>
+          <div class="qz-rem-pad-wrap">
+            <div id="qz-rem-trackpad" class="qz-rem-trackpad">
+              <button type="button" id="qz-rem-tog-pad" class="qz-rem-fab qz-rem-fab-pad" title="Expandir trackpad hacia arriba">▲</button>
+              <div class="qz-rem-trackpad-hint">
+                <strong>PRECISION TRACKPAD</strong>
+                <span>1 dedo: mover/tap • 2 dedos: zoom/clic der • Barra der: scroll</span>
+              </div>
+            </div>
+            <div id="qz-rem-scroller" style="width:34px;flex-shrink:0;border-radius:14px;border:1.5px solid rgba(184,156,80,.5);background:linear-gradient(180deg,#fdfaf0 0%,#f1f5f9 50%,#fdfaf0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:none;">
+              <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
+              <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
+              <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
+              <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
             </div>
           </div>
           <div class="qz-rem-click-row">
