@@ -63,6 +63,10 @@ if IS_WINDOWS:
         "Alt": 0x12,
         "Control": 0x11,
         "Shift": 0x10,
+        "F2": 0x71,
+        "F4": 0x73,
+        "F11": 0x7A,
+        "F12": 0x7B,
     }
 
     class KEYBDINPUT(ctypes.Structure):

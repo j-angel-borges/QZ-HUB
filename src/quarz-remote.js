@@ -15,19 +15,19 @@ const STORAGE_PC_PORT = 'qz_remote_pc_port';
 const STORAGE_TV_IP = 'qz_remote_tv_ip';
 
 const ROWS_ALPHA = [
-  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'BACKSPACE'],
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ'],
-  ['SHIFT', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'BACKSPACE'],
-  ['SYM', 'SPACE', '.', 'ENTER']
+  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ', 'ENTER'],
+  ['SHIFT', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', 'SYM'],
+  ['ESC', 'CTRL', 'WIN', 'ALT', 'SPACE', 'F2', 'F4', 'F11', 'F12']
 ];
 
 const ROWS_SYM = [
-  ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')'],
+  ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')', 'BACKSPACE'],
   ['-', '_', '=', '+', '[', ']', '{', '}', '/', '\\'],
-  [':', ';', '"', "'", '<', '>', '?', ',', '.', '~'],
-  ['SHIFT', '¿', '¡', '|', '`', '€', '°', 'TAB', 'BACKSPACE'],
-  ['SYM', 'SPACE', '/', 'ENTER']
+  [':', ';', '"', "'", '<', '>', '?', '¿', '¡', '~', 'ENTER'],
+  ['SHIFT', '|', '`', '€', '°', 'TAB', ',', '.', '/', 'SYM'],
+  ['ESC', 'CTRL', 'WIN', 'ALT', 'SPACE', 'F2', 'F4', 'F11', 'F12']
 ];
 
 function sendPayload(obj) {
@@ -60,7 +60,7 @@ function renderKeyboardRowsHTML() {
   return rows.map((row) => {
     const keysHtml = row.map((k) => {
       if (k === 'SHIFT') {
-        return `<button type="button" class="qz-rem-key wide ${_shift ? 'active-mod' : ''}" data-kbd-special="SHIFT">⇧ Shift</button>`;
+        return `<button type="button" class="qz-rem-key wide ${_shift ? 'active-mod' : ''}" data-kbd-special="SHIFT">⇧</button>`;
       }
       if (k === 'BACKSPACE') {
         return `<button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button>`;
@@ -76,6 +76,21 @@ function renderKeyboardRowsHTML() {
       }
       if (k === 'TAB') {
         return `<button type="button" class="qz-rem-key wide" data-kbd-special="TAB">⇥</button>`;
+      }
+      if (k === 'ESC') {
+        return `<button type="button" class="qz-rem-key win-key" data-kbd-special="ESC">Esc</button>`;
+      }
+      if (k === 'CTRL') {
+        return `<button type="button" class="qz-rem-key win-key" data-kbd-special="CTRL">Ctrl</button>`;
+      }
+      if (k === 'WIN') {
+        return `<button type="button" class="qz-rem-key win-key" data-kbd-special="WIN">⊞ Win</button>`;
+      }
+      if (k === 'ALT') {
+        return `<button type="button" class="qz-rem-key win-key" data-kbd-special="ALT">Alt</button>`;
+      }
+      if (k === 'F2' || k === 'F4' || k === 'F11' || k === 'F12') {
+        return `<button type="button" class="qz-rem-key fn-key" data-kbd-special="${k}">${k}</button>`;
       }
       const display = (!_symbols && _shift) ? k.toUpperCase() : k;
       return `<button type="button" class="qz-rem-key" data-kbd-char="${display.replace(/"/g, '&quot;')}">${display}</button>`;
@@ -124,9 +139,7 @@ export function renderQuarzRemote() {
       <!-- LEFT: Tactile Keyboard (No Android OS keyboard popup) -->
       <div class="qz-rem-kbd-panel">
         <div class="qz-rem-macro-strip">
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="Escape">Esc</button>
           <button type="button" class="qz-rem-macro-btn" data-pc-combo="Alt,Tab">Alt+Tab</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="Win">⊞</button>
           <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeDown">🔉</button>
           <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeMute">🔇</button>
           <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeUp">🔊</button>
@@ -347,6 +360,20 @@ function bindKeyboardEvents() {
       }
       if (special === 'TAB') {
         sendPayload({ target: 'pc', action: 'key', key: 'Tab' });
+        return;
+      }
+      const winKeyMap = {
+        ESC: 'Escape',
+        CTRL: 'Control',
+        WIN: 'Win',
+        ALT: 'Alt',
+        F2: 'F2',
+        F4: 'F4',
+        F11: 'F11',
+        F12: 'F12'
+      };
+      if (special && winKeyMap[special]) {
+        sendPayload({ target: 'pc', action: 'key', key: winKeyMap[special] });
         return;
       }
 

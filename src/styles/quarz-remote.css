@@ -228,11 +228,29 @@
 }
 
 .qz-rem-key.space {
-  flex: 4.5;
+  flex: 3.4;
   font-family: 'Space Mono', monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
   color: #94a3b8;
+}
+
+.qz-rem-key.win-key {
+  flex: 1.15;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  background: rgba(30, 41, 59, 0.78);
+  border-color: rgba(184, 156, 80, 0.32);
+  color: #e2e8f0;
+}
+
+.qz-rem-key.fn-key {
+  flex: 0.95;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  background: rgba(17, 24, 39, 0.92);
+  border-color: rgba(184, 156, 80, 0.25);
+  color: #d4af37;
 }
 
 .qz-rem-key.enter {
