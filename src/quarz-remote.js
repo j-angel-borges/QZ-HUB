@@ -132,46 +132,56 @@ export function renderQuarzRemote() {
       </div>
     </div>
 
-    <!-- Split Workspace: Left Keyboard | Right Trackpad / TV -->
-    <div class="qz-rem-split">
-      <!-- LEFT: Tactile Keyboard (No Android OS keyboard popup) -->
+    <!-- Split Workspace: Left Full-Height Keyboard | Right Numpad/Utils + Trackpad -->
+    <div id="qz-rem-split" class="qz-rem-split">
+      <!-- LEFT: Tactile Keyboard (Full height, no macro bar stealing space) -->
       <div class="qz-rem-kbd-panel">
-        <div class="qz-rem-macro-strip">
-          <button type="button" class="qz-rem-macro-btn" data-pc-combo="Win,Tab" title="Multiventana">⊞ Vista</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-combo="Win,D" title="Mostrar Escritorio">🖥 Desk</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-combo="Alt,Tab">Alt+Tab</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeDown">🔉</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeMute">🔇</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeUp">🔊</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="MediaPlayPause">⏯</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="ArrowLeft">◀</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="ArrowUp">▲</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="ArrowDown">▼</button>
-          <button type="button" class="qz-rem-macro-btn" data-pc-key="ArrowRight">▶</button>
-        </div>
         <div id="qz-rem-kbd-rows" class="qz-rem-kbd-rows">
           ${renderKeyboardRowsHTML()}
         </div>
+        <button type="button" id="qz-rem-tog-kbd" class="qz-rem-fab qz-rem-fab-kbd" title="Expandir teclado completo">▶</button>
       </div>
 
-      <!-- RIGHT: Numpad (Top) + Trackpad (Bottom) or TV D-Pad -->
-      <div class="qz-rem-pad-panel">
+      <!-- RIGHT: Numpad/Utils (Top) + Trackpad (Bottom) or TV D-Pad -->
+      <div id="qz-rem-right-col" class="qz-rem-pad-panel">
         <div id="qz-rem-pc-right" style="display:${_mode === 'pc' ? 'flex' : 'none'}; flex-direction:column; gap:8px; flex:1; min-height:0;">
-          <div class="qz-rem-numpad">
-            <button type="button" class="qz-rem-num-key" data-num-char="1">1</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="2">2</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="3">3</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="4">4</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="5">5</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="6">6</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="7">7</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="8">8</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="9">9</button>
-            <button type="button" class="qz-rem-num-key sym" data-num-char="#">#</button>
-            <button type="button" class="qz-rem-num-key" data-num-char="0">0</button>
-            <button type="button" class="qz-rem-num-key sym" data-num-char="*">*</button>
+          <div id="qz-rem-top-block" class="qz-rem-top-block">
+            <button type="button" id="qz-rem-tog-num" class="qz-rem-fab qz-rem-fab-num" title="Alternar Números / Utilidades">⚡</button>
+            <div class="qz-rem-numpad">
+              <button type="button" class="qz-rem-num-key" data-num-char="1">1</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="2">2</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="3">3</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="4">4</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="5">5</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="6">6</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="7">7</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="8">8</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="9">9</button>
+              <button type="button" class="qz-rem-num-key sym" data-num-char="#">#</button>
+              <button type="button" class="qz-rem-num-key" data-num-char="0">0</button>
+              <button type="button" class="qz-rem-num-key sym" data-num-char="*">*</button>
+            </div>
+            <div class="qz-rem-utilpad">
+              <button type="button" class="qz-rem-util-key gold-tint" data-pc-combo="Win,Tab">⊞ Vista</button>
+              <button type="button" class="qz-rem-util-key gold-tint" data-pc-combo="Win,D">🖥 Desk</button>
+              <button type="button" class="qz-rem-util-key gold-tint" data-pc-combo="Alt,Tab">Alt+Tab</button>
+              <button type="button" class="qz-rem-util-key" data-pc-key="Tab">⇥ Tab</button>
+              <button type="button" class="qz-rem-util-key" data-pc-zoom="-120">🔍-</button>
+              <button type="button" class="qz-rem-util-key" data-pc-combo="Control,0">100%</button>
+              <button type="button" class="qz-rem-util-key" data-pc-zoom="120">🔍+</button>
+              <button type="button" class="qz-rem-util-key" data-pc-key="Delete">Supr</button>
+              <button type="button" class="qz-rem-util-key" data-pc-key="VolumeDown">🔉</button>
+              <button type="button" class="qz-rem-util-key" data-pc-key="VolumeMute">🔇</button>
+              <button type="button" class="qz-rem-util-key" data-pc-key="VolumeUp">🔊</button>
+              <button type="button" class="qz-rem-util-key" data-pc-key="MediaPlayPause">⏯</button>
+              <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowLeft">◀</button>
+              <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowUp">▲</button>
+              <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowDown">▼</button>
+              <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowRight">▶</button>
+            </div>
           </div>
           <div id="qz-rem-trackpad" class="qz-rem-trackpad">
+            <button type="button" id="qz-rem-tog-pad" class="qz-rem-fab qz-rem-fab-pad" title="Expandir trackpad hacia arriba">▲</button>
             <div class="qz-rem-trackpad-hint">
               <strong>PRECISION TRACKPAD</strong>
               <span>1 dedo: mover/tap/arrastrar • 2 dedos: scroll H/V + zoom • 3 dedos: multiventana • 4 dedos: escritorios</span>
@@ -464,6 +474,37 @@ function setupQuarzRemoteEvents(cockpit) {
       if (tvRight) tvRight.style.display = _mode === 'tv' ? 'flex' : 'none';
     });
   });
+
+  // 3 Ergonomic Layout Toggles
+  const splitEl = document.getElementById('qz-rem-split');
+  const rightCol = document.getElementById('qz-rem-right-col');
+  const topBlock = document.getElementById('qz-rem-top-block');
+  const togNum = document.getElementById('qz-rem-tog-num');
+  const togKbd = document.getElementById('qz-rem-tog-kbd');
+  const togPad = document.getElementById('qz-rem-tog-pad');
+
+  togNum?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const isUtils = topBlock?.classList.toggle('utils');
+    togNum.classList.toggle('active', !!isUtils);
+    togNum.textContent = isUtils ? '123' : '⚡';
+  });
+  togKbd?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const full = splitEl?.classList.toggle('kbd-full');
+    togKbd.classList.toggle('active', !!full);
+    togKbd.textContent = full ? '◀' : '▶';
+  });
+  togPad?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const full = rightCol?.classList.toggle('pad-full');
+    togPad.classList.toggle('active', !!full);
+    togPad.textContent = full ? '▼' : '▲';
+  });
+  togPad?.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
 
   // Bind tactile keyboard
   bindKeyboardEvents();

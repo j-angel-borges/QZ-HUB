@@ -443,26 +443,40 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .tab.active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
 .btn{padding:5px 9px;border-radius:8px;border:1px solid rgba(15,23,42,.14);background:#fff;color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:600;cursor:pointer}
 .btn.gold{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
-.split{flex:1;display:grid;grid-template-columns:2.05fr 1fr;gap:10px;padding:10px;min-height:0}
-.kbd{display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;min-height:0}
-.macros{display:flex;gap:5px}
-.mbtn{flex:1;padding:6px 4px;border-radius:8px;border:1px solid rgba(15,23,42,.1);background:#f8fafc;color:#334155;font-family:monospace;font-size:.66rem;font-weight:700}
-.mbtn:active{background:#d4af37;color:#fff}
+.split{position:relative;flex:1;display:grid;grid-template-columns:2.05fr 1fr;gap:10px;padding:10px;min-height:0}
+.split.kbd-full{grid-template-columns:1fr}
+.split.kbd-full .right{display:none}
+.kbd{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;min-height:0}
 .rows{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
 .row{flex:1;display:flex;gap:5px;min-height:0}
-.k{flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:.98rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14);padding:0;min-width:0}
-.k.wide{flex:1.5;font-family:monospace;font-size:.76rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);color:#334155}
-.k.space{flex:3.4;font-family:monospace;font-size:.7rem;letter-spacing:.12em;color:#64748b}
-.k.win{flex:1.15;font-family:monospace;font-size:.7rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-color:rgba(184,156,80,.42)}
-.k.fn{flex:.95;font-family:monospace;font-size:.7rem;background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.5);color:#8a6d1f}
+.k{flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.05rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14);padding:0;min-width:0}
+.k.wide{flex:1.5;font-family:monospace;font-size:.78rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);color:#334155}
+.k.space{flex:3.4;font-family:monospace;font-size:.72rem;letter-spacing:.12em;color:#64748b}
+.k.win{flex:1.15;font-family:monospace;font-size:.72rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-color:rgba(184,156,80,.42)}
+.k.fn{flex:.95;font-family:monospace;font-size:.72rem;background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.5);color:#8a6d1f}
 .k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
 .k.on,.k:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px)}
 .k.locked{background:linear-gradient(135deg,#0f172a,#1e293b);color:#d4af37;border:2px solid #d4af37;box-shadow:0 0 10px rgba(212,175,55,.45)}
-.right{display:flex;flex-direction:column;gap:8px;min-height:0}
-.numpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;flex:.88;min-height:0}
-.nk{display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.1rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14)}
+.right{position:relative;display:flex;flex-direction:column;gap:8px;min-height:0}
+.right.pad-full .top-block{display:none}
+.top-block{position:relative;flex:.92;min-height:0;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;padding:8px;display:flex}
+.numpad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
+.utilpad{flex:1;display:none;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px}
+.top-block.utils .numpad{display:none}
+.top-block.utils .utilpad{display:grid}
+.nk{display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.1rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14);padding:0}
 .nk.s{background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.45);color:#8a6d1f}
-.nk:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;transform:translateY(1px)}
+.uk{display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.7rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12);padding:2px}
+.uk.g{background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.45);color:#8a6d1f}
+.nk:active,.uk:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;transform:translateY(1px)}
+/* 3 Floating Corner/Divider Toggle Pills */
+.fab-tog{position:absolute;z-index:12;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(184,156,80,.78);background:rgba(255,255,255,.94);color:#8a6d1f;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(15,23,42,.15);cursor:pointer;padding:0;transition:transform .12s,background .12s}
+.fab-tog:active{transform:scale(.9)}
+.fab-tog.active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
+.fab-num{top:6px;left:6px}
+.fab-kbd{top:50%;right:-15px;transform:translateY(-50%)}
+.split.kbd-full .fab-kbd{right:8px}
+.fab-pad{bottom:8px;left:8px}
 .pad{position:relative;flex:1.22;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;overflow:hidden;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
 .pad.dragging{border-color:#d4af37;box-shadow:inset 0 0 0 2px rgba(212,175,55,.45)}
 .hint{pointer-events:none;text-align:center;opacity:.48;padding:10px}
@@ -504,38 +518,43 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
       <button class="btn" id="fs" title="Pantalla completa">⛶</button>
     </div>
   </div>
-  <div class="split">
+  <div class="split" id="split">
     <div class="kbd">
-      <div class="macros">
-        <button class="mbtn" data-combo="Win,Tab" title="Multiventana">⊞ Vista</button>
-        <button class="mbtn" data-combo="Win,D" title="Escritorio">🖥 Desk</button>
-        <button class="mbtn" data-combo="Alt,Tab">Alt+Tab</button>
-        <button class="mbtn" data-pk="Tab">⇥ Tab</button>
-        <button class="mbtn" data-pk="Delete">Supr</button>
-        <button class="mbtn" data-zoom="-120" title="Alejar Zoom">🔍-</button>
-        <button class="mbtn" data-combo="Control,0" title="Zoom 100%">100%</button>
-        <button class="mbtn" data-zoom="120" title="Acercar Zoom">🔍+</button>
-        <button class="mbtn" data-pk="VolumeDown">🔉</button>
-        <button class="mbtn" data-pk="VolumeMute">🔇</button>
-        <button class="mbtn" data-pk="VolumeUp">🔊</button>
-        <button class="mbtn" data-pk="MediaPlayPause">⏯</button>
-        <button class="mbtn" data-pk="ArrowLeft">◀</button>
-        <button class="mbtn" data-pk="ArrowUp">▲</button>
-        <button class="mbtn" data-pk="ArrowDown">▼</button>
-        <button class="mbtn" data-pk="ArrowRight">▶</button>
-      </div>
       <div class="rows" id="rows"></div>
+      <button class="fab-tog fab-kbd" id="tog-kbd" title="Expandir teclado completo (ocultar números y trackpad)">▶</button>
     </div>
-    <div class="right">
+    <div class="right" id="right-col">
       <div id="pc-r" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
-        <div class="numpad">
-          <button class="nk" data-nc="1">1</button><button class="nk" data-nc="2">2</button><button class="nk" data-nc="3">3</button>
-          <button class="nk" data-nc="4">4</button><button class="nk" data-nc="5">5</button><button class="nk" data-nc="6">6</button>
-          <button class="nk" data-nc="7">7</button><button class="nk" data-nc="8">8</button><button class="nk" data-nc="9">9</button>
-          <button class="nk s" data-nc="#">#</button><button class="nk" data-nc="0">0</button><button class="nk s" data-nc="*">*</button>
+        <div class="top-block" id="top-block">
+          <button class="fab-tog fab-num" id="tog-num" title="Alternar Números / Utilidades (Vista, Flechas, Audio, Zoom)">⚡</button>
+          <div class="numpad">
+            <button class="nk" data-nc="1">1</button><button class="nk" data-nc="2">2</button><button class="nk" data-nc="3">3</button>
+            <button class="nk" data-nc="4">4</button><button class="nk" data-nc="5">5</button><button class="nk" data-nc="6">6</button>
+            <button class="nk" data-nc="7">7</button><button class="nk" data-nc="8">8</button><button class="nk" data-nc="9">9</button>
+            <button class="nk s" data-nc="#">#</button><button class="nk" data-nc="0">0</button><button class="nk s" data-nc="*">*</button>
+          </div>
+          <div class="utilpad">
+            <button class="uk g" data-combo="Win,Tab">⊞ Vista</button>
+            <button class="uk g" data-combo="Win,D">🖥 Desk</button>
+            <button class="uk g" data-combo="Alt,Tab">Alt+Tab</button>
+            <button class="uk" data-pk="Tab">⇥ Tab</button>
+            <button class="uk" data-zoom="-120">🔍-</button>
+            <button class="uk" data-combo="Control,0">100%</button>
+            <button class="uk" data-zoom="120">🔍+</button>
+            <button class="uk" data-pk="Delete">Supr</button>
+            <button class="uk" data-pk="VolumeDown">🔉</button>
+            <button class="uk" data-pk="VolumeMute">🔇</button>
+            <button class="uk" data-pk="VolumeUp">🔊</button>
+            <button class="uk" data-pk="MediaPlayPause">⏯</button>
+            <button class="uk g" data-pk="ArrowLeft">◀</button>
+            <button class="uk g" data-pk="ArrowUp">▲</button>
+            <button class="uk g" data-pk="ArrowDown">▼</button>
+            <button class="uk g" data-pk="ArrowRight">▶</button>
+          </div>
         </div>
         <div class="pad" id="pad">
           <div id="hud" class="hud"></div>
+          <button class="fab-tog fab-pad" id="tog-pad" title="Expandir trackpad hacia arriba (ocultar bloque numérico)">▲</button>
           <div class="hint">
             <b>PRECISION TRACKPAD</b>
             <small>1 dedo: mover / tap / doble tap+arrastrar<br>2 dedos: scroll H/V / pellizcar zoom / clic der<br>3 dedos: multiventana / cambiar app / escritorio<br>4 dedos: escritorios virtuales / maximizar</small>
@@ -658,6 +677,36 @@ setInterval(()=>{
 },2500);
 
 document.getElementById('reconn').onclick=()=>{wsOk=false;updateUi('Reconectando...');connect();};
+
+// 3 Layout Toggle Controls (1: Numpad<->Utils, 2: Full Keyboard, 3: Full Trackpad)
+const splitEl=document.getElementById('split');
+const rightCol=document.getElementById('right-col');
+const topBlock=document.getElementById('top-block');
+const togNum=document.getElementById('tog-num');
+const togKbd=document.getElementById('tog-kbd');
+const togPad=document.getElementById('tog-pad');
+
+togNum.addEventListener('pointerdown',e=>{
+  e.preventDefault(); e.stopPropagation();
+  const isUtils=topBlock.classList.toggle('utils');
+  togNum.classList.toggle('active',isUtils);
+  togNum.textContent=isUtils?'123':'⚡';
+  showHud(isUtils?'⚡ Panel Utilidades':'🔢 Bloque Numérico');
+});
+togKbd.addEventListener('pointerdown',e=>{
+  e.preventDefault(); e.stopPropagation();
+  const full=splitEl.classList.toggle('kbd-full');
+  togKbd.classList.toggle('active',full);
+  togKbd.textContent=full?'◀':'▶';
+});
+togPad.addEventListener('pointerdown',e=>{
+  e.preventDefault(); e.stopPropagation();
+  const full=rightCol.classList.toggle('pad-full');
+  togPad.classList.toggle('active',full);
+  togPad.textContent=full?'▼':'▲';
+  showHud(full?'🖱 Trackpad Expandido':'Panel Dividido');
+});
+togPad.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 
 // Config modal
 document.getElementById('s-sens').value=sens; document.getElementById('sv').textContent=sens+'x';

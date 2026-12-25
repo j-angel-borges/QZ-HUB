@@ -143,6 +143,7 @@
 
 /* Main Split Workspace: Wide Left Keyboard (~68%) | Right Numpad + Trackpad (~32%) */
 .qz-rem-split {
+  position: relative;
   flex: 1;
   display: grid;
   grid-template-columns: 2.05fr 1fr;
@@ -152,8 +153,17 @@
   overflow: hidden;
 }
 
+.qz-rem-split.kbd-full {
+  grid-template-columns: 1fr;
+}
+
+.qz-rem-split.kbd-full .qz-rem-pad-panel {
+  display: none;
+}
+
 /* LEFT: Custom Tactile Keyboard (Light White Glass) */
 .qz-rem-kbd-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -286,28 +296,112 @@
   border-color: #b89c50;
 }
 
-/* RIGHT: Numpad (Top) + Trackpad (Bottom) / TV Panel */
+/* RIGHT: Numpad/Utils (Top) + Trackpad (Bottom) / TV Panel */
 .qz-rem-pad-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 0;
 }
 
-.qz-rem-numpad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  gap: 6px;
-  padding: 8px;
+.qz-rem-pad-panel.pad-full .qz-rem-top-block {
+  display: none;
+}
+
+.qz-rem-top-block {
+  position: relative;
+  flex: 0.92;
+  min-height: 0;
   background: rgba(255, 255, 255, 0.84);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(184, 156, 80, 0.38);
   border-radius: 16px;
-  flex: 0.92;
-  min-height: 0;
+  padding: 8px;
+  display: flex;
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
 }
+
+.qz-rem-numpad {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.qz-rem-utilpad {
+  flex: 1;
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.qz-rem-top-block.utils .qz-rem-numpad {
+  display: none;
+}
+
+.qz-rem-top-block.utils .qz-rem-utilpad {
+  display: grid;
+}
+
+.qz-rem-util-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  color: #0f172a;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.12);
+}
+
+.qz-rem-util-key.gold-tint {
+  background: linear-gradient(180deg, #fdfaf0 0%, #f5ebd0 100%);
+  border-color: rgba(184, 156, 80, 0.45);
+  color: #8a6d1f;
+}
+
+.qz-rem-util-key:active {
+  background: linear-gradient(135deg, #b89c50, #d4af37);
+  color: #ffffff;
+}
+
+.qz-rem-fab {
+  position: absolute;
+  z-index: 12;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(184, 156, 80, 0.78);
+  background: rgba(255, 255, 255, 0.95);
+  color: #8a6d1f;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+  cursor: pointer;
+  padding: 0;
+}
+
+.qz-rem-fab.active {
+  background: linear-gradient(135deg, #b89c50, #d4af37);
+  color: #ffffff;
+  border-color: #b89c50;
+}
+
+.qz-rem-fab-num { top: 6px; left: 6px; }
+.qz-rem-fab-kbd { top: 50%; right: -15px; transform: translateY(-50%); }
+.qz-rem-split.kbd-full .qz-rem-fab-kbd { right: 8px; }
+.qz-rem-fab-pad { bottom: 8px; left: 8px; }
 
 .qz-rem-num-key {
   display: flex;
