@@ -455,7 +455,7 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k.win{flex:1.15;font-family:monospace;font-size:.72rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-color:rgba(184,156,80,.42)}
 .k.fn{flex:.95;font-family:monospace;font-size:.72rem;background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.5);color:#8a6d1f}
 .k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
-.k.on,.k:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px)}
+.k.on,.k.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px);transition:none}
 .k.locked{background:linear-gradient(135deg,#0f172a,#1e293b);color:#d4af37;border:2px solid #d4af37;box-shadow:0 0 10px rgba(212,175,55,.45)}
 .right{position:relative;display:flex;flex-direction:column;gap:8px;min-height:0}
 .right.pad-full .top-block{display:none}
@@ -468,7 +468,7 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .nk.s{background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.45);color:#8a6d1f}
 .uk{display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.7rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12);padding:2px}
 .uk.g{background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.45);color:#8a6d1f}
-.nk:active,.uk:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;transform:translateY(1px)}
+.nk.hit,.uk.hit,.cbtn.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px);transition:none}
 /* 3 Floating Corner/Divider Toggle Pills */
 .fab-tog{position:absolute;z-index:12;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(184,156,80,.78);background:rgba(255,255,255,.94);color:#8a6d1f;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(15,23,42,.15);cursor:pointer;padding:0;transition:transform .12s,background .12s}
 .fab-tog:active{transform:scale(.9)}
@@ -795,6 +795,12 @@ let bsTimer=null;
 function stopBs(){if(bsTimer){clearInterval(bsTimer);clearTimeout(bsTimer);bsTimer=null;}}
 
 function modClass(v){return v===2?'locked':(v===1?'on':'');}
+function flashKey(el){
+  if(!el)return;
+  el.classList.add('hit');
+  clearTimeout(el._ft);
+  el._ft=setTimeout(()=>el.classList.remove('hit'),85);
+}
 
 function drawKbd(){
   const r=sym?R2:R1;
@@ -817,6 +823,7 @@ function drawKbd(){
   el.querySelectorAll('.k').forEach(b=>{
     b.addEventListener('pointerdown',e=>{
       e.preventDefault();
+      flashKey(b);
       const s=b.dataset.s, c=b.dataset.c;
       if(s==='SH'){toggleMod('Shift');return}
       if(s==='SYM'){sym=!sym;drawKbd();return}
@@ -869,6 +876,7 @@ document.getElementById('fs').onclick=()=>{if(document.fullscreenElement)documen
 document.body.addEventListener('pointerdown',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})},{once:true});
 document.querySelectorAll('[data-nc]').forEach(b=>b.addEventListener('pointerdown',e=>{
   e.preventDefault();
+  flashKey(b);
   const sysMods=activeMods(false);
   if(mode==='pc'&&sysMods.length){
     const full=[...activeMods(true), b.dataset.nc];
@@ -879,16 +887,16 @@ document.querySelectorAll('[data-nc]').forEach(b=>b.addEventListener('pointerdow
     send({target:mode,action:'text',text:b.dataset.nc});
   }
 }));
-document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();sendWithMods(b.dataset.pk);}));
-document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const d=parseInt(b.dataset.zoom,10);send({target:'pc',action:'zoom',delta:d});showHud(d>0?'🔍 Zoom +':'🔍 Zoom -');}));
-document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
-document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'tv',action:'key',key:b.dataset.tk})}));
+document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);sendWithMods(b.dataset.pk);}));
+document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);const d=parseInt(b.dataset.zoom,10);send({target:'pc',action:'zoom',delta:d});showHud(d>0?'🔍 Zoom +':'🔍 Zoom -');}));
+document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
+document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);send({target:'tv',action:'key',key:b.dataset.tk})}));
 
 // Click buttons
 const pad=document.getElementById('pad');
-document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'down',button:'left'});});
+document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();flashKey(e.currentTarget);send({target:'pc',action:'down',button:'left'});});
 document.getElementById('lc').addEventListener('pointerup',e=>{e.preventDefault();send({target:'pc',action:'up',button:'left'});});
-document.getElementById('rc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'click',button:'right'});});
+document.getElementById('rc').addEventListener('pointerdown',e=>{e.preventDefault();flashKey(e.currentTarget);send({target:'pc',action:'click',button:'right'});});
 
 // Full Windows Precision Multitouch Gesture Engine (1, 2, 3, 4 fingers + pinch + tap-and-drag)
 const fingerDots=new Map();
