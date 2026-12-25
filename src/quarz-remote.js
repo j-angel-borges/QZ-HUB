@@ -146,7 +146,7 @@ export function renderQuarzRemote() {
       <div id="qz-rem-right-col" class="qz-rem-pad-panel">
         <div id="qz-rem-pc-right" style="display:${_mode === 'pc' ? 'flex' : 'none'}; flex-direction:column; gap:8px; flex:1; min-height:0;">
           <div id="qz-rem-top-block" class="qz-rem-top-block">
-            <button type="button" id="qz-rem-tog-num" class="qz-rem-fab qz-rem-fab-num" title="Alternar Números / Utilidades">⚡</button>
+            <button type="button" id="qz-rem-tog-num" class="qz-rem-fab qz-rem-fab-num" title="Alternar Números / Utilidades">▶</button>
             <div class="qz-rem-numpad">
               <button type="button" class="qz-rem-num-key" data-num-char="1">1</button>
               <button type="button" class="qz-rem-num-key" data-num-char="2">2</button>
@@ -488,7 +488,7 @@ function setupQuarzRemoteEvents(cockpit) {
     e.stopPropagation();
     const isUtils = topBlock?.classList.toggle('utils');
     togNum.classList.toggle('active', !!isUtils);
-    togNum.textContent = isUtils ? '123' : '⚡';
+    togNum.textContent = isUtils ? '◀' : '▶';
   });
   togKbd?.addEventListener('pointerdown', (e) => {
     e.preventDefault();

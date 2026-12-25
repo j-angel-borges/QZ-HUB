@@ -526,7 +526,7 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
     <div class="right" id="right-col">
       <div id="pc-r" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
         <div class="top-block" id="top-block">
-          <button class="fab-tog fab-num" id="tog-num" title="Alternar Números / Utilidades (Vista, Flechas, Audio, Zoom)">⚡</button>
+          <button class="fab-tog fab-num" id="tog-num" title="Alternar Números / Utilidades (Vista, Flechas, Audio, Zoom)">▶</button>
           <div class="numpad">
             <button class="nk" data-nc="1">1</button><button class="nk" data-nc="2">2</button><button class="nk" data-nc="3">3</button>
             <button class="nk" data-nc="4">4</button><button class="nk" data-nc="5">5</button><button class="nk" data-nc="6">6</button>
@@ -690,7 +690,7 @@ togNum.addEventListener('pointerdown',e=>{
   e.preventDefault(); e.stopPropagation();
   const isUtils=topBlock.classList.toggle('utils');
   togNum.classList.toggle('active',isUtils);
-  togNum.textContent=isUtils?'123':'⚡';
+  togNum.textContent=isUtils?'◀':'▶';
   showHud(isUtils?'⚡ Panel Utilidades':'🔢 Bloque Numérico');
 });
 togKbd.addEventListener('pointerdown',e=>{
