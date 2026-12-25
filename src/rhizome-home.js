@@ -36,6 +36,13 @@ const RHIZOME_DATA = {
         desc: 'Cockpit remoto, artefactos y automatización'
       },
       {
+        id: 'remote',
+        href: '#remote',
+        icon: '🖱️',
+        title: 'Quarz Remote',
+        desc: 'Trackpad Wi-Fi para PC & TV + Descarga'
+      },
+      {
         id: 'merry',
         href: '#merry',
         icon: '🎁',

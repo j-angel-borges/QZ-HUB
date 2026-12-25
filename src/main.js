@@ -29,6 +29,7 @@ import { manifestMarkdown, circadianoMarkdown, metricasMarkdown, dispositivosDat
 import './style.css';
 import './styles/merry-backpage.css';
 import { mountMerryBackpage, unmountMerryBackpage } from './merry-backpage.js';
+import { renderQuarzRemote } from './quarz-remote.js';
 import { qzIcon } from './icons.js';
 import { initNavExplorer } from './nav-explorer.js';
 import db from './ssot-db.json';
@@ -3497,6 +3498,10 @@ const renderers = {
   },
 
   // 6. Tools View (QZ TERMINAL COCKPIT & AGY DAEMON REMOTE ACCESS)
+  remote: () => {
+    renderQuarzRemote();
+  },
+
   herramientas: () => {
     const workspace = document.querySelector('.workspace');
     if (workspace) {
