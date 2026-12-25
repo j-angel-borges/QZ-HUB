@@ -443,10 +443,9 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .tab.active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
 .btn{padding:5px 9px;border-radius:8px;border:1px solid rgba(15,23,42,.14);background:#fff;color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:600;cursor:pointer}
 .btn.gold{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
-.split{position:relative;flex:1;display:grid;grid-template-columns:2.05fr 1fr;gap:10px;padding:10px;min-height:0}
-.split.kbd-full{grid-template-columns:1fr}
-.split.kbd-full .right{display:none}
-.kbd{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;min-height:0}
+.split{position:relative;flex:1;display:flex;flex-direction:row;gap:0;padding:10px;min-height:0}
+.kbd{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;min-height:0;min-width:0;overflow:hidden}
+.kbd.collapsed{display:none}
 .rows{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
 .row{flex:1;display:flex;gap:5px;min-height:0}
 .k{flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.05rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14);padding:0;min-width:0}
@@ -457,9 +456,10 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
 .k.on,.k.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px);transition:none}
 .k.locked{background:linear-gradient(135deg,#0f172a,#1e293b);color:#d4af37;border:2px solid #d4af37;box-shadow:0 0 10px rgba(212,175,55,.45)}
-.right{position:relative;display:flex;flex-direction:column;gap:8px;min-height:0}
-.right.pad-full .top-block{display:none}
-.top-block{position:relative;flex:.92;min-height:0;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;padding:8px;display:flex}
+.right{position:relative;display:flex;flex-direction:column;gap:0;min-height:0;min-width:0;overflow:hidden}
+.right.collapsed{display:none}
+.top-block{position:relative;min-height:0;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;padding:8px;display:flex;overflow:hidden}
+.top-block.collapsed{display:none}
 .numpad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
 .utilpad{flex:1;display:none;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px}
 .top-block.utils .numpad{display:none}
@@ -469,14 +469,19 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .uk{display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.7rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12);padding:2px}
 .uk.g{background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.45);color:#8a6d1f}
 .nk.hit,.uk.hit,.cbtn.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px);transition:none}
-/* 3 Floating Corner/Divider Toggle Pills */
-.fab-tog{position:absolute;z-index:12;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(184,156,80,.78);background:rgba(255,255,255,.94);color:#8a6d1f;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(15,23,42,.15);cursor:pointer;padding:0;transition:transform .12s,background .12s}
-.fab-tog:active{transform:scale(.9)}
+/* Resizable Split Lines (Touch-Friendly Drag Handles) */
+.resizer-v{width:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;z-index:15}
+.resizer-v::after{content:'';width:4px;height:52px;border-radius:999px;background:rgba(184,156,80,.48);transition:background .12s,height .12s}
+.resizer-v.dragging::after{background:#d4af37;height:96px;box-shadow:0 0 10px rgba(212,175,55,.6)}
+.resizer-h{height:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;z-index:15}
+.resizer-h::after{content:'';height:4px;width:52px;border-radius:999px;background:rgba(184,156,80,.48);transition:background .12s,width .12s}
+.resizer-h.dragging::after{background:#d4af37;width:96px;box-shadow:0 0 10px rgba(212,175,55,.6)}
+.pad-section{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.pad-section.collapsed{display:none}
+/* Numpad <-> Utils Corner Toggle */
+.fab-tog{position:absolute;z-index:12;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(184,156,80,.78);background:rgba(255,255,255,.94);color:#8a6d1f;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(15,23,42,.15);cursor:pointer;padding:0}
 .fab-tog.active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
 .fab-num{top:6px;left:6px}
-.fab-kbd{top:50%;right:-15px;transform:translateY(-50%)}
-.split.kbd-full .fab-kbd{right:8px}
-.fab-pad{bottom:8px;left:8px}
 .pad-wrap{flex:1.22;display:flex;gap:6px;min-height:0}
 .pad{position:relative;flex:1;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;overflow:hidden;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
 .scroller{width:34px;flex-shrink:0;border-radius:14px;border:1.5px solid rgba(184,156,80,.5);background:linear-gradient(180deg,#fdfaf0 0%,#f1f5f9 50%,#fdfaf0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:none;box-shadow:inset 0 2px 10px rgba(15,23,42,.06)}
@@ -523,12 +528,12 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
     </div>
   </div>
   <div class="split" id="split">
-    <div class="kbd">
+    <div class="kbd" id="kbd-col">
       <div class="rows" id="rows"></div>
-      <button class="fab-tog fab-kbd" id="tog-kbd" title="Expandir teclado completo (ocultar números y trackpad)">▶</button>
     </div>
+    <div class="resizer-v" id="resizer-v" title="Desliza para redimensionar Teclado / Panel Derecho (doble toque para restablecer)"></div>
     <div class="right" id="right-col">
-      <div id="pc-r" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+      <div id="pc-r" style="display:flex;flex-direction:column;flex:1;min-height:0">
         <div class="top-block" id="top-block">
           <button class="fab-tog fab-num" id="tog-num" title="Alternar Números / Utilidades (Vista, Flechas, Audio, Zoom)">▶</button>
           <div class="numpad">
@@ -554,22 +559,24 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
             <button class="uk g" data-pk="ArrowRight">▶</button>
           </div>
         </div>
-        <div class="pad-wrap">
-          <div class="pad" id="pad">
-            <div id="hud" class="hud"></div>
-            <button class="fab-tog fab-pad" id="tog-pad" title="Expandir trackpad hacia arriba (ocultar bloque numérico)">▲</button>
-            <div class="hint">
-              <b>PRECISION TRACKPAD</b>
-              <small>1 dedo: mover / tap / doble tap+arrastrar<br>2 dedos: pellizcar zoom / tap clic der • Barra der: scroll<br>3 dedos: multiventana / cambiar app / escritorio<br>4 dedos: escritorios virtuales / maximizar</small>
+        <div class="resizer-h" id="resizer-h" title="Desliza para redimensionar Números / Trackpad (doble toque para restablecer)"></div>
+        <div class="pad-section" id="pad-section">
+          <div class="pad-wrap">
+            <div class="pad" id="pad">
+              <div id="hud" class="hud"></div>
+              <div class="hint">
+                <b>PRECISION TRACKPAD</b>
+                <small>1 dedo: mover / tap / doble tap+arrastrar<br>2 dedos: pellizcar zoom / tap clic der • Barra der: scroll<br>3 dedos: multiventana / cambiar app / escritorio<br>4 dedos: escritorios virtuales / maximizar</small>
+              </div>
+            </div>
+            <div class="scroller" id="scroller" title="Desliza 1 dedo para Scroll">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
           </div>
-          <div class="scroller" id="scroller" title="Desliza 1 dedo para Scroll">
-            <span></span><span></span><span></span><span></span><span></span><span></span>
+          <div class="clicks">
+            <button class="cbtn" id="lc">CLIC IZQ</button>
+            <button class="cbtn" id="rc">CLIC DER</button>
           </div>
-        </div>
-        <div class="clicks">
-          <button class="cbtn" id="lc">CLIC IZQ</button>
-          <button class="cbtn" id="rc">CLIC DER</button>
         </div>
       </div>
       <div class="tv" id="tv-r">
@@ -684,13 +691,16 @@ setInterval(()=>{
 
 document.getElementById('reconn').onclick=()=>{wsOk=false;updateUi('Reconectando...');connect();};
 
-// 3 Layout Toggle Controls (1: Numpad<->Utils, 2: Full Keyboard, 3: Full Trackpad)
+// Resizable Split Lines (Live Fluid Drag + Edge Collapse + Double-Tap Reset + Saved in localStorage)
 const splitEl=document.getElementById('split');
+const kbdCol=document.getElementById('kbd-col');
 const rightCol=document.getElementById('right-col');
+const pcRight=document.getElementById('pc-r');
 const topBlock=document.getElementById('top-block');
+const padSection=document.getElementById('pad-section');
 const togNum=document.getElementById('tog-num');
-const togKbd=document.getElementById('tog-kbd');
-const togPad=document.getElementById('tog-pad');
+const resV=document.getElementById('resizer-v');
+const resH=document.getElementById('resizer-h');
 
 togNum.addEventListener('pointerdown',e=>{
   e.preventDefault(); e.stopPropagation();
@@ -699,20 +709,80 @@ togNum.addEventListener('pointerdown',e=>{
   togNum.textContent=isUtils?'◀':'▶';
   showHud(isUtils?'⚡ Panel Utilidades':'🔢 Bloque Numérico');
 });
-togKbd.addEventListener('pointerdown',e=>{
-  e.preventDefault(); e.stopPropagation();
-  const full=splitEl.classList.toggle('kbd-full');
-  togKbd.classList.toggle('active',full);
-  togKbd.textContent=full?'◀':'▶';
+
+let splitRatioX=parseFloat(localStorage.getItem('qz_split_x')||'0.67');
+let splitRatioY=parseFloat(localStorage.getItem('qz_split_y')||'0.44');
+
+function applySplitX(r){
+  splitRatioX=Math.max(0,Math.min(1,r));
+  if(splitRatioX>0.90){
+    kbdCol.classList.remove('collapsed'); kbdCol.style.flex='1 1 100%';
+    rightCol.classList.add('collapsed');
+  } else if(splitRatioX<0.10){
+    kbdCol.classList.add('collapsed');
+    rightCol.classList.remove('collapsed'); rightCol.style.flex='1 1 100%';
+  } else {
+    kbdCol.classList.remove('collapsed'); rightCol.classList.remove('collapsed');
+    kbdCol.style.flex=`0 0 calc(${(splitRatioX*100).toFixed(2)}% - 8px)`;
+    rightCol.style.flex=`1 1 0%`;
+  }
+  localStorage.setItem('qz_split_x',splitRatioX.toFixed(3));
+}
+
+function applySplitY(r){
+  splitRatioY=Math.max(0,Math.min(1,r));
+  if(splitRatioY<0.10){
+    topBlock.classList.add('collapsed');
+    padSection.classList.remove('collapsed'); padSection.style.flex='1 1 100%';
+  } else if(splitRatioY>0.90){
+    topBlock.classList.remove('collapsed'); topBlock.style.flex='1 1 100%';
+    padSection.classList.add('collapsed');
+  } else {
+    topBlock.classList.remove('collapsed'); padSection.classList.remove('collapsed');
+    topBlock.style.flex=`0 0 calc(${(splitRatioY*100).toFixed(2)}% - 8px)`;
+    padSection.style.flex=`1 1 0%`;
+  }
+  localStorage.setItem('qz_split_y',splitRatioY.toFixed(3));
+}
+
+applySplitX(splitRatioX);
+applySplitY(splitRatioY);
+
+let lastTapV=0;
+resV.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const now=Date.now();
+  if(now-lastTapV<300){applySplitX(0.67);showHud('↔ División restablecida');lastTapV=0;return;}
+  lastTapV=now;
+  resV.classList.add('dragging');
+  resV.setPointerCapture(e.pointerId);
 });
-togPad.addEventListener('pointerdown',e=>{
-  e.preventDefault(); e.stopPropagation();
-  const full=rightCol.classList.toggle('pad-full');
-  togPad.classList.toggle('active',full);
-  togPad.textContent=full?'▼':'▲';
-  showHud(full?'🖱 Trackpad Expandido':'Panel Dividido');
+resV.addEventListener('pointermove',e=>{
+  if(!resV.classList.contains('dragging'))return;
+  const rect=splitEl.getBoundingClientRect();
+  applySplitX((e.clientX-rect.left)/rect.width);
 });
-togPad.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+const stopV=()=>{resV.classList.remove('dragging');};
+resV.addEventListener('pointerup',stopV);
+resV.addEventListener('pointercancel',stopV);
+
+let lastTapH=0;
+resH.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const now=Date.now();
+  if(now-lastTapH<300){applySplitY(0.44);showHud('↕ División restablecida');lastTapH=0;return;}
+  lastTapH=now;
+  resH.classList.add('dragging');
+  resH.setPointerCapture(e.pointerId);
+});
+resH.addEventListener('pointermove',e=>{
+  if(!resH.classList.contains('dragging'))return;
+  const rect=pcRight.getBoundingClientRect();
+  applySplitY((e.clientY-rect.top)/rect.height);
+});
+const stopH=()=>{resH.classList.remove('dragging');};
+resH.addEventListener('pointerup',stopH);
+resH.addEventListener('pointercancel',stopH);
 
 // Config modal
 document.getElementById('s-sens').value=sens; document.getElementById('sv').textContent=sens+'x';
