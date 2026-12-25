@@ -267,7 +267,7 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .tab.active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
 .btn{padding:6px 10px;border-radius:8px;border:1px solid rgba(15,23,42,.14);background:#fff;color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:600;cursor:pointer}
 .btn.gold{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
-.split{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:10px;padding:10px;min-height:0}
+.split{flex:1;display:grid;grid-template-columns:2.05fr 1fr;gap:10px;padding:10px;min-height:0}
 .kbd{display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;min-height:0}
 .macros{display:flex;gap:5px}
 .mbtn{flex:1;padding:6px 4px;border-radius:8px;border:1px solid rgba(15,23,42,.1);background:#f8fafc;color:#334155;font-family:monospace;font-size:.68rem;font-weight:700}
@@ -282,7 +282,11 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
 .k.on,.k:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px)}
 .right{display:flex;flex-direction:column;gap:8px;min-height:0}
-.pad{flex:1;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;flex:.92;min-height:0}
+.nk{display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.1rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14)}
+.nk.s{background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.45);color:#8a6d1f}
+.nk:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;transform:translateY(1px)}
+.pad{flex:1.15;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
 .hint{pointer-events:none;text-align:center;opacity:.55;padding:10px}
 .hint b{display:block;letter-spacing:.14em;color:#9a7d2e;margin-bottom:4px}
 .hint small{color:#475569;font-size:.72rem}
@@ -328,6 +332,12 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
     </div>
     <div class="right">
       <div id="pc-r" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+        <div class="numpad">
+          <button class="nk" data-nc="1">1</button><button class="nk" data-nc="2">2</button><button class="nk" data-nc="3">3</button>
+          <button class="nk" data-nc="4">4</button><button class="nk" data-nc="5">5</button><button class="nk" data-nc="6">6</button>
+          <button class="nk" data-nc="7">7</button><button class="nk" data-nc="8">8</button><button class="nk" data-nc="9">9</button>
+          <button class="nk s" data-nc="#">#</button><button class="nk" data-nc="0">0</button><button class="nk s" data-nc="*">*</button>
+        </div>
         <div class="pad" id="pad"><div class="hint"><b>QUARZ TRACKPAD</b><small>1 dedo: mover / tap clic izq • 2 dedos: scroll / clic der</small></div></div>
         <div class="clicks">
           <button class="cbtn" id="lc">CLIC IZQ</button>
@@ -355,8 +365,8 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 </div>
 <script>
 let ws, mode='pc', shift=false, sym=false, sens=1.8;
-const R1=[['1','2','3','4','5','6','7','8','9','0','BS'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
-const R2=[['!','@','#','$','%','^','&','*','(',')','BS'],['-','_','=','+','[',']','{','}','/','\\\\'],[':',';','"',"'",'<','>','?','¿','¡','~','ENT'],['SH','|','`','€','°','TAB',',','.','/','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
+const R1=[['q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
+const R2=[['!','@','#','$','%','^','&','*','(',')','BS'],['-','_','=','+','[',']','{','}','/','\\\\','ENT'],['SH',':',';','"',"'",'<','>','?','¿','¡','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
 const WM={ESC:'Escape',CTRL:'Control',WIN:'Win',ALT:'Alt',F2:'F2',F4:'F4',F11:'F11',F12:'F12'};
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 function connect(){
@@ -398,6 +408,7 @@ document.getElementById('t-pc').onclick=()=>{mode='pc';document.getElementById('
 document.getElementById('t-tv').onclick=()=>{mode='tv';document.getElementById('t-tv').classList.add('active');document.getElementById('t-pc').classList.remove('active');document.getElementById('pc-r').style.display='none';document.getElementById('tv-r').style.display='flex'};
 document.getElementById('fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})};
 document.body.addEventListener('pointerdown',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})},{once:true});
+document.querySelectorAll('[data-nc]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:mode,action:'text',text:b.dataset.nc})}));
 document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'key',key:b.dataset.pk})}));
 document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
 document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'tv',action:'key',key:b.dataset.tk})}));

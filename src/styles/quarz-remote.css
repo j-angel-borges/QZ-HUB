@@ -141,11 +141,11 @@
   transform: scale(0.95);
 }
 
-/* Main Split Workspace: Left Keyboard | Right Trackpad */
+/* Main Split Workspace: Wide Left Keyboard (~68%) | Right Numpad + Trackpad (~32%) */
 .qz-rem-split {
   flex: 1;
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: 2.05fr 1fr;
   gap: 10px;
   padding: 10px;
   min-height: 0;
@@ -286,7 +286,7 @@
   border-color: #b89c50;
 }
 
-/* RIGHT: Trackpad / TV Panel */
+/* RIGHT: Numpad (Top) + Trackpad (Bottom) / TV Panel */
 .qz-rem-pad-panel {
   display: flex;
   flex-direction: column;
@@ -294,9 +294,53 @@
   min-height: 0;
 }
 
+.qz-rem-numpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(184, 156, 80, 0.38);
+  border-radius: 16px;
+  flex: 0.92;
+  min-height: 0;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.qz-rem-num-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  color: #0f172a;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.14);
+}
+
+.qz-rem-num-key.sym {
+  background: linear-gradient(180deg, #fdfaf0 0%, #f5ebd0 100%);
+  border-color: rgba(184, 156, 80, 0.45);
+  color: #8a6d1f;
+}
+
+.qz-rem-num-key:active {
+  transform: translateY(1px) scale(0.96);
+  background: linear-gradient(135deg, #b89c50, #d4af37);
+  color: #ffffff;
+  border-color: #b89c50;
+}
+
 .qz-rem-trackpad {
   position: relative;
-  flex: 1;
+  flex: 1.15;
   width: 100%;
   background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
   border: 1.5px solid rgba(184, 156, 80, 0.55);

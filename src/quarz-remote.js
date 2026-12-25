@@ -15,8 +15,7 @@ const STORAGE_PC_PORT = 'qz_remote_pc_port';
 const STORAGE_TV_IP = 'qz_remote_tv_ip';
 
 const ROWS_ALPHA = [
-  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'BACKSPACE'],
-  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'BACKSPACE'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ', 'ENTER'],
   ['SHIFT', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', 'SYM'],
   ['ESC', 'CTRL', 'WIN', 'ALT', 'SPACE', 'F2', 'F4', 'F11', 'F12']
@@ -24,9 +23,8 @@ const ROWS_ALPHA = [
 
 const ROWS_SYM = [
   ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')', 'BACKSPACE'],
-  ['-', '_', '=', '+', '[', ']', '{', '}', '/', '\\'],
-  [':', ';', '"', "'", '<', '>', '?', '¿', '¡', '~', 'ENTER'],
-  ['SHIFT', '|', '`', '€', '°', 'TAB', ',', '.', '/', 'SYM'],
+  ['-', '_', '=', '+', '[', ']', '{', '}', '/', '\\', 'ENTER'],
+  ['SHIFT', ':', ';', '"', "'", '<', '>', '?', '¿', '¡', 'SYM'],
   ['ESC', 'CTRL', 'WIN', 'ALT', 'SPACE', 'F2', 'F4', 'F11', 'F12']
 ];
 
@@ -154,13 +152,27 @@ export function renderQuarzRemote() {
         </div>
       </div>
 
-      <!-- RIGHT: Trackpad (PC) or D-Pad (TV) -->
+      <!-- RIGHT: Numpad (Top) + Trackpad (Bottom) or TV D-Pad -->
       <div class="qz-rem-pad-panel">
         <div id="qz-rem-pc-right" style="display:${_mode === 'pc' ? 'flex' : 'none'}; flex-direction:column; gap:8px; flex:1; min-height:0;">
+          <div class="qz-rem-numpad">
+            <button type="button" class="qz-rem-num-key" data-num-char="1">1</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="2">2</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="3">3</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="4">4</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="5">5</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="6">6</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="7">7</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="8">8</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="9">9</button>
+            <button type="button" class="qz-rem-num-key sym" data-num-char="#">#</button>
+            <button type="button" class="qz-rem-num-key" data-num-char="0">0</button>
+            <button type="button" class="qz-rem-num-key sym" data-num-char="*">*</button>
+          </div>
           <div id="qz-rem-trackpad" class="qz-rem-trackpad">
             <div class="qz-rem-trackpad-hint">
               <strong>QUARZ TRACKPAD</strong>
-              <span>1 dedo: mover / tap clic izq • 2 dedos: scroll / tap clic der</span>
+              <span>1 dedo: mover / tap clic izq • 2 dedos: scroll / clic der</span>
             </div>
           </div>
           <div class="qz-rem-click-row">
@@ -443,6 +455,14 @@ function setupQuarzRemoteEvents(cockpit) {
 
   // Bind tactile keyboard
   bindKeyboardEvents();
+
+  // Bind right-side Numpad
+  cockpit.querySelectorAll('[data-num-char]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sendPayload({ target: _mode, action: 'text', text: btn.dataset.numChar });
+    });
+  });
 
   // Macro & quick keys
   cockpit.querySelectorAll('[data-pc-key]').forEach((btn) => {
