@@ -1,324 +1,459 @@
 /* ==========================================================================
-   QUARZ REMOTE — Trackpad Wi-Fi PC & Android TV (QUARZ Core Palette)
+   QUARZ REMOTE v1.1 — Split Tablet Cockpit (Teclado Izq + Trackpad Der)
+   Fullscreen inmersivo, cero teclado nativo de Android/iPad, estética QUARZ
    ========================================================================== */
 
-.qz-remote-shell {
+.qz-remote-cockpit {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 12px 16px 36px;
+  width: 100vw;
+  height: 100dvh;
+  background: radial-gradient(circle at 20% 10%, #162033 0%, #0b0f19 55%, #07090f 100%);
   color: #f8fafc;
   font-family: 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
 
-.qz-remote-topbar {
+/* Compact Top Toolbar */
+.qz-rem-toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(17, 17, 17, 0.95));
-  border: 1px solid rgba(184, 156, 80, 0.35);
-  border-radius: 16px;
-  backdrop-filter: blur(14px);
-}
-
-.qz-remote-conn-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  padding: 8px 12px;
+  background: rgba(11, 15, 25, 0.94);
+  border-bottom: 1px solid rgba(184, 156, 80, 0.32);
+  flex-shrink: 0;
+  min-height: 48px;
 }
 
-.qz-remote-status {
+.qz-rem-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.qz-rem-brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  color: #d4af37;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.qz-rem-status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: rgba(30, 41, 59, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.1);
   font-family: 'Space Mono', monospace;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.qz-remote-dot {
-  width: 9px;
-  height: 9px;
+.qz-rem-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #ef4444;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
 }
 
-.qz-remote-dot.connected {
+.qz-rem-dot.connected {
   background: #22c55e;
-  box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+  box-shadow: 0 0 9px rgba(34, 197, 94, 0.85);
 }
 
-.qz-remote-dot.connecting {
+.qz-rem-dot.connecting {
   background: #eab308;
-  box-shadow: 0 0 10px rgba(234, 179, 8, 0.8);
+  box-shadow: 0 0 9px rgba(234, 179, 8, 0.85);
 }
 
-.qz-remote-input {
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(184, 156, 80, 0.4);
-  border-radius: 10px;
-  color: #ffffff;
-  padding: 8px 12px;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.82rem;
-  outline: none;
-  min-width: 155px;
-}
-
-.qz-remote-input:focus {
-  border-color: #d4af37;
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
-}
-
-.qz-remote-input.port {
-  min-width: 72px;
-  width: 78px;
-}
-
-.qz-remote-btn {
+.qz-rem-tabs {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(30, 41, 59, 0.85);
-  color: #f8fafc;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.8rem;
-  cursor: pointer;
-  text-decoration: none;
-  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.qz-remote-btn:hover {
-  border-color: rgba(212, 175, 55, 0.65);
-  background: rgba(30, 41, 59, 1);
-}
-
-.qz-remote-btn:active {
-  transform: scale(0.96);
-}
-
-.qz-remote-btn.gold {
-  background: linear-gradient(135deg, #b89c50, #d4af37);
-  color: #0f172a;
-  font-weight: 700;
-  border-color: #d4af37;
-}
-
-.qz-remote-btn.gold:hover {
-  filter: brightness(1.08);
-}
-
-.qz-remote-mode-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.qz-remote-tabs {
-  display: inline-flex;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.95);
   border: 1px solid rgba(184, 156, 80, 0.35);
-  border-radius: 12px;
-  padding: 4px;
-  gap: 4px;
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
 }
 
-.qz-remote-tab {
-  padding: 8px 18px;
-  border-radius: 9px;
+.qz-rem-tab {
+  padding: 5px 12px;
+  border-radius: 8px;
   border: none;
   background: transparent;
   color: #94a3b8;
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.8rem;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, transform 140ms var(--qz-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.qz-remote-tab.active {
+.qz-rem-tab.active {
   background: linear-gradient(135deg, #b89c50, #d4af37);
   color: #0f172a;
 }
 
-.qz-remote-sens {
+.qz-rem-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.qz-rem-tool-btn.gold {
+  background: linear-gradient(135deg, #b89c50, #d4af37);
+  color: #0f172a;
+  font-weight: 700;
+  border-color: #d4af37;
+}
+
+.qz-rem-tool-btn:active {
+  transform: scale(0.95);
+}
+
+/* Main Split Workspace: Left Keyboard | Right Trackpad */
+.qz-rem-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* LEFT: Custom Tactile SVG Keyboard */
+.qz-rem-kbd-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(184, 156, 80, 0.32);
+  border-radius: 16px;
+  min-height: 0;
+}
+
+.qz-rem-macro-strip {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.qz-rem-macro-btn {
+  flex: 1;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(184, 156, 80, 0.28);
+  background: rgba(17, 24, 39, 0.9);
+  color: #e2e8f0;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.qz-rem-macro-btn:active {
+  background: rgba(212, 175, 55, 0.3);
+  border-color: #d4af37;
+}
+
+.qz-rem-kbd-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.qz-rem-kbd-row {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  min-height: 0;
+}
+
+.qz-rem-key {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+  color: #f8fafc;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+  transition: transform 0.05s ease, background 0.08s ease, border-color 0.08s ease;
+  padding: 0;
+  min-width: 0;
+}
+
+.qz-rem-key.wide {
+  flex: 1.55;
   font-family: 'Space Mono', monospace;
   font-size: 0.78rem;
+  background: rgba(30, 41, 59, 0.72);
   color: #cbd5e1;
 }
 
-.qz-remote-trackpad {
+.qz-rem-key.space {
+  flex: 4.5;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: #94a3b8;
+}
+
+.qz-rem-key.enter {
+  flex: 1.8;
+  background: linear-gradient(135deg, rgba(184, 156, 80, 0.25), rgba(212, 175, 55, 0.18));
+  border-color: rgba(212, 175, 55, 0.55);
+  color: #f8fafc;
+}
+
+.qz-rem-key.active-mod {
+  background: linear-gradient(135deg, #b89c50, #d4af37);
+  color: #0f172a;
+  border-color: #d4af37;
+}
+
+.qz-rem-key.pressed,
+.qz-rem-key:active {
+  transform: translateY(1px) scale(0.96);
+  background: linear-gradient(135deg, #b89c50, #d4af37);
+  color: #0f172a;
+  border-color: #d4af37;
+}
+
+/* RIGHT: Trackpad / TV Panel */
+.qz-rem-pad-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.qz-rem-trackpad {
   position: relative;
+  flex: 1;
   width: 100%;
-  height: 360px;
-  min-height: 280px;
-  background: radial-gradient(circle at 50% 35%, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.98));
+  background: radial-gradient(circle at 50% 40%, rgba(30, 41, 59, 0.85), rgba(11, 15, 25, 0.98));
   border: 1.5px solid rgba(184, 156, 80, 0.45);
-  border-radius: 20px;
+  border-radius: 18px;
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.6);
 }
 
-.qz-remote-trackpad-hint {
+.qz-rem-trackpad-hint {
   pointer-events: none;
   text-align: center;
-  opacity: 0.42;
-  font-family: 'Space Grotesk', sans-serif;
+  opacity: 0.38;
+  padding: 12px;
 }
 
-.qz-remote-trackpad-hint strong {
+.qz-rem-trackpad-hint strong {
   display: block;
-  font-size: 1.15rem;
-  letter-spacing: 0.12em;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
   color: #d4af37;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
-.qz-remote-trackpad-hint span {
-  font-size: 0.8rem;
+.qz-rem-trackpad-hint span {
+  font-size: 0.72rem;
   color: #cbd5e1;
 }
 
-.qz-remote-click-row {
+.qz-rem-click-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.qz-remote-click-btn {
-  padding: 16px;
-  border-radius: 14px;
+.qz-rem-click-btn {
+  padding: 14px 8px;
+  border-radius: 12px;
   border: 1px solid rgba(184, 156, 80, 0.35);
-  background: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.94);
   color: #f8fafc;
   font-family: 'Space Mono', monospace;
-  font-size: 0.85rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  user-select: none;
 }
 
-.qz-remote-click-btn:active {
-  background: rgba(184, 156, 80, 0.28);
-  border-color: #d4af37;
+.qz-rem-click-btn:active {
+  background: linear-gradient(135deg, #b89c50, #d4af37);
+  color: #0f172a;
 }
 
-.qz-remote-keyboard-bar {
-  display: flex;
-  gap: 8px;
-}
-
-.qz-remote-keyboard-bar .qz-remote-input {
+/* TV Right Panel */
+.qz-rem-tv-box {
   flex: 1;
-}
-
-.qz-remote-quick-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-/* TV D-Pad */
-.qz-remote-tv-panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px;
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(184, 156, 80, 0.35);
-  border-radius: 20px;
-}
-
-.qz-remote-dpad {
-  display: grid;
-  grid-template-columns: repeat(3, 76px);
-  grid-template-rows: repeat(3, 76px);
-  gap: 10px;
+  align-items: center;
   justify-content: center;
-  margin: 6px auto;
+  gap: 14px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(184, 156, 80, 0.4);
+  border-radius: 18px;
+  padding: 14px;
 }
 
-.qz-remote-dpad-btn {
-  border-radius: 16px;
+.qz-rem-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 66px);
+  grid-template-rows: repeat(3, 66px);
+  gap: 8px;
+}
+
+.qz-rem-dpad-btn {
+  border-radius: 14px;
   border: 1px solid rgba(184, 156, 80, 0.4);
-  background: rgba(30, 41, 59, 0.9);
+  background: rgba(30, 41, 59, 0.92);
   color: #f8fafc;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.qz-remote-dpad-btn.ok {
+.qz-rem-dpad-btn.ok {
   background: linear-gradient(135deg, #b89c50, #d4af37);
   color: #0f172a;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
-.qz-remote-dpad-btn:active {
-  transform: scale(0.94);
+.qz-rem-dpad-btn:active {
+  transform: scale(0.93);
 }
 
-.qz-remote-feedback {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.78rem;
-  color: #d4af37;
-  min-height: 18px;
-  text-align: center;
-}
-
-.qz-remote-download-card {
+.qz-rem-tv-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  background: linear-gradient(135deg, rgba(184, 156, 80, 0.14), rgba(15, 23, 42, 0.92));
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: 16px;
+  justify-content: center;
+  gap: 6px;
 }
 
-.qz-remote-download-info h4 {
-  margin: 0 0 4px;
+/* Network Config Popover Modal (only place with text inputs so Android kbd never pops up accidentally) */
+.qz-rem-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.qz-rem-modal-backdrop.open {
+  display: flex;
+}
+
+.qz-rem-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #0f172a;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.qz-rem-modal h3 {
+  margin: 0;
   font-family: 'Space Grotesk', sans-serif;
   color: #d4af37;
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
-.qz-remote-download-info p {
-  margin: 0;
-  font-size: 0.82rem;
+.qz-rem-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
   color: #cbd5e1;
+}
+
+.qz-rem-input {
+  background: rgba(11, 15, 25, 0.95);
+  border: 1px solid rgba(184, 156, 80, 0.42);
+  border-radius: 10px;
+  color: #ffffff;
+  padding: 9px 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.qz-rem-modal-row {
+  display: flex;
+  gap: 8px;
+}
+
+.qz-rem-feedback-bar {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: #d4af37;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Portrait fallback (stack trackpad on top, keyboard below) */
+@media (max-width: 720px) and (orientation: portrait) {
+  .qz-rem-split {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1.1fr;
+  }
+  .qz-rem-pad-panel {
+    order: -1;
+  }
 }

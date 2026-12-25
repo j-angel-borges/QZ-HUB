@@ -1,15 +1,34 @@
 // ==============================================================================
-// QUARZ REMOTE v1.0 — Trackpad Wi-Fi para PC & Control Puente Android TV
+// QUARZ REMOTE v1.1 — Fullscreen Split Cockpit (Teclado Propio Izq + Trackpad Der)
+// Cero teclado nativo de Android/iPad: teclado táctil propio integrado
 // ==============================================================================
 import './styles/quarz-remote.css';
 
 let _ws = null;
 let _mode = 'pc'; // 'pc' | 'tv'
+let _shift = false;
+let _symbols = false;
 let _sensitivity = parseFloat(localStorage.getItem('qz_remote_sens') || '1.8');
 
 const STORAGE_PC_HOST = 'qz_remote_pc_host';
 const STORAGE_PC_PORT = 'qz_remote_pc_port';
 const STORAGE_TV_IP = 'qz_remote_tv_ip';
+
+const ROWS_ALPHA = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ'],
+  ['SHIFT', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'BACKSPACE'],
+  ['SYM', 'SPACE', '.', 'ENTER']
+];
+
+const ROWS_SYM = [
+  ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')'],
+  ['-', '_', '=', '+', '[', ']', '{', '}', '/', '\\'],
+  [':', ';', '"', "'", '<', '>', '?', ',', '.', '~'],
+  ['SHIFT', '¿', '¡', '|', '`', '€', '°', 'TAB', 'BACKSPACE'],
+  ['SYM', 'SPACE', '/', 'ENTER']
+];
 
 function sendPayload(obj) {
   if (_ws && _ws.readyState === WebSocket.OPEN) {
@@ -19,135 +38,192 @@ function sendPayload(obj) {
   return false;
 }
 
+function tryEnterFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) {
+    el.requestFullscreen().catch(() => {});
+  } else if (!document.webkitFullscreenElement && el.webkitRequestFullscreen) {
+    try { el.webkitRequestFullscreen(); } catch (_) {}
+  }
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen?.().catch(() => {});
+  } else {
+    tryEnterFullscreen();
+  }
+}
+
+function renderKeyboardRowsHTML() {
+  const rows = _symbols ? ROWS_SYM : ROWS_ALPHA;
+  return rows.map((row) => {
+    const keysHtml = row.map((k) => {
+      if (k === 'SHIFT') {
+        return `<button type="button" class="qz-rem-key wide ${_shift ? 'active-mod' : ''}" data-kbd-special="SHIFT">⇧ Shift</button>`;
+      }
+      if (k === 'BACKSPACE') {
+        return `<button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button>`;
+      }
+      if (k === 'SYM') {
+        return `<button type="button" class="qz-rem-key wide ${_symbols ? 'active-mod' : ''}" data-kbd-special="SYM">${_symbols ? 'ABC' : '123'}</button>`;
+      }
+      if (k === 'SPACE') {
+        return `<button type="button" class="qz-rem-key space" data-kbd-special="SPACE">ESPACIO</button>`;
+      }
+      if (k === 'ENTER') {
+        return `<button type="button" class="qz-rem-key enter" data-kbd-special="ENTER">↵</button>`;
+      }
+      if (k === 'TAB') {
+        return `<button type="button" class="qz-rem-key wide" data-kbd-special="TAB">⇥</button>`;
+      }
+      const display = (!_symbols && _shift) ? k.toUpperCase() : k;
+      return `<button type="button" class="qz-rem-key" data-kbd-char="${display.replace(/"/g, '&quot;')}">${display}</button>`;
+    }).join('');
+    return `<div class="qz-rem-kbd-row">${keysHtml}</div>`;
+  }).join('');
+}
+
 export function renderQuarzRemote() {
-  const workspace = document.querySelector('.workspace');
-  if (workspace) workspace.classList.add('full-width-view');
-
-  const banner = document.getElementById('page-banner');
-  if (banner) banner.style.background = 'linear-gradient(135deg, #0f172a 0%, #111111 55%, #1e293b 100%)';
-  const icon = document.getElementById('page-icon');
-  if (icon) icon.textContent = '🖱️';
-  const title = document.getElementById('page-title');
-  if (title) title.textContent = 'QUARZ REMOTE — PC & TV';
-  const props = document.getElementById('properties-block');
-  if (props) props.style.display = 'none';
-
-  const container = document.getElementById('workspace-content');
-  if (!container) return;
+  // Remove any previous cockpit overlay
+  document.getElementById('qz-remote-cockpit')?.remove();
 
   const savedHost = localStorage.getItem(STORAGE_PC_HOST) || '192.168.1.10';
   const savedPort = localStorage.getItem(STORAGE_PC_PORT) || '8765';
   const savedTvIp = localStorage.getItem(STORAGE_TV_IP) || '';
 
-  container.innerHTML = `
-    <div class="qz-remote-shell">
-      <!-- Downloadable PC Bridge Banner -->
-      <div class="qz-remote-download-card">
-        <div class="qz-remote-download-info">
-          <h4>QUARZ REMOTE BRIDGE v1.0 (PC Windows)</h4>
-          <p>Descarga el paquete ligero para tu computadora, descomprímelo y ejecuta <strong>Quarz-Remote.bat</strong> para enlazar tu tablet por Wi-Fi.</p>
-        </div>
-        <a href="/downloads/Quarz-Remote-PC.zip" download="Quarz-Remote-PC.zip" class="qz-remote-btn gold">
-          ⬇️ Descargar Quarz Remote (PC)
-        </a>
+  const cockpit = document.createElement('div');
+  cockpit.id = 'qz-remote-cockpit';
+  cockpit.className = 'qz-remote-cockpit';
+
+  cockpit.innerHTML = `
+    <!-- Top Compact Toolbar -->
+    <div class="qz-rem-toolbar">
+      <div class="qz-rem-toolbar-group">
+        <span class="qz-rem-brand">QUARZ REMOTE</span>
+        <button type="button" id="qz-rem-open-cfg" class="qz-rem-status-pill" title="Configurar IP Wi-Fi de PC y TV">
+          <span id="qz-rem-dot" class="qz-rem-dot"></span>
+          <span id="qz-rem-status">${savedHost}</span>
+        </button>
+        <span id="qz-rem-feedback" class="qz-rem-feedback-bar"></span>
       </div>
 
-      <!-- Connection Topbar -->
-      <div class="qz-remote-topbar">
-        <div class="qz-remote-conn-group">
-          <span class="qz-remote-status">
-            <span id="qz-rem-dot" class="qz-remote-dot"></span>
-            <span id="qz-rem-status">Desconectado</span>
-          </span>
-          <input id="qz-rem-host" class="qz-remote-input" type="text" value="${savedHost}" placeholder="IP Wi-Fi PC (ej. 192.168.1.15)" />
-          <input id="qz-rem-port" class="qz-remote-input port" type="text" value="${savedPort}" placeholder="8765" />
-          <button type="button" id="qz-rem-connect" class="qz-remote-btn gold">🔌 Conectar</button>
+      <div class="qz-rem-toolbar-group">
+        <div class="qz-rem-tabs">
+          <button type="button" class="qz-rem-tab ${_mode === 'pc' ? 'active' : ''}" data-mode="pc">💻 PC</button>
+          <button type="button" class="qz-rem-tab ${_mode === 'tv' ? 'active' : ''}" data-mode="tv">📺 TV</button>
         </div>
+        <a href="/downloads/Quarz-Remote-PC.zip" download="Quarz-Remote-PC.zip" class="qz-rem-tool-btn gold" title="Descargar servidor puente para PC Windows">⬇️ PC</a>
+        <button type="button" id="qz-rem-fs" class="qz-rem-tool-btn" title="Pantalla completa">⛶</button>
+        <button type="button" id="qz-rem-exit" class="qz-rem-tool-btn" title="Salir a QZ-Hub">✕</button>
+      </div>
+    </div>
 
-        <div class="qz-remote-mode-bar">
-          <div class="qz-remote-tabs">
-            <button type="button" class="qz-remote-tab ${_mode === 'pc' ? 'active' : ''}" data-mode="pc">💻 PC</button>
-            <button type="button" class="qz-remote-tab ${_mode === 'tv' ? 'active' : ''}" data-mode="tv">📺 TV</button>
+    <!-- Split Workspace: Left Keyboard | Right Trackpad / TV -->
+    <div class="qz-rem-split">
+      <!-- LEFT: Tactile Keyboard (No Android OS keyboard popup) -->
+      <div class="qz-rem-kbd-panel">
+        <div class="qz-rem-macro-strip">
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="Escape">Esc</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-combo="Alt,Tab">Alt+Tab</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="Win">⊞</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeDown">🔉</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeMute">🔇</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeUp">🔊</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="MediaPlayPause">⏯</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="ArrowLeft">◀</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="ArrowUp">▲</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="ArrowDown">▼</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-key="ArrowRight">▶</button>
+        </div>
+        <div id="qz-rem-kbd-rows" class="qz-rem-kbd-rows">
+          ${renderKeyboardRowsHTML()}
+        </div>
+      </div>
+
+      <!-- RIGHT: Trackpad (PC) or D-Pad (TV) -->
+      <div class="qz-rem-pad-panel">
+        <div id="qz-rem-pc-right" style="display:${_mode === 'pc' ? 'flex' : 'none'}; flex-direction:column; gap:8px; flex:1; min-height:0;">
+          <div id="qz-rem-trackpad" class="qz-rem-trackpad">
+            <div class="qz-rem-trackpad-hint">
+              <strong>QUARZ TRACKPAD</strong>
+              <span>1 dedo: mover / tap clic izq • 2 dedos: scroll / tap clic der</span>
+            </div>
           </div>
-          <label class="qz-remote-sens">
-            Sens:
-            <input id="qz-rem-sens" type="range" min="0.8" max="4.0" step="0.2" value="${_sensitivity}" />
-          </label>
-        </div>
-      </div>
-
-      <div id="qz-rem-feedback" class="qz-remote-feedback"></div>
-
-      <!-- PC Panel -->
-      <div id="qz-rem-pc-panel" style="display:${_mode === 'pc' ? 'flex' : 'none'}; flex-direction:column; gap:12px;">
-        <div id="qz-rem-trackpad" class="qz-remote-trackpad">
-          <div class="qz-remote-trackpad-hint">
-            <strong>QUARZ TRACKPAD</strong>
-            <span>1 dedo: mover / tap clic izq • 2 dedos: scroll / tap clic der</span>
+          <div class="qz-rem-click-row">
+            <button type="button" id="qz-rem-left-click" class="qz-rem-click-btn">CLIC IZQ</button>
+            <button type="button" id="qz-rem-right-click" class="qz-rem-click-btn">CLIC DER</button>
           </div>
         </div>
 
-        <div class="qz-remote-click-row">
-          <button type="button" id="qz-rem-left-click" class="qz-remote-click-btn">CLIC IZQUIERDO</button>
-          <button type="button" id="qz-rem-right-click" class="qz-remote-click-btn">CLIC DERECHO</button>
-        </div>
-
-        <div class="qz-remote-keyboard-bar">
-          <input id="qz-rem-text-pc" class="qz-remote-input" type="text" placeholder="Escribe texto para enviar a la PC..." />
-          <button type="button" id="qz-rem-send-pc" class="qz-remote-btn gold">Enviar</button>
-        </div>
-
-        <div class="qz-remote-quick-grid">
-          <button type="button" class="qz-remote-btn" data-pc-key="Enter">↵ Enter</button>
-          <button type="button" class="qz-remote-btn" data-pc-key="Backspace">⌫ Borrar</button>
-          <button type="button" class="qz-remote-btn" data-pc-key="Escape">Esc</button>
-          <button type="button" class="qz-remote-btn" data-pc-key="VolumeDown">🔉 Vol -</button>
-          <button type="button" class="qz-remote-btn" data-pc-key="VolumeUp">🔊 Vol +</button>
-          <button type="button" class="qz-remote-btn" data-pc-key="VolumeMute">🔇 Mute</button>
-          <button type="button" class="qz-remote-btn" data-pc-key="MediaPlayPause">⏯ Play/Pausa</button>
-          <button type="button" class="qz-remote-btn" data-pc-combo="Alt,Tab">⧉ Alt+Tab</button>
-          <button type="button" class="qz-remote-btn" data-pc-key="Win">⊞ Inicio</button>
+        <div id="qz-rem-tv-right" class="qz-rem-tv-box" style="display:${_mode === 'tv' ? 'flex' : 'none'};">
+          <div class="qz-rem-dpad">
+            <div></div>
+            <button type="button" class="qz-rem-dpad-btn" data-tv-key="up">▲</button>
+            <div></div>
+            <button type="button" class="qz-rem-dpad-btn" data-tv-key="left">◀</button>
+            <button type="button" class="qz-rem-dpad-btn ok" data-tv-key="ok">OK</button>
+            <button type="button" class="qz-rem-dpad-btn" data-tv-key="right">▶</button>
+            <div></div>
+            <button type="button" class="qz-rem-dpad-btn" data-tv-key="down">▼</button>
+            <div></div>
+          </div>
+          <div class="qz-rem-tv-actions">
+            <button type="button" class="qz-rem-tool-btn" data-tv-key="back">↩ Atrás</button>
+            <button type="button" class="qz-rem-tool-btn" data-tv-key="home">🏠 Home</button>
+            <button type="button" class="qz-rem-tool-btn" data-tv-key="vol_down">🔉</button>
+            <button type="button" class="qz-rem-tool-btn" data-tv-key="vol_up">🔊</button>
+            <button type="button" class="qz-rem-tool-btn" data-tv-key="mute">🔇</button>
+            <button type="button" class="qz-rem-tool-btn" data-tv-key="play_pause">⏯</button>
+            <button type="button" class="qz-rem-tool-btn" data-tv-key="power">⏻</button>
+          </div>
         </div>
       </div>
+    </div>
 
-      <!-- TV Panel -->
-      <div id="qz-rem-tv-panel" class="qz-remote-tv-panel" style="display:${_mode === 'tv' ? 'flex' : 'none'};">
-        <div class="qz-remote-keyboard-bar">
-          <input id="qz-rem-tv-ip" class="qz-remote-input" type="text" value="${savedTvIp}" placeholder="IP de Android TV (ej. 192.168.1.50)" />
-          <button type="button" id="qz-rem-tv-connect" class="qz-remote-btn gold">📡 Vincular TV</button>
-        </div>
-
-        <div class="qz-remote-dpad">
-          <div></div>
-          <button type="button" class="qz-remote-dpad-btn" data-tv-key="up">▲</button>
-          <div></div>
-          <button type="button" class="qz-remote-dpad-btn" data-tv-key="left">◀</button>
-          <button type="button" class="qz-remote-dpad-btn ok" data-tv-key="ok">OK</button>
-          <button type="button" class="qz-remote-dpad-btn" data-tv-key="right">▶</button>
-          <div></div>
-          <button type="button" class="qz-remote-dpad-btn" data-tv-key="down">▼</button>
-          <div></div>
-        </div>
-
-        <div class="qz-remote-quick-grid">
-          <button type="button" class="qz-remote-btn" data-tv-key="back">↩ Atrás</button>
-          <button type="button" class="qz-remote-btn" data-tv-key="home">🏠 Home</button>
-          <button type="button" class="qz-remote-btn" data-tv-key="vol_down">🔉 Vol -</button>
-          <button type="button" class="qz-remote-btn" data-tv-key="vol_up">🔊 Vol +</button>
-          <button type="button" class="qz-remote-btn" data-tv-key="mute">🔇 Mute</button>
-          <button type="button" class="qz-remote-btn" data-tv-key="play_pause">⏯ Play/Pausa</button>
-          <button type="button" class="qz-remote-btn" data-tv-key="power">⏻ Power</button>
-        </div>
-
-        <div class="qz-remote-keyboard-bar">
-          <input id="qz-rem-text-tv" class="qz-remote-input" type="text" placeholder="Escribe búsqueda para enviar a la TV..." />
-          <button type="button" id="qz-rem-send-tv" class="qz-remote-btn gold">Enviar a TV</button>
+    <!-- Network Config Modal -->
+    <div id="qz-rem-modal" class="qz-rem-modal-backdrop">
+      <div class="qz-rem-modal">
+        <h3>⚙️ Conexión Wi-Fi (PC & TV)</h3>
+        <label class="qz-rem-field">
+          IP local Wi-Fi de tu PC (la que muestra Quarz-Remote.bat)
+          <div class="qz-rem-modal-row">
+            <input id="qz-rem-host" class="qz-rem-input" style="flex:1" type="text" value="${savedHost}" placeholder="192.168.1.15" />
+            <input id="qz-rem-port" class="qz-rem-input" style="width:82px" type="text" value="${savedPort}" placeholder="8765" />
+          </div>
+        </label>
+        <label class="qz-rem-field">
+          IP de Android TV (opcional, vía ADB)
+          <input id="qz-rem-tv-ip" class="qz-rem-input" type="text" value="${savedTvIp}" placeholder="192.168.1.50" />
+        </label>
+        <label class="qz-rem-field">
+          Sensibilidad del Trackpad: <span id="qz-rem-sens-val">${_sensitivity}</span>x
+          <input id="qz-rem-sens" type="range" min="0.8" max="4.0" step="0.2" value="${_sensitivity}" />
+        </label>
+        <div class="qz-rem-modal-row" style="justify-content:flex-end; margin-top:4px;">
+          <button type="button" id="qz-rem-close-cfg" class="qz-rem-tool-btn">Cerrar</button>
+          <button type="button" id="qz-rem-connect" class="qz-rem-tool-btn gold">🔌 Conectar</button>
         </div>
       </div>
     </div>
   `;
 
-  setupQuarzRemoteEvents();
+  document.body.appendChild(cockpit);
+
+  // Attempt automatic fullscreen immediately, and also on first touch/pointer gesture
+  tryEnterFullscreen();
+  const onceFs = () => {
+    tryEnterFullscreen();
+    cockpit.removeEventListener('pointerdown', onceFs);
+  };
+  cockpit.addEventListener('pointerdown', onceFs, { passive: true });
+
+  setupQuarzRemoteEvents(cockpit);
+
+  // Auto-connect if a host is already saved
+  if (localStorage.getItem(STORAGE_PC_HOST)) {
+    connectBridge();
+  }
 }
 
 function setStatus(state, text) {
@@ -167,17 +243,17 @@ function setFeedback(msg) {
 }
 
 function connectBridge() {
-  const hostEl = document.getElementById('qz-rem-host');
-  const portEl = document.getElementById('qz-rem-port');
-  const host = (hostEl?.value || '').trim();
-  const port = (portEl?.value || '8765').trim();
+  const host = (document.getElementById('qz-rem-host')?.value || localStorage.getItem(STORAGE_PC_HOST) || '').trim();
+  const port = (document.getElementById('qz-rem-port')?.value || localStorage.getItem(STORAGE_PC_PORT) || '8765').trim();
+  const tvIp = (document.getElementById('qz-rem-tv-ip')?.value || localStorage.getItem(STORAGE_TV_IP) || '').trim();
   if (!host) {
-    setFeedback('Ingresa la IP local Wi-Fi de tu PC.');
+    setFeedback('Configura la IP de tu PC');
     return;
   }
 
   localStorage.setItem(STORAGE_PC_HOST, host);
   localStorage.setItem(STORAGE_PC_PORT, port);
+  if (tvIp) localStorage.setItem(STORAGE_TV_IP, tvIp);
 
   if (_ws) {
     try { _ws.close(); } catch (_) {}
@@ -185,35 +261,38 @@ function connectBridge() {
   }
 
   setStatus('connecting', 'Conectando...');
-  setFeedback(`Conectando a ws://${host}:${port} ...`);
+  setFeedback(`ws://${host}:${port}`);
 
   try {
     _ws = new WebSocket(`ws://${host}:${port}`);
-  } catch (err) {
-    setStatus('disconnected', 'Bloqueado (HTTPS)');
-    setFeedback('El navegador bloqueó ws:// desde HTTPS. Permite "Contenido no seguro" en los ajustes del sitio para qzhub.web.app.');
+  } catch (_) {
+    setStatus('disconnected', 'Bloqueado');
+    setFeedback('Permite contenido no seguro para ws://');
     return;
   }
 
   _ws.onopen = () => {
-    setStatus('connected', `Conectado (${host})`);
-    setFeedback('Puente Quarz Remote activo.');
+    setStatus('connected', host);
+    setFeedback('Conectado');
+    if (tvIp) {
+      sendPayload({ target: 'tv', action: 'connect', ip: tvIp });
+    }
   };
 
   _ws.onmessage = (ev) => {
     try {
       const data = JSON.parse(ev.data);
       if (data.type === 'tv_status') {
-        setFeedback(data.ok ? `TV vinculada: ${data.tv_ip}` : `TV: ${data.message}`);
+        setFeedback(data.ok ? `TV OK: ${data.tv_ip}` : data.message);
       } else if (data.type === 'tv_error') {
-        setFeedback(`Error TV: ${data.message}`);
+        setFeedback(`TV: ${data.message}`);
       }
     } catch (_) {}
   };
 
   _ws.onerror = () => {
-    setStatus('disconnected', 'Error de conexión');
-    setFeedback('No se pudo conectar. Verifica que Quarz-Remote.bat esté abierto en tu PC y en la misma red Wi-Fi.');
+    setStatus('disconnected', 'Sin conexión');
+    setFeedback('Abre Quarz-Remote.bat en tu PC');
   };
 
   _ws.onclose = () => {
@@ -221,23 +300,130 @@ function connectBridge() {
   };
 }
 
-function setupQuarzRemoteEvents() {
-  document.getElementById('qz-rem-connect')?.addEventListener('click', connectBridge);
+function bindKeyboardEvents() {
+  const rowsContainer = document.getElementById('qz-rem-kbd-rows');
+  if (!rowsContainer) return;
+
+  rowsContainer.querySelectorAll('.qz-rem-key').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 110);
+
+      const special = btn.dataset.kbdSpecial;
+      const ch = btn.dataset.kbdChar;
+
+      if (special === 'SHIFT') {
+        _shift = !_shift;
+        rowsContainer.innerHTML = renderKeyboardRowsHTML();
+        bindKeyboardEvents();
+        return;
+      }
+      if (special === 'SYM') {
+        _symbols = !_symbols;
+        rowsContainer.innerHTML = renderKeyboardRowsHTML();
+        bindKeyboardEvents();
+        return;
+      }
+      if (special === 'BACKSPACE') {
+        sendPayload({ target: 'pc', action: 'key', key: 'Backspace' });
+        return;
+      }
+      if (special === 'ENTER') {
+        if (_mode === 'tv') {
+          sendPayload({ target: 'tv', action: 'key', key: 'ok' });
+        } else {
+          sendPayload({ target: 'pc', action: 'key', key: 'Enter' });
+        }
+        return;
+      }
+      if (special === 'SPACE') {
+        if (_mode === 'tv') {
+          sendPayload({ target: 'tv', action: 'text', text: ' ' });
+        } else {
+          sendPayload({ target: 'pc', action: 'key', key: 'Space' });
+        }
+        return;
+      }
+      if (special === 'TAB') {
+        sendPayload({ target: 'pc', action: 'key', key: 'Tab' });
+        return;
+      }
+
+      if (ch) {
+        sendPayload({ target: _mode, action: 'text', text: ch });
+        if (_shift && !_symbols) {
+          _shift = false;
+          rowsContainer.innerHTML = renderKeyboardRowsHTML();
+          bindKeyboardEvents();
+        }
+      }
+    });
+  });
+}
+
+function setupQuarzRemoteEvents(cockpit) {
+  const modal = document.getElementById('qz-rem-modal');
+
+  document.getElementById('qz-rem-open-cfg')?.addEventListener('click', () => {
+    modal?.classList.add('open');
+  });
+  document.getElementById('qz-rem-close-cfg')?.addEventListener('click', () => {
+    modal?.classList.remove('open');
+  });
+  document.getElementById('qz-rem-connect')?.addEventListener('click', () => {
+    connectBridge();
+    modal?.classList.remove('open');
+  });
+
+  document.getElementById('qz-rem-fs')?.addEventListener('click', toggleFullscreen);
+  document.getElementById('qz-rem-exit')?.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    cockpit.remove();
+    window.location.hash = '#home';
+  });
 
   document.getElementById('qz-rem-sens')?.addEventListener('input', (e) => {
     _sensitivity = parseFloat(e.target.value);
     localStorage.setItem('qz_remote_sens', String(_sensitivity));
+    const val = document.getElementById('qz-rem-sens-val');
+    if (val) val.textContent = String(_sensitivity);
   });
 
-  // Mode switcher
-  document.querySelectorAll('.qz-remote-tab').forEach((btn) => {
+  // Mode switcher (PC / TV)
+  cockpit.querySelectorAll('.qz-rem-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       _mode = btn.dataset.mode;
-      document.querySelectorAll('.qz-remote-tab').forEach((b) => b.classList.toggle('active', b === btn));
-      const pcPanel = document.getElementById('qz-rem-pc-panel');
-      const tvPanel = document.getElementById('qz-rem-tv-panel');
-      if (pcPanel) pcPanel.style.display = _mode === 'pc' ? 'flex' : 'none';
-      if (tvPanel) tvPanel.style.display = _mode === 'tv' ? 'flex' : 'none';
+      cockpit.querySelectorAll('.qz-rem-tab').forEach((b) => b.classList.toggle('active', b === btn));
+      const pcRight = document.getElementById('qz-rem-pc-right');
+      const tvRight = document.getElementById('qz-rem-tv-right');
+      if (pcRight) pcRight.style.display = _mode === 'pc' ? 'flex' : 'none';
+      if (tvRight) tvRight.style.display = _mode === 'tv' ? 'flex' : 'none';
+    });
+  });
+
+  // Bind tactile keyboard
+  bindKeyboardEvents();
+
+  // Macro & quick keys
+  cockpit.querySelectorAll('[data-pc-key]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sendPayload({ target: 'pc', action: 'key', key: btn.dataset.pcKey });
+    });
+  });
+  cockpit.querySelectorAll('[data-pc-combo]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sendPayload({ target: 'pc', action: 'combo', keys: btn.dataset.pcCombo.split(',') });
+    });
+  });
+  cockpit.querySelectorAll('[data-tv-key]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sendPayload({ target: 'tv', action: 'key', key: btn.dataset.tvKey });
     });
   });
 
@@ -306,68 +492,12 @@ function setupQuarzRemoteEvents() {
   }
 
   // Click buttons
-  document.getElementById('qz-rem-left-click')?.addEventListener('click', () => {
+  document.getElementById('qz-rem-left-click')?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
     sendPayload({ target: 'pc', action: 'click', button: 'left' });
   });
-  document.getElementById('qz-rem-right-click')?.addEventListener('click', () => {
+  document.getElementById('qz-rem-right-click')?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
     sendPayload({ target: 'pc', action: 'click', button: 'right' });
-  });
-
-  // PC Keyboard & Quick keys
-  const sendPcText = () => {
-    const inp = document.getElementById('qz-rem-text-pc');
-    if (inp && inp.value) {
-      sendPayload({ target: 'pc', action: 'text', text: inp.value });
-      inp.value = '';
-    }
-  };
-  document.getElementById('qz-rem-send-pc')?.addEventListener('click', sendPcText);
-  document.getElementById('qz-rem-text-pc')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      sendPcText();
-      sendPayload({ target: 'pc', action: 'key', key: 'Enter' });
-    }
-  });
-
-  document.querySelectorAll('[data-pc-key]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      sendPayload({ target: 'pc', action: 'key', key: btn.dataset.pcKey });
-    });
-  });
-
-  document.querySelectorAll('[data-pc-combo]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      sendPayload({ target: 'pc', action: 'combo', keys: btn.dataset.pcCombo.split(',') });
-    });
-  });
-
-  // TV Controls
-  document.getElementById('qz-rem-tv-connect')?.addEventListener('click', () => {
-    const ip = (document.getElementById('qz-rem-tv-ip')?.value || '').trim();
-    if (!ip) return;
-    localStorage.setItem(STORAGE_TV_IP, ip);
-    if (!sendPayload({ target: 'tv', action: 'connect', ip })) {
-      setFeedback('Primero conecta la tablet a tu PC arriba.');
-    } else {
-      setFeedback(`Vinculando TV en ${ip}...`);
-    }
-  });
-
-  document.querySelectorAll('[data-tv-key]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      sendPayload({ target: 'tv', action: 'key', key: btn.dataset.tvKey });
-    });
-  });
-
-  const sendTvText = () => {
-    const inp = document.getElementById('qz-rem-text-tv');
-    if (inp && inp.value) {
-      sendPayload({ target: 'tv', action: 'text', text: inp.value });
-      inp.value = '';
-    }
-  };
-  document.getElementById('qz-rem-send-tv')?.addEventListener('click', sendTvText);
-  document.getElementById('qz-rem-text-tv')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') sendTvText();
   });
 }
