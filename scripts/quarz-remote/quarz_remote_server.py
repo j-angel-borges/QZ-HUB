@@ -19,6 +19,7 @@ import socket
 import struct
 import subprocess
 import sys
+import time
 import traceback
 
 PORT = int(os.environ.get("QUARZ_REMOTE_PORT", "8765"))
@@ -105,6 +106,8 @@ if IS_WINDOWS:
 
     user32.SendInput.argtypes = [ctypes.c_uint, ctypes.POINTER(INPUT), ctypes.c_int]
     user32.SendInput.restype = ctypes.c_uint
+    user32.MapVirtualKeyW.argtypes = [ctypes.c_uint, ctypes.c_uint]
+    user32.MapVirtualKeyW.restype = ctypes.c_uint
 
     VK_MAP = {
         "Enter": 0x0D,
@@ -138,6 +141,8 @@ if IS_WINDOWS:
         "F5": 0x74,
         "F11": 0x7A,
         "F12": 0x7B,
+        "Plus": 0xBB,
+        "Minus": 0xBD,
     }
 
     EXTENDED_VKS = {0x25, 0x26, 0x27, 0x28, 0x2E, 0x24, 0x23, 0x21, 0x22, 0x5B}
@@ -194,42 +199,50 @@ if IS_WINDOWS:
             seq.append(INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, delta_x, MOUSEEVENTF_HWHEEL, 0, 0))))
         _send_inputs(seq)
 
+    def _kb_input(vk: int, key_up: bool = False):
+        scan = user32.MapVirtualKeyW(vk, 0)
+        flags = (KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0) | (KEYEVENTF_KEYUP if key_up else 0)
+        return INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk, scan, flags, 0, 0)))
+
     def pc_zoom(delta: int):
         if not delta:
             return
         d = ctypes.c_ulong(int(delta) & 0xFFFFFFFF).value
         vk_ctrl = VK_MAP["Control"]
-        seq = [
-            INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk_ctrl, 0, 0, 0, 0))),
-            INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, d, MOUSEEVENTF_WHEEL, 0, 0))),
-            INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk_ctrl, 0, KEYEVENTF_KEYUP, 0, 0))),
-        ]
-        _send_inputs(seq)
+        _send_inputs([_kb_input(vk_ctrl, False)])
+        time.sleep(0.01)
+        _send_inputs([INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, d, MOUSEEVENTF_WHEEL, 0, 0)))])
+        time.sleep(0.01)
+        _send_inputs([_kb_input(vk_ctrl, True)])
 
     def pc_key(key_name: str):
         vk = _resolve_vk(key_name)
         if not vk:
             return
-        ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
-        seq = [
-            INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk, 0, ext, 0, 0))),
-            INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk, 0, ext | KEYEVENTF_KEYUP, 0, 0))),
-        ]
-        _send_inputs(seq)
+        _send_inputs([_kb_input(vk, False)])
+        time.sleep(0.01)
+        _send_inputs([_kb_input(vk, True)])
 
     def pc_combo(keys: list):
         vks = [_resolve_vk(k) for k in keys]
         vks = [vk for vk in vks if vk]
         if not vks:
             return
-        seq = []
-        for vk in vks:
-            ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
-            seq.append(INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk, 0, ext, 0, 0))))
-        for vk in reversed(vks):
-            ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
-            seq.append(INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk, 0, ext | KEYEVENTF_KEYUP, 0, 0))))
-        _send_inputs(seq)
+        # Press modifiers first, pause briefly so Windows registers modifier state,
+        # then press & release target key, then release modifiers.
+        mods = vks[:-1]
+        target = vks[-1]
+        for vk in mods:
+            _send_inputs([_kb_input(vk, False)])
+        if mods:
+            time.sleep(0.015)
+        _send_inputs([_kb_input(target, False)])
+        time.sleep(0.015)
+        _send_inputs([_kb_input(target, True)])
+        if mods:
+            time.sleep(0.01)
+            for vk in reversed(mods):
+                _send_inputs([_kb_input(vk, True)])
 
     def pc_type_text(text: str):
         if not text:
@@ -444,6 +457,7 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k.fn{flex:.95;font-family:monospace;font-size:.7rem;background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.5);color:#8a6d1f}
 .k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
 .k.on,.k:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px)}
+.k.locked{background:linear-gradient(135deg,#0f172a,#1e293b);color:#d4af37;border:2px solid #d4af37;box-shadow:0 0 10px rgba(212,175,55,.45)}
 .right{display:flex;flex-direction:column;gap:8px;min-height:0}
 .numpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;flex:.88;min-height:0}
 .nk{display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.1rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14)}
@@ -494,8 +508,13 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
     <div class="kbd">
       <div class="macros">
         <button class="mbtn" data-combo="Win,Tab" title="Multiventana">⊞ Vista</button>
-        <button class="mbtn" data-combo="Win,D" title="Mostrar Escritorio">🖥 Desk</button>
+        <button class="mbtn" data-combo="Win,D" title="Escritorio">🖥 Desk</button>
         <button class="mbtn" data-combo="Alt,Tab">Alt+Tab</button>
+        <button class="mbtn" data-pk="Tab">⇥ Tab</button>
+        <button class="mbtn" data-pk="Delete">Supr</button>
+        <button class="mbtn" data-zoom="-120" title="Alejar Zoom">🔍-</button>
+        <button class="mbtn" data-combo="Control,0" title="Zoom 100%">100%</button>
+        <button class="mbtn" data-zoom="120" title="Acercar Zoom">🔍+</button>
         <button class="mbtn" data-pk="VolumeDown">🔉</button>
         <button class="mbtn" data-pk="VolumeMute">🔇</button>
         <button class="mbtn" data-pk="VolumeUp">🔊</button>
@@ -578,7 +597,10 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 
 <script>
 let ws=null, wsOk=false, lastPong=0, rttMs=0, mode='pc', shift=false, sym=false;
-let stickyCtrl=false, stickyAlt=false, stickyWin=false, dragLocked=false;
+// Termius-style modifiers: 0 = off, 1 = armed (one-shot), 2 = locked (double-tap)
+const modState={Control:0, Alt:0, Win:0, Shift:0};
+const modLastTap={Control:0, Alt:0, Win:0, Shift:0};
+let dragLocked=false;
 let sens=parseFloat(localStorage.getItem('qz_sens')||'1.9');
 let scrollSpd=parseInt(localStorage.getItem('qz_scroll')||'4',10);
 let naturalScroll=localStorage.getItem('qz_nat')==='1';
@@ -664,73 +686,119 @@ function queueMove(dx,dy){
   }
 }
 
-function activeMods(){
+function activeMods(includeShift=true){
   const m=[];
-  if(stickyCtrl)m.push('Control');
-  if(stickyAlt)m.push('Alt');
-  if(stickyWin)m.push('Win');
+  if(modState.Control>0)m.push('Control');
+  if(modState.Alt>0)m.push('Alt');
+  if(modState.Win>0)m.push('Win');
+  if(includeShift&&modState.Shift>0)m.push('Shift');
   return m;
 }
-function clearMods(){
-  if(stickyCtrl||stickyAlt||stickyWin){stickyCtrl=false;stickyAlt=false;stickyWin=false;drawKbd();}
+function consumeOneShotMods(){
+  let changed=false;
+  for(const k of ['Control','Alt','Win','Shift']){
+    if(modState[k]===1){modState[k]=0;changed=true;}
+  }
+  if(changed)drawKbd();
+}
+function toggleMod(name){
+  const now=Date.now();
+  const isDouble=(now-modLastTap[name])<320;
+  modLastTap[name]=now;
+  if(modState[name]===0){
+    modState[name]=1;
+    showHud(`⌨ ${name} activo`);
+  } else if(modState[name]===1 && isDouble){
+    modState[name]=2;
+    showHud(`🔒 ${name} bloqueado`);
+  } else {
+    // If single Win tapped off without combo, optionally open Start menu on double-click? No: clean off.
+    if(name==='Win' && modState[name]===1 && !isDouble){
+      modState[name]=0;
+      send({target:'pc',action:'key',key:'Win'});
+      showHud('⊞ Inicio');
+    } else {
+      modState[name]=0;
+    }
+  }
+  drawKbd();
+}
+function sendWithMods(keyName, label){
+  const mods=activeMods(true);
+  if(mods.length){
+    const full=[...mods, keyName];
+    send({target:'pc',action:'combo',keys:full});
+    showHud('⌨ '+full.map(x=>x==='Control'?'Ctrl':x).join(' + '));
+    consumeOneShotMods();
+  } else {
+    send({target:'pc',action:'key',key:keyName});
+    if(label)showHud(label);
+  }
 }
 
 let bsTimer=null;
 function stopBs(){if(bsTimer){clearInterval(bsTimer);clearTimeout(bsTimer);bsTimer=null;}}
 
+function modClass(v){return v===2?'locked':(v===1?'on':'');}
+
 function drawKbd(){
   const r=sym?R2:R1;
   const el=document.getElementById('rows');
+  const shiftOn=modState.Shift>0;
   el.innerHTML=r.map(row=>'<div class="row">'+row.map(k=>{
-    if(k==='SH')return `<button class="k wide ${shift?'on':''}" data-s="SH">⇧</button>`;
+    if(k==='SH')return `<button class="k wide ${modClass(modState.Shift)}" data-s="SH">${modState.Shift===2?'⇪':'⇧'}</button>`;
     if(k==='BS')return `<button class="k wide" data-s="BS">⌫</button>`;
     if(k==='SYM')return `<button class="k wide ${sym?'on':''}" data-s="SYM">${sym?'ABC':'123'}</button>`;
     if(k==='SP')return `<button class="k space" data-s="SP">ESPACIO</button>`;
     if(k==='ENT')return `<button class="k enter" data-s="ENT">↵</button>`;
-    if(k==='CTRL')return `<button class="k win ${stickyCtrl?'on':''}" data-s="CTRL">Ctrl</button>`;
-    if(k==='ALT')return `<button class="k win ${stickyAlt?'on':''}" data-s="ALT">Alt</button>`;
-    if(k==='WIN')return `<button class="k win ${stickyWin?'on':''}" data-s="WIN">⊞ Win</button>`;
+    if(k==='CTRL')return `<button class="k win ${modClass(modState.Control)}" data-s="CTRL">${modState.Control===2?'Ctrl🔒':'Ctrl'}</button>`;
+    if(k==='ALT')return `<button class="k win ${modClass(modState.Alt)}" data-s="ALT">${modState.Alt===2?'Alt🔒':'Alt'}</button>`;
+    if(k==='WIN')return `<button class="k win ${modClass(modState.Win)}" data-s="WIN">${modState.Win===2?'⊞🔒':'⊞ Win'}</button>`;
     if(k==='ESC')return `<button class="k win" data-s="ESC">Esc</button>`;
     if(k==='F2'||k==='F4'||k==='F11'||k==='F12')return `<button class="k fn" data-s="${k}">${k}</button>`;
-    const d=(!sym&&shift)?k.toUpperCase():k;
+    const d=(!sym&&shiftOn)?k.toUpperCase():k;
     return `<button class="k" data-c="${d.replace(/"/g,'&quot;')}">${d}</button>`;
   }).join('')+'</div>').join('');
   el.querySelectorAll('.k').forEach(b=>{
     b.addEventListener('pointerdown',e=>{
       e.preventDefault();
       const s=b.dataset.s, c=b.dataset.c;
-      if(s==='SH'){shift=!shift;drawKbd();return}
+      if(s==='SH'){toggleMod('Shift');return}
       if(s==='SYM'){sym=!sym;drawKbd();return}
-      if(s==='CTRL'){stickyCtrl=!stickyCtrl;drawKbd();return}
-      if(s==='ALT'){stickyAlt=!stickyAlt;drawKbd();return}
-      if(s==='WIN'){
-        if(stickyWin){stickyWin=false;drawKbd();send({target:'pc',action:'key',key:'Win'});}
-        else{stickyWin=true;drawKbd();}
-        return;
-      }
+      if(s==='CTRL'){toggleMod('Control');return}
+      if(s==='ALT'){toggleMod('Alt');return}
+      if(s==='WIN'){toggleMod('Win');return}
       if(s==='BS'){
-        send({target:'pc',action:'key',key:'Backspace'});
+        sendWithMods('Backspace');
         stopBs();
         bsTimer=setTimeout(()=>{bsTimer=setInterval(()=>send({target:'pc',action:'key',key:'Backspace'}),65);},360);
         return;
       }
-      if(s==='ENT'){send(mode==='tv'?{target:'tv',action:'key',key:'ok'}:{target:'pc',action:'key',key:'Enter'});clearMods();return}
-      if(s==='SP'){send(mode==='tv'?{target:'tv',action:'text',text:' '}:{target:'pc',action:'key',key:'Space'});clearMods();return}
+      if(s==='ENT'){
+        if(mode==='tv')send({target:'tv',action:'key',key:'ok'});
+        else sendWithMods('Enter');
+        return;
+      }
+      if(s==='SP'){
+        if(mode==='tv')send({target:'tv',action:'text',text:' '});
+        else sendWithMods('Space');
+        return;
+      }
       if(s&&WM[s]){
-        const mods=activeMods();
-        if(mods.length){send({target:'pc',action:'combo',keys:[...mods,WM[s]]});clearMods();}
-        else send({target:'pc',action:'key',key:WM[s]});
+        sendWithMods(WM[s]);
         return;
       }
       if(c){
-        const mods=activeMods();
-        if(mode==='pc'&&mods.length){
-          send({target:'pc',action:'combo',keys:[...mods,c.toUpperCase()]});
-          clearMods();
+        const sysMods=activeMods(false); // Control / Alt / Win
+        if(mode==='pc'&&sysMods.length){
+          const full=[...activeMods(true), c.toUpperCase()];
+          send({target:'pc',action:'combo',keys:full});
+          showHud('⌨ '+full.map(x=>x==='Control'?'Ctrl':x).join(' + '));
+          consumeOneShotMods();
         } else {
           send({target:mode,action:'text',text:c});
+          if(modState.Shift===1){modState.Shift=0;drawKbd();}
         }
-        if(shift&&!sym){shift=false;drawKbd();}
       }
     });
     b.addEventListener('pointerup',stopBs);
@@ -744,8 +812,20 @@ document.getElementById('t-pc').onclick=()=>{mode='pc';document.getElementById('
 document.getElementById('t-tv').onclick=()=>{mode='tv';document.getElementById('t-tv').classList.add('active');document.getElementById('t-pc').classList.remove('active');document.getElementById('pc-r').style.display='none';document.getElementById('tv-r').style.display='flex'};
 document.getElementById('fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})};
 document.body.addEventListener('pointerdown',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})},{once:true});
-document.querySelectorAll('[data-nc]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:mode,action:'text',text:b.dataset.nc})}));
-document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'key',key:b.dataset.pk})}));
+document.querySelectorAll('[data-nc]').forEach(b=>b.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const sysMods=activeMods(false);
+  if(mode==='pc'&&sysMods.length){
+    const full=[...activeMods(true), b.dataset.nc];
+    send({target:'pc',action:'combo',keys:full});
+    showHud('⌨ '+full.map(x=>x==='Control'?'Ctrl':x).join(' + '));
+    consumeOneShotMods();
+  } else {
+    send({target:mode,action:'text',text:b.dataset.nc});
+  }
+}));
+document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();sendWithMods(b.dataset.pk);}));
+document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const d=parseInt(b.dataset.zoom,10);send({target:'pc',action:'zoom',delta:d});showHud(d>0?'🔍 Zoom +':'🔍 Zoom -');}));
 document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
 document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'tv',action:'key',key:b.dataset.tk})}));
 
@@ -830,7 +910,7 @@ pad.addEventListener('touchmove',e=>{
   } else if(n===2){
     const curDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
     const dPinch=curDist-pinchDist;
-    if(Math.abs(dPinch)>22){
+    if(Math.abs(dPinch)>14){
       send({target:'pc',action:'zoom',delta:dPinch>0?120:-120});
       showHud(dPinch>0?'🔍 Zoom +':'🔍 Zoom -');
       pinchDist=curDist;
