@@ -137,6 +137,8 @@ export function renderQuarzRemote() {
       <!-- LEFT: Tactile Keyboard (No Android OS keyboard popup) -->
       <div class="qz-rem-kbd-panel">
         <div class="qz-rem-macro-strip">
+          <button type="button" class="qz-rem-macro-btn" data-pc-combo="Win,Tab" title="Multiventana">⊞ Vista</button>
+          <button type="button" class="qz-rem-macro-btn" data-pc-combo="Win,D" title="Mostrar Escritorio">🖥 Desk</button>
           <button type="button" class="qz-rem-macro-btn" data-pc-combo="Alt,Tab">Alt+Tab</button>
           <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeDown">🔉</button>
           <button type="button" class="qz-rem-macro-btn" data-pc-key="VolumeMute">🔇</button>
@@ -171,8 +173,8 @@ export function renderQuarzRemote() {
           </div>
           <div id="qz-rem-trackpad" class="qz-rem-trackpad">
             <div class="qz-rem-trackpad-hint">
-              <strong>QUARZ TRACKPAD</strong>
-              <span>1 dedo: mover / tap clic izq • 2 dedos: scroll / clic der</span>
+              <strong>PRECISION TRACKPAD</strong>
+              <span>1 dedo: mover/tap/arrastrar • 2 dedos: scroll H/V + zoom • 3 dedos: multiventana • 4 dedos: escritorios</span>
             </div>
           </div>
           <div class="qz-rem-click-row">

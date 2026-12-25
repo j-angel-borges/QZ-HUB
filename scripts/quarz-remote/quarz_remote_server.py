@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-QUARZ REMOTE v2.0 — Servidor Puente Wi-Fi Robusto y Ultra-Baja Latencia
-- Windows x64 SendInput exacto (MOUSEINPUT + KEYBDINPUT + HARDWAREINPUT -> sizeof(INPUT)=40)
-- TCP_NODELAY activado para latencia mínima en mouse y teclado
-- Heartbeat bidireccional (ping/pong cada 3s) + Watchdog anti-congelamiento
-- Motor dual WebSocket + HTTP /cmd fallback
-- Puente Android TV vía ADB
+QUARZ REMOTE v2.5 — Precision Trackpad Multiventana + Teclado Pro (PC & Android TV)
+- Windows x64 SendInput exacto (sizeof(INPUT)=40)
+- Gestos Precision Touchpad: 1/2/3/4 dedos, scroll H/V, pinch zoom, tap-and-drag,
+  Win+Tab (Multiventana), Win+D (Escritorio), Alt+Tab, Win+Ctrl+Arrows (Escritorios Virtuales),
+  Win+Up/Down (Snap/Maximizar), clic central (3 dedos)
+- Combos reales con Ctrl/Alt/Win + cualquier letra o tecla F (Ctrl+C, Ctrl+V, Alt+F4, etc.)
+- TCP_NODELAY + Heartbeat Ping/Pong + QuickEdit anti-freeze + Wake Lock
 """
 
 import asyncio
@@ -20,7 +21,10 @@ import subprocess
 import sys
 import traceback
 
+PORT = int(os.environ.get("QUARZ_REMOTE_PORT", "8765"))
+TV_IP = os.environ.get("QUARZ_TV_IP", "")
 LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "server.log")
+
 
 def safe_log(msg: str):
     try:
@@ -33,8 +37,6 @@ def safe_log(msg: str):
     except Exception:
         pass
 
-PORT = int(os.environ.get("QUARZ_REMOTE_PORT", "8765"))
-TV_IP = os.environ.get("QUARZ_TV_IP", "")
 
 # ---------------------------------------------------------------------------
 # Windows Native Input (user32.dll — Exact x64/x86 SendInput structs)
@@ -53,7 +55,10 @@ if IS_WINDOWS:
     MOUSEEVENTF_LEFTUP = 0x0004
     MOUSEEVENTF_RIGHTDOWN = 0x0008
     MOUSEEVENTF_RIGHTUP = 0x0010
+    MOUSEEVENTF_MIDDLEDOWN = 0x0020
+    MOUSEEVENTF_MIDDLEUP = 0x0040
     MOUSEEVENTF_WHEEL = 0x0800
+    MOUSEEVENTF_HWHEEL = 0x01000
 
     KEYEVENTF_EXTENDEDKEY = 0x0001
     KEYEVENTF_KEYUP = 0x0002
@@ -126,15 +131,29 @@ if IS_WINDOWS:
         "Alt": 0x12,
         "Control": 0x11,
         "Shift": 0x10,
+        "F1": 0x70,
         "F2": 0x71,
+        "F3": 0x72,
         "F4": 0x73,
+        "F5": 0x74,
         "F11": 0x7A,
         "F12": 0x7B,
     }
 
     EXTENDED_VKS = {0x25, 0x26, 0x27, 0x28, 0x2E, 0x24, 0x23, 0x21, 0x22, 0x5B}
 
+    def _resolve_vk(key_name: str):
+        if key_name in VK_MAP:
+            return VK_MAP[key_name]
+        if len(key_name) == 1:
+            up = key_name.upper()
+            if ("A" <= up <= "Z") or ("0" <= up <= "9"):
+                return ord(up)
+        return None
+
     def _send_inputs(inputs: list):
+        if not inputs:
+            return 0
         arr = (INPUT * len(inputs))(*inputs)
         return user32.SendInput(len(inputs), arr, ctypes.sizeof(INPUT))
 
@@ -142,9 +161,15 @@ if IS_WINDOWS:
         inp = INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(int(dx), int(dy), 0, MOUSEEVENTF_MOVE, 0, 0)))
         _send_inputs([inp])
 
+    def _mouse_flags(button: str):
+        if button == "right":
+            return MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP
+        if button == "middle":
+            return MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP
+        return MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP
+
     def pc_click(button: str = "left", double: bool = False):
-        down = MOUSEEVENTF_LEFTDOWN if button == "left" else MOUSEEVENTF_RIGHTDOWN
-        up = MOUSEEVENTF_LEFTUP if button == "left" else MOUSEEVENTF_RIGHTUP
+        down, up = _mouse_flags(button)
         seq = []
         for _ in range(2 if double else 1):
             seq.append(INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, down, 0, 0))))
@@ -152,19 +177,37 @@ if IS_WINDOWS:
         _send_inputs(seq)
 
     def pc_mouse_down(button: str = "left"):
-        flag = MOUSEEVENTF_LEFTDOWN if button == "left" else MOUSEEVENTF_RIGHTDOWN
-        _send_inputs([INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, flag, 0, 0)))])
+        down, _ = _mouse_flags(button)
+        _send_inputs([INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, down, 0, 0)))])
 
     def pc_mouse_up(button: str = "left"):
-        flag = MOUSEEVENTF_LEFTUP if button == "left" else MOUSEEVENTF_RIGHTUP
-        _send_inputs([INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, flag, 0, 0)))])
+        _, up = _mouse_flags(button)
+        _send_inputs([INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, up, 0, 0)))])
 
-    def pc_scroll(dy: int):
-        delta = ctypes.c_ulong(int(dy) & 0xFFFFFFFF).value
-        _send_inputs([INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, delta, MOUSEEVENTF_WHEEL, 0, 0)))])
+    def pc_scroll(dy: int = 0, dx: int = 0):
+        seq = []
+        if dy:
+            delta_y = ctypes.c_ulong(int(dy) & 0xFFFFFFFF).value
+            seq.append(INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, delta_y, MOUSEEVENTF_WHEEL, 0, 0))))
+        if dx:
+            delta_x = ctypes.c_ulong(int(dx) & 0xFFFFFFFF).value
+            seq.append(INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, delta_x, MOUSEEVENTF_HWHEEL, 0, 0))))
+        _send_inputs(seq)
+
+    def pc_zoom(delta: int):
+        if not delta:
+            return
+        d = ctypes.c_ulong(int(delta) & 0xFFFFFFFF).value
+        vk_ctrl = VK_MAP["Control"]
+        seq = [
+            INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk_ctrl, 0, 0, 0, 0))),
+            INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, d, MOUSEEVENTF_WHEEL, 0, 0))),
+            INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(vk_ctrl, 0, KEYEVENTF_KEYUP, 0, 0))),
+        ]
+        _send_inputs(seq)
 
     def pc_key(key_name: str):
-        vk = VK_MAP.get(key_name)
+        vk = _resolve_vk(key_name)
         if not vk:
             return
         ext = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
@@ -175,7 +218,8 @@ if IS_WINDOWS:
         _send_inputs(seq)
 
     def pc_combo(keys: list):
-        vks = [VK_MAP[k] for k in keys if k in VK_MAP]
+        vks = [_resolve_vk(k) for k in keys]
+        vks = [vk for vk in vks if vk]
         if not vks:
             return
         seq = []
@@ -201,7 +245,8 @@ else:
     def pc_click(button="left", double=False): pass
     def pc_mouse_down(button="left"): pass
     def pc_mouse_up(button="left"): pass
-    def pc_scroll(dy): pass
+    def pc_scroll(dy=0, dx=0): pass
+    def pc_zoom(delta): pass
     def pc_key(key_name): pass
     def pc_combo(keys): pass
     def pc_type_text(text): pass
@@ -285,7 +330,9 @@ def dispatch_command(msg: dict):
         elif action == "up":
             pc_mouse_up(msg.get("button", "left"))
         elif action == "scroll":
-            pc_scroll(msg.get("dy", 0))
+            pc_scroll(msg.get("dy", 0), msg.get("dx", 0))
+        elif action == "zoom":
+            pc_zoom(msg.get("delta", 0))
         elif action == "key":
             pc_key(msg.get("key", ""))
         elif action == "combo":
@@ -349,12 +396,12 @@ async def ws_recv(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
         if masked and length > 0:
             data = bytes(b ^ mask_key[i % 4] for i, b in enumerate(data))
 
-        if opcode == 0x8:  # Close
+        if opcode == 0x8:
             return None
-        if opcode == 0x9:  # Ping -> Reply Pong immediately
+        if opcode == 0x9:
             await ws_send_frame(writer, 0xA, data)
             continue
-        if opcode == 0xA:  # Pong
+        if opcode == 0xA:
             continue
         if opcode in (0x1, 0x2, 0x0):
             return data.decode("utf-8", errors="ignore")
@@ -372,20 +419,21 @@ LOCAL_UI_HTML = """<!DOCTYPE html>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(circle at 18% 12%,#fff 0%,#f4f6f9 55%,#e9edf3 100%);color:#0f172a;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 .app{display:flex;flex-direction:column;width:100%;height:100dvh}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(184,156,80,.38);min-height:46px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(184,156,80,.38);min-height:44px}
 .grp{display:flex;align-items:center;gap:6px}
-.brand{font-weight:800;letter-spacing:.1em;font-size:.9rem;color:#0f172a}
+.brand{font-weight:800;letter-spacing:.1em;font-size:.88rem;color:#0f172a}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid rgba(15,23,42,.12);font-family:monospace;font-size:.72rem;cursor:pointer}
 .dot{width:8px;height:8px;border-radius:50%;background:#ef4444}
 .dot.ok{background:#16a34a;box-shadow:0 0 8px rgba(22,163,74,.65)}
 .tabs{display:inline-flex;background:#eef2f6;border:1px solid rgba(184,156,80,.4);border-radius:9px;padding:2px;gap:2px}
-.tab{padding:5px 12px;border-radius:7px;border:none;background:transparent;color:#475569;font-weight:700;font-size:.78rem;cursor:pointer}
+.tab{padding:4px 11px;border-radius:7px;border:none;background:transparent;color:#475569;font-weight:700;font-size:.76rem;cursor:pointer}
 .tab.active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
-.btn{padding:6px 10px;border-radius:8px;border:1px solid rgba(15,23,42,.14);background:#fff;color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:600;cursor:pointer}
+.btn{padding:5px 9px;border-radius:8px;border:1px solid rgba(15,23,42,.14);background:#fff;color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:600;cursor:pointer}
+.btn.gold{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
 .split{flex:1;display:grid;grid-template-columns:2.05fr 1fr;gap:10px;padding:10px;min-height:0}
 .kbd{display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;min-height:0}
 .macros{display:flex;gap:5px}
-.mbtn{flex:1;padding:6px 4px;border-radius:8px;border:1px solid rgba(15,23,42,.1);background:#f8fafc;color:#334155;font-family:monospace;font-size:.68rem;font-weight:700}
+.mbtn{flex:1;padding:6px 4px;border-radius:8px;border:1px solid rgba(15,23,42,.1);background:#f8fafc;color:#334155;font-family:monospace;font-size:.66rem;font-weight:700}
 .mbtn:active{background:#d4af37;color:#fff}
 .rows{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
 .row{flex:1;display:flex;gap:5px;min-height:0}
@@ -397,22 +445,33 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
 .k.on,.k:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px)}
 .right{display:flex;flex-direction:column;gap:8px;min-height:0}
-.numpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;flex:.92;min-height:0}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px;padding:8px;background:rgba(255,255,255,.85);border:1px solid rgba(184,156,80,.38);border-radius:16px;flex:.88;min-height:0}
 .nk{display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.1rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14)}
 .nk.s{background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.45);color:#8a6d1f}
 .nk:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;transform:translateY(1px)}
-.pad{flex:1.15;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
-.hint{pointer-events:none;text-align:center;opacity:.55;padding:10px}
-.hint b{display:block;letter-spacing:.14em;color:#9a7d2e;margin-bottom:4px}
-.hint small{color:#475569;font-size:.72rem}
-.clicks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cbtn{padding:14px 8px;border-radius:12px;border:1px solid rgba(184,156,80,.45);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.76rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12)}
-.cbtn:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
+.pad{position:relative;flex:1.22;background:radial-gradient(circle at 50% 35%,#fff 0%,#f1f5f9 65%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;overflow:hidden;box-shadow:inset 0 2px 16px rgba(15,23,42,.06)}
+.pad.dragging{border-color:#d4af37;box-shadow:inset 0 0 0 2px rgba(212,175,55,.45)}
+.hint{pointer-events:none;text-align:center;opacity:.48;padding:10px}
+.hint b{display:block;letter-spacing:.14em;color:#9a7d2e;margin-bottom:3px;font-size:.82rem}
+.hint small{color:#475569;font-size:.66rem;line-height:1.35;display:block}
+.hud{position:absolute;top:10px;left:50%;transform:translateX(-50%) scale(.92);padding:5px 12px;border-radius:999px;background:rgba(15,23,42,.88);color:#f8fafc;border:1px solid rgba(212,175,55,.65);font-family:monospace;font-size:.72rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;white-space:nowrap;z-index:5}
+.hud.show{opacity:1;transform:translateX(-50%) scale(1)}
+.finger{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.42) 0%,rgba(184,156,80,.08) 70%);border:1.5px solid rgba(184,156,80,.75);pointer-events:none;z-index:4}
+.clicks{display:grid;grid-template-columns:1fr .65fr 1fr;gap:6px}
+.cbtn{padding:12px 6px;border-radius:12px;border:1px solid rgba(184,156,80,.45);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12)}
+.cbtn.on,.cbtn:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
 .tv{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.88);border:1.5px solid rgba(184,156,80,.45);border-radius:18px;padding:12px}
 .dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:8px}
 .dbtn{border-radius:14px;border:1px solid rgba(184,156,80,.45);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);font-size:1.1rem;font-weight:700;color:#0f172a}
 .dbtn.ok{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;font-size:.95rem}
 .tvbar{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:440px;background:#fff;border:1px solid rgba(184,156,80,.55);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(15,23,42,.22)}
+.modal h3{margin:0;font-size:1rem;color:#0f172a}
+.glist{font-size:.76rem;color:#334155;line-height:1.55;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px}
+.glist b{color:#8a6d1f}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.78rem;color:#334155}
 </style>
 </head>
 <body>
@@ -427,12 +486,15 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
         <button class="tab active" id="t-pc">💻 PC</button>
         <button class="tab" id="t-tv">📺 TV</button>
       </div>
-      <button class="btn" id="fs">⛶</button>
+      <button class="btn" id="cfg-btn" title="Gestos y sensibilidad">⚙️</button>
+      <button class="btn" id="fs" title="Pantalla completa">⛶</button>
     </div>
   </div>
   <div class="split">
     <div class="kbd">
       <div class="macros">
+        <button class="mbtn" data-combo="Win,Tab" title="Multiventana">⊞ Vista</button>
+        <button class="mbtn" data-combo="Win,D" title="Mostrar Escritorio">🖥 Desk</button>
         <button class="mbtn" data-combo="Alt,Tab">Alt+Tab</button>
         <button class="mbtn" data-pk="VolumeDown">🔉</button>
         <button class="mbtn" data-pk="VolumeMute">🔇</button>
@@ -453,9 +515,16 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
           <button class="nk" data-nc="7">7</button><button class="nk" data-nc="8">8</button><button class="nk" data-nc="9">9</button>
           <button class="nk s" data-nc="#">#</button><button class="nk" data-nc="0">0</button><button class="nk s" data-nc="*">*</button>
         </div>
-        <div class="pad" id="pad"><div class="hint"><b>QUARZ TRACKPAD</b><small>1 dedo: mover / tap clic izq • 2 dedos: scroll / clic der</small></div></div>
+        <div class="pad" id="pad">
+          <div id="hud" class="hud"></div>
+          <div class="hint">
+            <b>PRECISION TRACKPAD</b>
+            <small>1 dedo: mover / tap / doble tap+arrastrar<br>2 dedos: scroll H/V / pellizcar zoom / clic der<br>3 dedos: multiventana / cambiar app / escritorio<br>4 dedos: escritorios virtuales / maximizar</small>
+          </div>
+        </div>
         <div class="clicks">
           <button class="cbtn" id="lc">CLIC IZQ</button>
+          <button class="cbtn" id="drag-lock" title="Bloquear arrastre">✊ DRAG</button>
           <button class="cbtn" id="rc">CLIC DER</button>
         </div>
       </div>
@@ -478,11 +547,60 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
     </div>
   </div>
 </div>
+
+<div id="cfg-modal" class="modal-bg">
+  <div class="modal">
+    <h3>⚙️ Trackpad Precision & Gestos</h3>
+    <div class="srow">
+      <span>Sensibilidad cursor: <b id="sv">1.9x</b></span>
+      <input id="s-sens" type="range" min="0.8" max="4.0" step="0.1" value="1.9">
+    </div>
+    <div class="srow">
+      <span>Velocidad scroll: <b id="scv">4x</b></span>
+      <input id="s-scroll" type="range" min="1" max="10" step="1" value="4">
+    </div>
+    <label class="srow">
+      <span>Scroll natural (invertido)</span>
+      <input id="s-nat" type="checkbox">
+    </label>
+    <div class="glist">
+      <b>1 dedo:</b> Mover, Tap (clic izq), Doble tap, Doble tap + arrastrar.<br>
+      <b>2 dedos:</b> Scroll vertical/horizontal, Pellizcar (Zoom), Tap (clic der).<br>
+      <b>3 dedos:</b> ↑ Multiventana (Win+Tab), ↓ Escritorio (Win+D), ←/→ Cambiar app (Alt+Tab), Tap (clic central).<br>
+      <b>4 dedos:</b> ←/→ Cambiar Escritorio Virtual, ↑ Maximizar, ↓ Restaurar.<br>
+      <b>Teclado:</b> Toca <b>Ctrl</b> o <b>Alt</b> para activar combo (ej. Ctrl+C, Ctrl+V, Alt+F4).
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn gold" id="cfg-close">Listo</button>
+    </div>
+  </div>
+</div>
+
 <script>
-let ws=null, wsOk=false, lastPong=0, rttMs=0, mode='pc', shift=false, sym=false, sens=1.8;
+let ws=null, wsOk=false, lastPong=0, rttMs=0, mode='pc', shift=false, sym=false;
+let stickyCtrl=false, stickyAlt=false, stickyWin=false, dragLocked=false;
+let sens=parseFloat(localStorage.getItem('qz_sens')||'1.9');
+let scrollSpd=parseInt(localStorage.getItem('qz_scroll')||'4',10);
+let naturalScroll=localStorage.getItem('qz_nat')==='1';
+
 const R1=[['q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
 const R2=[['!','@','#','$','%','^','&','*','(',')','BS'],['-','_','=','+','[',']','{','}','/','\\\\','ENT'],['SH',':',';','"',"'",'<','>','?','¿','¡','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
-const WM={ESC:'Escape',CTRL:'Control',WIN:'Win',ALT:'Alt',F2:'F2',F4:'F4',F11:'F11',F12:'F12'};
+const WM={ESC:'Escape',F2:'F2',F4:'F4',F11:'F11',F12:'F12'};
+
+// Wake Lock to keep tablet screen awake
+async function keepAwake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen');}catch(_){}}
+keepAwake();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){keepAwake();if(!ws||ws.readyState!==1)connect();}});
+
+let hudTimer=null;
+function showHud(text){
+  const h=document.getElementById('hud');
+  if(!h)return;
+  h.textContent=text;
+  h.classList.add('show');
+  clearTimeout(hudTimer);
+  hudTimer=setTimeout(()=>h.classList.remove('show'),700);
+}
 
 function updateUi(label){
   const dot=document.getElementById('dot'), st=document.getElementById('st');
@@ -490,14 +608,9 @@ function updateUi(label){
   else{dot.classList.remove('ok');st.textContent=label||'Reconectando...';}
 }
 
-function sendHttp(o){
-  fetch('/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:true}).catch(()=>{});
-}
-
+function sendHttp(o){fetch('/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:true}).catch(()=>{});}
 function send(o){
-  if(ws&&ws.readyState===1){
-    try{ws.send(JSON.stringify(o));return;}catch(_){}
-  }
+  if(ws&&ws.readyState===1){try{ws.send(JSON.stringify(o));return;}catch(_){}}
   sendHttp(o);
 }
 
@@ -508,34 +621,33 @@ function connect(){
   try{
     ws=new WebSocket('ws://'+location.host+'/ws');
     ws.onopen=()=>{wsOk=true;lastPong=Date.now();updateUi('Conectado');ws.send(JSON.stringify({action:'ping',ts:Date.now()}));};
-    ws.onmessage=(ev)=>{
-      try{
-        const d=JSON.parse(ev.data);
-        if(d.type==='pong'){lastPong=Date.now();if(d.ts)rttMs=Math.max(1,Date.now()-d.ts);updateUi();}
-      }catch(_){}
-    };
+    ws.onmessage=(ev)=>{try{const d=JSON.parse(ev.data);if(d.type==='pong'){lastPong=Date.now();if(d.ts)rttMs=Math.max(1,Date.now()-d.ts);updateUi();}}catch(_){}};
     ws.onerror=()=>{wsOk=false;updateUi();};
     ws.onclose=()=>{wsOk=false;updateUi();reconnTimer=setTimeout(connect,1200);};
   }catch(_){wsOk=false;updateUi();reconnTimer=setTimeout(connect,1500);}
 }
 connect();
 
-// Heartbeat + Watchdog: never stay silently frozen!
 setInterval(()=>{
   if(ws&&ws.readyState===1){
-    if(Date.now()-lastPong>7000){
-      wsOk=false;updateUi('Reconectando...');connect();return;
-    }
+    if(Date.now()-lastPong>7000){wsOk=false;updateUi('Reconectando...');connect();return;}
     try{ws.send(JSON.stringify({action:'ping',ts:Date.now()}));}catch(_){connect();}
-  } else if(!wsOk){
-    connect();
-  }
+  }else if(!wsOk){connect();}
 },2500);
 
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!ws||ws.readyState!==1))connect();});
 document.getElementById('reconn').onclick=()=>{wsOk=false;updateUi('Reconectando...');connect();};
 
-// Coalesced 60fps trackpad movement (zero network flooding / zero lag buildup)
+// Config modal
+document.getElementById('s-sens').value=sens; document.getElementById('sv').textContent=sens+'x';
+document.getElementById('s-scroll').value=scrollSpd; document.getElementById('scv').textContent=scrollSpd+'x';
+document.getElementById('s-nat').checked=naturalScroll;
+document.getElementById('s-sens').oninput=(e)=>{sens=parseFloat(e.target.value);localStorage.setItem('qz_sens',sens);document.getElementById('sv').textContent=sens+'x';};
+document.getElementById('s-scroll').oninput=(e)=>{scrollSpd=parseInt(e.target.value,10);localStorage.setItem('qz_scroll',scrollSpd);document.getElementById('scv').textContent=scrollSpd+'x';};
+document.getElementById('s-nat').onchange=(e)=>{naturalScroll=e.target.checked;localStorage.setItem('qz_nat',naturalScroll?'1':'0');};
+document.getElementById('cfg-btn').onclick=()=>document.getElementById('cfg-modal').classList.add('open');
+document.getElementById('cfg-close').onclick=()=>document.getElementById('cfg-modal').classList.remove('open');
+
+// Coalesced 60fps cursor movement with subtle pointer acceleration
 let qDx=0, qDy=0, rafId=null;
 function queueMove(dx,dy){
   qDx+=dx; qDy+=dy;
@@ -543,11 +655,24 @@ function queueMove(dx,dy){
     rafId=requestAnimationFrame(()=>{
       rafId=null;
       if(qDx!==0||qDy!==0){
-        send({target:'pc',action:'move',dx:Math.round(qDx),dy:Math.round(qDy)});
+        const spd=Math.hypot(qDx,qDy);
+        const accel=spd>14?1.35:(spd>6?1.15:1.0);
+        send({target:'pc',action:'move',dx:Math.round(qDx*accel),dy:Math.round(qDy*accel)});
         qDx=0; qDy=0;
       }
     });
   }
+}
+
+function activeMods(){
+  const m=[];
+  if(stickyCtrl)m.push('Control');
+  if(stickyAlt)m.push('Alt');
+  if(stickyWin)m.push('Win');
+  return m;
+}
+function clearMods(){
+  if(stickyCtrl||stickyAlt||stickyWin){stickyCtrl=false;stickyAlt=false;stickyWin=false;drawKbd();}
 }
 
 let bsTimer=null;
@@ -562,7 +687,10 @@ function drawKbd(){
     if(k==='SYM')return `<button class="k wide ${sym?'on':''}" data-s="SYM">${sym?'ABC':'123'}</button>`;
     if(k==='SP')return `<button class="k space" data-s="SP">ESPACIO</button>`;
     if(k==='ENT')return `<button class="k enter" data-s="ENT">↵</button>`;
-    if(k==='ESC'||k==='CTRL'||k==='WIN'||k==='ALT')return `<button class="k win" data-s="${k}">${k==='WIN'?'⊞ Win':k}</button>`;
+    if(k==='CTRL')return `<button class="k win ${stickyCtrl?'on':''}" data-s="CTRL">Ctrl</button>`;
+    if(k==='ALT')return `<button class="k win ${stickyAlt?'on':''}" data-s="ALT">Alt</button>`;
+    if(k==='WIN')return `<button class="k win ${stickyWin?'on':''}" data-s="WIN">⊞ Win</button>`;
+    if(k==='ESC')return `<button class="k win" data-s="ESC">Esc</button>`;
     if(k==='F2'||k==='F4'||k==='F11'||k==='F12')return `<button class="k fn" data-s="${k}">${k}</button>`;
     const d=(!sym&&shift)?k.toUpperCase():k;
     return `<button class="k" data-c="${d.replace(/"/g,'&quot;')}">${d}</button>`;
@@ -573,16 +701,37 @@ function drawKbd(){
       const s=b.dataset.s, c=b.dataset.c;
       if(s==='SH'){shift=!shift;drawKbd();return}
       if(s==='SYM'){sym=!sym;drawKbd();return}
+      if(s==='CTRL'){stickyCtrl=!stickyCtrl;drawKbd();return}
+      if(s==='ALT'){stickyAlt=!stickyAlt;drawKbd();return}
+      if(s==='WIN'){
+        if(stickyWin){stickyWin=false;drawKbd();send({target:'pc',action:'key',key:'Win'});}
+        else{stickyWin=true;drawKbd();}
+        return;
+      }
       if(s==='BS'){
         send({target:'pc',action:'key',key:'Backspace'});
         stopBs();
         bsTimer=setTimeout(()=>{bsTimer=setInterval(()=>send({target:'pc',action:'key',key:'Backspace'}),65);},360);
         return;
       }
-      if(s==='ENT'){send(mode==='tv'?{target:'tv',action:'key',key:'ok'}:{target:'pc',action:'key',key:'Enter'});return}
-      if(s==='SP'){send(mode==='tv'?{target:'tv',action:'text',text:' '}:{target:'pc',action:'key',key:'Space'});return}
-      if(s&&WM[s]){send({target:'pc',action:'key',key:WM[s]});return}
-      if(c){send({target:mode,action:'text',text:c});if(shift&&!sym){shift=false;drawKbd()}}
+      if(s==='ENT'){send(mode==='tv'?{target:'tv',action:'key',key:'ok'}:{target:'pc',action:'key',key:'Enter'});clearMods();return}
+      if(s==='SP'){send(mode==='tv'?{target:'tv',action:'text',text:' '}:{target:'pc',action:'key',key:'Space'});clearMods();return}
+      if(s&&WM[s]){
+        const mods=activeMods();
+        if(mods.length){send({target:'pc',action:'combo',keys:[...mods,WM[s]]});clearMods();}
+        else send({target:'pc',action:'key',key:WM[s]});
+        return;
+      }
+      if(c){
+        const mods=activeMods();
+        if(mode==='pc'&&mods.length){
+          send({target:'pc',action:'combo',keys:[...mods,c.toUpperCase()]});
+          clearMods();
+        } else {
+          send({target:mode,action:'text',text:c});
+        }
+        if(shift&&!sym){shift=false;drawKbd();}
+      }
     });
     b.addEventListener('pointerup',stopBs);
     b.addEventListener('pointercancel',stopBs);
@@ -599,30 +748,160 @@ document.querySelectorAll('[data-nc]').forEach(b=>b.addEventListener('pointerdow
 document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'key',key:b.dataset.pk})}));
 document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
 document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();send({target:'tv',action:'key',key:b.dataset.tk})}));
-document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'click',button:'left'})});
-document.getElementById('rc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'click',button:'right'})});
 
+// Click & Drag Lock buttons
+const dragBtn=document.getElementById('drag-lock');
 const pad=document.getElementById('pad');
-let lx=0,ly=0,st=0,mv=false,mt=0,lt=0;
-pad.addEventListener('touchstart',e=>{e.preventDefault();st=Date.now();mv=false;mt=Math.max(mt,e.touches.length);lx=e.touches[0].clientX;ly=e.touches[0].clientY},{passive:false});
+function setDragLock(on){
+  dragLocked=on;
+  dragBtn.classList.toggle('on',on);
+  pad.classList.toggle('dragging',on);
+  send({target:'pc',action:on?'down':'up',button:'left'});
+  showHud(on?'✊ Arrastrando...':'Soltado');
+}
+dragBtn.addEventListener('pointerdown',e=>{e.preventDefault();setDragLock(!dragLocked);});
+document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();if(dragLocked)setDragLock(false);else send({target:'pc',action:'down',button:'left'});});
+document.getElementById('lc').addEventListener('pointerup',e=>{e.preventDefault();if(!dragLocked)send({target:'pc',action:'up',button:'left'});});
+document.getElementById('rc').addEventListener('pointerdown',e=>{e.preventDefault();send({target:'pc',action:'click',button:'right'});});
+
+// Full Windows Precision Multitouch Gesture Engine (1, 2, 3, 4 fingers + pinch + tap-and-drag)
+const fingerDots=new Map();
+function syncDots(touches){
+  const rect=pad.getBoundingClientRect();
+  const active=new Set();
+  for(let i=0;i<touches.length;i++){
+    const t=touches[i]; active.add(t.identifier);
+    let d=fingerDots.get(t.identifier);
+    if(!d){d=document.createElement('div');d.className='finger';pad.appendChild(d);fingerDots.set(t.identifier,d);}
+    d.style.left=(t.clientX-rect.left)+'px';
+    d.style.top=(t.clientY-rect.top)+'px';
+  }
+  for(const [id,d] of fingerDots.entries()){
+    if(!active.has(id)){d.remove();fingerDots.delete(id);}
+  }
+}
+
+let st=0, mv=false, maxT=0, lastTap=0;
+let lastX=0, lastY=0, startX=0, startY=0;
+let pinchDist=0, multiFired=false, tapDragging=false;
+
+function centroid(touches){
+  let x=0,y=0;
+  for(let i=0;i<touches.length;i++){x+=touches[i].clientX;y+=touches[i].clientY;}
+  return {x:x/touches.length, y:y/touches.length};
+}
+
+pad.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  syncDots(e.touches);
+  const c=centroid(e.touches);
+  if(e.touches.length===1){
+    const now=Date.now();
+    if(now-lastTap<260 && !dragLocked){
+      tapDragging=true;
+      pad.classList.add('dragging');
+      send({target:'pc',action:'down',button:'left'});
+      showHud('✊ Arrastrar');
+    }
+    st=now; mv=false; maxT=1; multiFired=false;
+  } else {
+    if(tapDragging){tapDragging=false;pad.classList.remove('dragging');send({target:'pc',action:'up',button:'left'});}
+    maxT=Math.max(maxT,e.touches.length);
+    multiFired=false;
+    if(e.touches.length===2){
+      pinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+    }
+  }
+  startX=lastX=c.x; startY=lastY=c.y;
+},{passive:false});
+
 pad.addEventListener('touchmove',e=>{
   e.preventDefault();
-  const t=e.touches[0],dx=t.clientX-lx,dy=t.clientY-ly;
-  lx=t.clientX;ly=t.clientY;
-  if(Math.abs(dx)>1.2||Math.abs(dy)>1.2)mv=true;
-  if(e.touches.length===1)queueMove(dx*sens,dy*sens);
-  else send({target:'pc',action:'scroll',dy:Math.round(-dy*4)});
-},{passive:false});
-pad.addEventListener('touchend',e=>{
-  e.preventDefault();
-  if(e.touches.length===0){
-    if(!mv&&Date.now()-st<240){
-      if(mt>=2)send({target:'pc',action:'click',button:'right'});
-      else{const n=Date.now(),d=n-lt<280;lt=n;send({target:'pc',action:'click',button:'left',double:d});}
+  syncDots(e.touches);
+  const n=e.touches.length;
+  const c=centroid(e.touches);
+  const dx=c.x-lastX, dy=c.y-lastY;
+  lastX=c.x; lastY=c.y;
+  const totX=c.x-startX, totY=c.y-startY;
+  if(Math.hypot(totX,totY)>6)mv=true;
+
+  if(n===1){
+    queueMove(dx*sens, dy*sens);
+  } else if(n===2){
+    const curDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+    const dPinch=curDist-pinchDist;
+    if(Math.abs(dPinch)>22){
+      send({target:'pc',action:'zoom',delta:dPinch>0?120:-120});
+      showHud(dPinch>0?'🔍 Zoom +':'🔍 Zoom -');
+      pinchDist=curDist;
+      mv=true;
+    } else {
+      const dir=naturalScroll?1:-1;
+      const sy=Math.abs(dy)>0.6?Math.round(dy*dir*scrollSpd*2):0;
+      const sx=Math.abs(dx)>1.2?Math.round(-dx*dir*scrollSpd*2):0;
+      if(sy||sx)send({target:'pc',action:'scroll',dy:sy,dx:sx});
     }
-    mt=0;
+  } else if(n===3 && !multiFired){
+    if(Math.hypot(totX,totY)>52){
+      multiFired=true;
+      if(Math.abs(totY)>Math.abs(totX)){
+        if(totY<0){send({target:'pc',action:'combo',keys:['Win','Tab']});showHud('⊞ Multiventana');}
+        else{send({target:'pc',action:'combo',keys:['Win','D']});showHud('🖥 Mostrar Escritorio');}
+      } else {
+        if(totX>0){send({target:'pc',action:'combo',keys:['Alt','Tab']});showHud('⇄ Siguiente App');}
+        else{send({target:'pc',action:'combo',keys:['Alt','Shift','Tab']});showHud('⇄ App Anterior');}
+      }
+    }
+  } else if(n>=4 && !multiFired){
+    if(Math.hypot(totX,totY)>52){
+      multiFired=true;
+      if(Math.abs(totX)>Math.abs(totY)){
+        if(totX>0){send({target:'pc',action:'combo',keys:['Win','Control','ArrowLeft']});showHud('🖥 Escritorio ←');}
+        else{send({target:'pc',action:'combo',keys:['Win','Control','ArrowRight']});showHud('🖥 Escritorio →');}
+      } else {
+        if(totY<0){send({target:'pc',action:'combo',keys:['Win','ArrowUp']});showHud('⬆ Maximizar');}
+        else{send({target:'pc',action:'combo',keys:['Win','ArrowDown']});showHud('⬇ Restaurar');}
+      }
+    }
   }
 },{passive:false});
+
+pad.addEventListener('touchend',e=>{
+  e.preventDefault();
+  syncDots(e.touches);
+  if(e.touches.length===0){
+    if(tapDragging){
+      tapDragging=false;
+      pad.classList.remove('dragging');
+      send({target:'pc',action:'up',button:'left'});
+      lastTap=0; maxT=0; return;
+    }
+    const dt=Date.now()-st;
+    if(!mv && dt<250){
+      if(maxT===1){
+        const now=Date.now();
+        if(dragLocked){setDragLock(false);}
+        else{
+          send({target:'pc',action:'click',button:'left'});
+          lastTap=now;
+        }
+      } else if(maxT===2){
+        send({target:'pc',action:'click',button:'right'});
+        showHud('Clic Derecho');
+      } else if(maxT===3){
+        send({target:'pc',action:'click',button:'middle'});
+        showHud('Clic Central');
+      }
+    }
+    maxT=0; multiFired=false;
+  }
+},{passive:false});
+
+pad.addEventListener('touchcancel',()=>{
+  syncDots([]);
+  if(tapDragging){tapDragging=false;pad.classList.remove('dragging');send({target:'pc',action:'up',button:'left'});}
+  maxT=0; multiFired=false;
+});
 </script>
 </body>
 </html>"""
@@ -708,7 +987,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
         )
         writer.write(handshake.encode())
         await writer.drain()
-        safe_log(f"[+] Tablet conectada (TCP_NODELAY) desde {peer[0]}:{peer[1]}")
+        safe_log(f"[+] Tablet conectada (Precision v2.5) desde {peer[0]}:{peer[1]}")
         await ws_send(writer, json.dumps({"type": "hello", "status": "connected", "tv_ip": current_tv_ip}))
 
         while True:
@@ -748,17 +1027,14 @@ def get_local_ip() -> str:
 
 
 def disable_quick_edit():
-    """Prevents Windows CMD QuickEdit Mode from freezing stdout/server on accidental click."""
     if not IS_WINDOWS:
         return
     try:
         kernel32 = ctypes.windll.kernel32
-        handle = kernel32.GetStdHandle(-10)  # STD_INPUT_HANDLE
+        handle = kernel32.GetStdHandle(-10)
         mode = ctypes.c_ulong()
         if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
-            ENABLE_QUICK_EDIT = 0x0040
-            ENABLE_EXTENDED_FLAGS = 0x0080
-            new_mode = (mode.value & ~ENABLE_QUICK_EDIT) | ENABLE_EXTENDED_FLAGS
+            new_mode = (mode.value & ~0x0040) | 0x0080
             kernel32.SetConsoleMode(handle, new_mode)
     except Exception:
         pass
@@ -768,15 +1044,14 @@ async def main():
     disable_quick_edit()
     ip = get_local_ip()
     server = await asyncio.start_server(handle_client, "0.0.0.0", PORT)
-    print("=" * 58)
-    print("  QUARZ REMOTE v2.0 — LOW-LATENCY PC & ANDROID TV BRIDGE")
-    print("=" * 58)
-    print(f"  IP Local Wi-Fi :  {ip}")
-    print(f"  Puerto         :  {PORT}")
-    print(f"  URL Tablet     :  http://{ip}:{PORT}")
-    print(f"  SendInput Size :  {ctypes.sizeof(INPUT) if IS_WINDOWS else 0} bytes")
-    print("=" * 58)
-    print("  Esperando conexión de tu tablet... (Ctrl+C para salir)")
+    safe_log("=" * 60)
+    safe_log("  QUARZ REMOTE v2.5 — PRECISION TRACKPAD & MULTIVENTANA")
+    safe_log("=" * 60)
+    safe_log(f"  IP Local Wi-Fi :  {ip}")
+    safe_log(f"  Puerto         :  {PORT}")
+    safe_log(f"  URL Tablet     :  http://{ip}:{PORT}")
+    safe_log(f"  SendInput Size :  {ctypes.sizeof(INPUT) if IS_WINDOWS else 0} bytes")
+    safe_log("=" * 60)
     async with server:
         await server.serve_forever()
 
@@ -785,4 +1060,4 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print("\n[QUARZ REMOTE] Servidor detenido.")
+        safe_log("\n[QUARZ REMOTE] Servidor detenido.")
