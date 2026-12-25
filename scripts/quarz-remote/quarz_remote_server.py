@@ -18,6 +18,20 @@ import socket
 import struct
 import subprocess
 import sys
+import traceback
+
+LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "server.log")
+
+def safe_log(msg: str):
+    try:
+        print(msg, flush=True)
+    except Exception:
+        pass
+    try:
+        with open(LOG_PATH, "a", encoding="utf-8") as f:
+            f.write(msg + "\n")
+    except Exception:
+        pass
 
 PORT = int(os.environ.get("QUARZ_REMOTE_PORT", "8765"))
 TV_IP = os.environ.get("QUARZ_TV_IP", "")
@@ -694,7 +708,7 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
         )
         writer.write(handshake.encode())
         await writer.drain()
-        print(f"[+] Tablet conectada (TCP_NODELAY) desde {peer[0]}:{peer[1]}")
+        safe_log(f"[+] Tablet conectada (TCP_NODELAY) desde {peer[0]}:{peer[1]}")
         await ws_send(writer, json.dumps({"type": "hello", "status": "connected", "tv_ip": current_tv_ip}))
 
         while True:
@@ -710,10 +724,10 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             if reply:
                 await ws_send(writer, json.dumps(reply))
 
-    except (asyncio.TimeoutError, asyncio.IncompleteReadError, ConnectionResetError, BrokenPipeError):
-        pass
+    except (asyncio.TimeoutError, asyncio.IncompleteReadError, ConnectionResetError, BrokenPipeError) as exc:
+        safe_log(f"[-] Desconexión normal {peer}: {type(exc).__name__}")
     except Exception as exc:
-        print(f"[!] Error cliente {peer}: {exc}")
+        safe_log(f"[!] Error cliente {peer}: {exc}\n{traceback.format_exc()}")
     finally:
         try:
             writer.close()
@@ -733,7 +747,25 @@ def get_local_ip() -> str:
         return "127.0.0.1"
 
 
+def disable_quick_edit():
+    """Prevents Windows CMD QuickEdit Mode from freezing stdout/server on accidental click."""
+    if not IS_WINDOWS:
+        return
+    try:
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-10)  # STD_INPUT_HANDLE
+        mode = ctypes.c_ulong()
+        if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            ENABLE_QUICK_EDIT = 0x0040
+            ENABLE_EXTENDED_FLAGS = 0x0080
+            new_mode = (mode.value & ~ENABLE_QUICK_EDIT) | ENABLE_EXTENDED_FLAGS
+            kernel32.SetConsoleMode(handle, new_mode)
+    except Exception:
+        pass
+
+
 async def main():
+    disable_quick_edit()
     ip = get_local_ip()
     server = await asyncio.start_server(handle_client, "0.0.0.0", PORT)
     print("=" * 58)
