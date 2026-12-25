@@ -101,7 +101,7 @@ export function renderQuarzRemote() {
   // Remove any previous cockpit overlay
   document.getElementById('qz-remote-cockpit')?.remove();
 
-  const savedHost = localStorage.getItem(STORAGE_PC_HOST) || '192.168.1.10';
+  const savedHost = localStorage.getItem(STORAGE_PC_HOST) || '192.168.1.45';
   const savedPort = localStorage.getItem(STORAGE_PC_PORT) || '8765';
   const savedTvIp = localStorage.getItem(STORAGE_TV_IP) || '';
 
@@ -268,7 +268,7 @@ function setFeedback(msg) {
   if (el) el.textContent = msg;
 }
 
-function connectBridge() {
+function connectBridge(isManual = false) {
   const host = (document.getElementById('qz-rem-host')?.value || localStorage.getItem(STORAGE_PC_HOST) || '').trim();
   const port = (document.getElementById('qz-rem-port')?.value || localStorage.getItem(STORAGE_PC_PORT) || '8765').trim();
   const tvIp = (document.getElementById('qz-rem-tv-ip')?.value || localStorage.getItem(STORAGE_TV_IP) || '').trim();
@@ -284,6 +284,16 @@ function connectBridge() {
   if (_ws) {
     try { _ws.close(); } catch (_) {}
     _ws = null;
+  }
+
+  if (window.location.protocol === 'https:') {
+    if (isManual) {
+      setStatus('connecting', 'Abriendo modo local...');
+      window.location.href = `http://${host}:${port}/`;
+    } else {
+      setStatus('disconnected', `${host} (Toca Conectar)`);
+    }
+    return;
   }
 
   setStatus('connecting', 'Conectando...');
@@ -412,7 +422,7 @@ function setupQuarzRemoteEvents(cockpit) {
     modal?.classList.remove('open');
   });
   document.getElementById('qz-rem-connect')?.addEventListener('click', () => {
-    connectBridge();
+    connectBridge(true);
     modal?.classList.remove('open');
   });
   document.getElementById('qz-rem-open-local')?.addEventListener('click', () => {
