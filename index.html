@@ -9,6 +9,8 @@
   <!-- PWA Manifest & Mobile Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#ffffff" />
+  <meta name="color-scheme" content="light only" />
+  <meta name="supported-color-schemes" content="light only" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,6 +24,10 @@
     rel="stylesheet">
   <title>QZ-Hub</title>
   <style id="qz-boot-guard">
+    :root, html, body {
+      color-scheme: only light;
+      forced-color-adjust: none;
+    }
     html, body {
       margin: 0;
       padding: 0;
