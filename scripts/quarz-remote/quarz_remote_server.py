@@ -13,6 +13,7 @@ import asyncio
 import base64
 import ctypes
 import hashlib
+import io
 import json
 import os
 import socket
@@ -21,6 +22,15 @@ import subprocess
 import sys
 import time
 import traceback
+from urllib.parse import urlparse, parse_qs
+
+try:
+    from PIL import Image, ImageGrab
+    HAS_PIL = True
+except Exception:
+    Image = None
+    ImageGrab = None
+    HAS_PIL = False
 
 PORT = int(os.environ.get("QUARZ_REMOTE_PORT", "8765"))
 TV_IP = os.environ.get("QUARZ_TV_IP", "")
@@ -46,6 +56,13 @@ IS_WINDOWS = sys.platform == "win32"
 
 if IS_WINDOWS:
     user32 = ctypes.windll.user32
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except Exception:
+        try:
+            user32.SetProcessDPIAware()
+        except Exception:
+            pass
     ULONG_PTR = ctypes.c_uint64 if ctypes.sizeof(ctypes.c_void_p) == 8 else ctypes.c_uint32
 
     INPUT_MOUSE = 0
@@ -462,8 +479,16 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .top-block.collapsed{display:none}
 .numpad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
 .utilpad{flex:1;display:none;flex-direction:column;gap:6px;min-height:0}
+.screenpad{flex:1;display:none;position:relative;align-items:center;justify-content:center;background:#0b0f19;border-radius:10px;overflow:hidden;min-height:0}
+.screenpad img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.scr-badge{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(15,23,42,.78);color:#f8fafc;border:1px solid rgba(212,175,55,.55);font-family:monospace;font-size:.62rem;font-weight:700;pointer-events:none}
+.scr-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.7)}
+.scr-close{position:absolute;bottom:6px;right:6px;padding:4px 9px;border-radius:8px;border:1px solid rgba(212,175,55,.7);background:rgba(15,23,42,.82);color:#fff;font-family:monospace;font-size:.66rem;font-weight:700;cursor:pointer}
 .top-block.utils .numpad{display:none}
 .top-block.utils .utilpad{display:flex}
+.top-block.screen{padding:4px}
+.top-block.screen .numpad,.top-block.screen .utilpad{display:none}
+.top-block.screen .screenpad{display:flex}
 .util-top{flex:.85;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:4px;min-height:0}
 .util-arrows{flex:1.15;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:5px;min-height:0}
 .uk.arr{font-size:1.08rem}
@@ -561,11 +586,16 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
             <div class="util-arrows">
               <div></div>
               <button class="uk g arr" data-pk="ArrowUp">▲</button>
-              <div></div>
+              <button class="uk g arr" id="tog-scr" title="Ver pantalla PC en preview">🖥</button>
               <button class="uk g arr" data-pk="ArrowLeft">◀</button>
               <button class="uk g arr" data-pk="ArrowDown">▼</button>
               <button class="uk g arr" data-pk="ArrowRight">▶</button>
             </div>
+          </div>
+          <div class="screenpad" id="screenpad">
+            <img id="scr-img" alt="PC Screen Preview" />
+            <span class="scr-badge"><span class="scr-dot"></span>LIVE</span>
+            <button type="button" class="scr-close" id="scr-close">✕ Cerrar</button>
           </div>
         </div>
         <div class="resizer-h" id="resizer-h" title="Desliza para redimensionar Números / Trackpad (doble toque para restablecer)"></div>
@@ -713,6 +743,11 @@ const resH=document.getElementById('resizer-h');
 
 togNum.addEventListener('pointerdown',e=>{
   e.preventDefault(); e.stopPropagation();
+  if(typeof scrOn!=='undefined' && scrOn){
+    setScreenPreview(false);
+    showHud('🔢 Números');
+    return;
+  }
   const isUtils=topBlock.classList.toggle('utils');
   togNum.classList.toggle('active',isUtils);
   togNum.textContent=isUtils?'◀':'▶';
@@ -971,6 +1006,67 @@ document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('pointerd
 document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
 document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);send({target:'tv',action:'key',key:b.dataset.tk})}));
 
+// PC Screen Preview (proportional compressed MJPEG stream with JPEG fallback inside Numpad space)
+const scrImg=document.getElementById('scr-img');
+let scrOn=false, scrPollTimer=null, scrUsePoll=false;
+function pollScreenFrame(){
+  if(!scrOn||!scrUsePoll)return;
+  const loader=new Image();
+  loader.onload=()=>{
+    if(!scrOn)return;
+    scrImg.src=loader.src;
+    scrPollTimer=setTimeout(pollScreenFrame,180);
+  };
+  loader.onerror=()=>{
+    if(!scrOn)return;
+    scrPollTimer=setTimeout(pollScreenFrame,800);
+  };
+  loader.src='/screen.jpg?w=960&q=55&t='+Date.now();
+}
+scrImg.onerror=()=>{
+  if(!scrOn||scrUsePoll)return;
+  scrUsePoll=true;
+  pollScreenFrame();
+};
+function setScreenPreview(on){
+  scrOn=Boolean(on);
+  clearTimeout(scrPollTimer);
+  scrPollTimer=null;
+  scrUsePoll=false;
+  topBlock.classList.toggle('screen',scrOn);
+  if(scrOn){
+    topBlock.classList.remove('utils');
+    togNum.classList.add('active');
+    togNum.textContent='◀';
+    scrImg.src='/screen.mjpeg?w=960&q=55&fps=6&t='+Date.now();
+    showHud('🖥 Preview PC activo');
+  } else {
+    togNum.classList.remove('active');
+    togNum.textContent='▶';
+    scrImg.removeAttribute('src');
+    scrImg.src='';
+  }
+}
+const togScrBtn=document.getElementById('tog-scr');
+if(togScrBtn){
+  togScrBtn.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    flashKey(togScrBtn);
+    setScreenPreview(!scrOn);
+  });
+}
+const scrCloseBtn=document.getElementById('scr-close');
+if(scrCloseBtn){
+  scrCloseBtn.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    setScreenPreview(false);
+    showHud('🔢 Números');
+  });
+}
+window.addEventListener('pagehide',()=>setScreenPreview(false));
+
 // Click buttons
 const pad=document.getElementById('pad');
 document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();flashKey(e.currentTarget);send({target:'pc',action:'down',button:'left'});});
@@ -1136,6 +1232,60 @@ scroller.addEventListener('touchcancel',()=>scroller.classList.remove('active'))
 </html>"""
 
 
+def capture_screen_jpeg(max_w: int = 960, quality: int = 55) -> tuple[bytes, int, int]:
+    if not HAS_PIL or ImageGrab is None:
+        raise RuntimeError("Pillow no instalado (pip install pillow)")
+    img = ImageGrab.grab(all_screens=False)
+    orig_w, orig_h = img.size
+    if img.mode != "RGB":
+        img = img.convert("RGB")
+    max_w = max(240, min(1920, int(max_w)))
+    quality = max(20, min(90, int(quality)))
+    if orig_w > max_w:
+        target_h = max(1, int(round(orig_h * (max_w / float(orig_w)))))
+        resample = Image.Resampling.BILINEAR if hasattr(Image, "Resampling") else Image.BILINEAR
+        img = img.resize((max_w, target_h), resample)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=quality, optimize=False)
+    return buf.getvalue(), orig_w, orig_h
+
+
+async def stream_mjpeg(writer: asyncio.StreamWriter, max_w: int = 960, quality: int = 55, fps: float = 6.0):
+    interval = 1.0 / max(1.0, min(15.0, float(fps)))
+    header = (
+        b"HTTP/1.1 200 OK\r\n"
+        b"Content-Type: multipart/x-mixed-replace; boundary=frame\r\n"
+        b"Cache-Control: no-store, no-cache, must-revalidate\r\n"
+        b"Pragma: no-cache\r\n"
+        b"Access-Control-Allow-Origin: *\r\n"
+        b"Connection: close\r\n\r\n"
+    )
+    writer.write(header)
+    await writer.drain()
+    while True:
+        t0 = time.monotonic()
+        try:
+            jpg, _, _ = await asyncio.to_thread(capture_screen_jpeg, max_w, quality)
+        except Exception:
+            break
+        part = (
+            b"--frame\r\n"
+            b"Content-Type: image/jpeg\r\n"
+            + f"Content-Length: {len(jpg)}\r\n\r\n".encode()
+            + jpg
+            + b"\r\n"
+        )
+        try:
+            writer.write(part)
+            await writer.drain()
+        except (ConnectionResetError, BrokenPipeError, OSError):
+            break
+        elapsed = time.monotonic() - t0
+        sleep_s = interval - elapsed
+        if sleep_s > 0:
+            await asyncio.sleep(sleep_s)
+
+
 async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
     peer = writer.get_extra_info("peername")
     sock = writer.get_extra_info("socket")
@@ -1192,6 +1342,53 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 )
                 writer.write(resp)
                 await writer.drain()
+                return
+
+            if path.startswith("/screen.jpg"):
+                qs = parse_qs(urlparse(path).query)
+                max_w = int(qs.get("w", ["960"])[0] or "960")
+                quality = int(qs.get("q", ["55"])[0] or "55")
+                try:
+                    jpg, ow, oh = await asyncio.to_thread(capture_screen_jpeg, max_w, quality)
+                    resp = (
+                        b"HTTP/1.1 200 OK\r\n"
+                        b"Content-Type: image/jpeg\r\n"
+                        b"Cache-Control: no-store\r\n"
+                        b"Access-Control-Allow-Origin: *\r\n"
+                        + f"X-Screen-Width: {ow}\r\nX-Screen-Height: {oh}\r\n".encode()
+                        + f"Content-Length: {len(jpg)}\r\nConnection: close\r\n\r\n".encode()
+                        + jpg
+                    )
+                except Exception as exc:
+                    err_body = json.dumps({"ok": False, "error": str(exc)}).encode("utf-8")
+                    resp = (
+                        b"HTTP/1.1 503 Service Unavailable\r\n"
+                        b"Content-Type: application/json\r\n"
+                        b"Access-Control-Allow-Origin: *\r\n"
+                        + f"Content-Length: {len(err_body)}\r\nConnection: close\r\n\r\n".encode()
+                        + err_body
+                    )
+                writer.write(resp)
+                await writer.drain()
+                return
+
+            if path.startswith("/screen.mjpeg"):
+                qs = parse_qs(urlparse(path).query)
+                max_w = int(qs.get("w", ["960"])[0] or "960")
+                quality = int(qs.get("q", ["55"])[0] or "55")
+                fps = float(qs.get("fps", ["6"])[0] or "6")
+                if not HAS_PIL:
+                    err_body = b'{"ok":false,"error":"Pillow no instalado"}'
+                    writer.write(
+                        b"HTTP/1.1 503 Service Unavailable\r\n"
+                        b"Content-Type: application/json\r\n"
+                        b"Access-Control-Allow-Origin: *\r\n"
+                        + f"Content-Length: {len(err_body)}\r\nConnection: close\r\n\r\n".encode()
+                        + err_body
+                    )
+                    await writer.drain()
+                    return
+                await stream_mjpeg(writer, max_w=max_w, quality=quality, fps=fps)
                 return
 
             body = LOCAL_UI_HTML.encode("utf-8")

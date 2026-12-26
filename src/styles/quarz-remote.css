@@ -333,9 +333,31 @@
 .qz-rem-utilpad {
   flex: 1;
   display: none;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(4, 1fr);
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.qz-rem-util-top {
+  flex: 0.85;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 4px;
+  min-height: 0;
+}
+
+.qz-rem-util-arrows {
+  flex: 1.15;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
   gap: 5px;
+  min-height: 0;
+}
+
+.qz-rem-util-key.arr {
+  font-size: 1.05rem;
 }
 
 .qz-rem-top-block.utils .qz-rem-numpad {
@@ -343,7 +365,11 @@
 }
 
 .qz-rem-top-block.utils .qz-rem-utilpad {
-  display: grid;
+  display: flex;
+}
+
+.qz-rem-top-block.screen {
+  padding: 4px;
 }
 
 .qz-rem-screenpad {
@@ -414,11 +440,6 @@
   font-size: 0.66rem;
   font-weight: 700;
   cursor: pointer;
-}
-
-.qz-rem-fab-scr {
-  top: 8px;
-  left: 44px;
 }
 
 .qz-rem-util-key {

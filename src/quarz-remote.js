@@ -162,20 +162,26 @@ export function renderQuarzRemote() {
               <button type="button" class="qz-rem-num-key sym" data-num-char="*">*</button>
             </div>
             <div class="qz-rem-utilpad">
-              <button type="button" class="qz-rem-util-key gold-tint" style="grid-column:span 2" data-pc-combo="Win,D">🖥 Desk</button>
-              <button type="button" class="qz-rem-util-key" data-pc-key="Tab">⇥ Tab</button>
-              <button type="button" class="qz-rem-util-key" data-pc-key="Delete">Supr</button>
-              <button type="button" class="qz-rem-util-key" data-pc-zoom="-120">🔍-</button>
-              <button type="button" class="qz-rem-util-key" style="grid-column:span 2" data-pc-combo="Control,0">100%</button>
-              <button type="button" class="qz-rem-util-key" data-pc-zoom="120">🔍+</button>
-              <button type="button" class="qz-rem-util-key" data-pc-key="VolumeDown">🔉</button>
-              <button type="button" class="qz-rem-util-key" data-pc-key="VolumeMute">🔇</button>
-              <button type="button" class="qz-rem-util-key" data-pc-key="VolumeUp">🔊</button>
-              <button type="button" class="qz-rem-util-key" data-pc-key="MediaPlayPause">⏯</button>
-              <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowLeft">◀</button>
-              <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowUp">▲</button>
-              <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowDown">▼</button>
-              <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowRight">▶</button>
+              <div class="qz-rem-util-top">
+                <button type="button" class="qz-rem-util-key gold-tint" data-pc-combo="Win,D">🖥 Desk</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="Tab">⇥ Tab</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="Delete">Supr</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeDown">🔉</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeMute">🔇</button>
+                <button type="button" class="qz-rem-util-key" data-pc-zoom="-120">🔍-</button>
+                <button type="button" class="qz-rem-util-key" data-pc-combo="Control,0">100%</button>
+                <button type="button" class="qz-rem-util-key" data-pc-zoom="120">🔍+</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeUp">🔊</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="MediaPlayPause">⏯</button>
+              </div>
+              <div class="qz-rem-util-arrows">
+                <div></div>
+                <button type="button" class="qz-rem-util-key gold-tint arr" data-pc-key="ArrowUp">▲</button>
+                <button type="button" id="qz-rem-tog-scr" class="qz-rem-util-key gold-tint arr" title="Ver pantalla PC en preview">🖥</button>
+                <button type="button" class="qz-rem-util-key gold-tint arr" data-pc-key="ArrowLeft">◀</button>
+                <button type="button" class="qz-rem-util-key gold-tint arr" data-pc-key="ArrowDown">▼</button>
+                <button type="button" class="qz-rem-util-key gold-tint arr" data-pc-key="ArrowRight">▶</button>
+              </div>
             </div>
             <div class="qz-rem-screenpad" id="qz-rem-screenpad">
               <img id="qz-rem-scr-img" alt="PC Screen Preview" />
@@ -186,7 +192,6 @@ export function renderQuarzRemote() {
           <div class="qz-rem-pad-wrap">
             <div id="qz-rem-trackpad" class="qz-rem-trackpad">
               <button type="button" id="qz-rem-tog-pad" class="qz-rem-fab qz-rem-fab-pad" title="Expandir trackpad hacia arriba">▲</button>
-              <button type="button" id="qz-rem-tog-scr" class="qz-rem-fab qz-rem-fab-scr" title="Ver pantalla PC en preview">🖥</button>
               <div class="qz-rem-trackpad-hint">
                 <strong>PRECISION TRACKPAD</strong>
                 <span>1 dedo: mover/tap • 2 dedos: zoom/clic der • Barra der: scroll</span>
