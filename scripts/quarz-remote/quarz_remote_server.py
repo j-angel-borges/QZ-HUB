@@ -729,8 +729,8 @@ let scrollSpd=parseInt(localStorage.getItem('qz_scroll')||'4',10);
 let naturalScroll=localStorage.getItem('qz_nat')==='1';
 
 const R1=[['q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
-const R2=[['!','@','#','$','%','^','&','*','(',')','BS'],['-','_','=','+','[',']','{','}','/','\\\\','ENT'],['SH',':',';','"',"'",'<','>','?','¿','¡','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
-const WM={ESC:'Escape',F2:'F2',F4:'F4',F11:'F11',F12:'F12'};
+const R2=[['1','2','3','4','5','6','7','8','9','0','BS'],['!','@','#','$','%','&','(',')','_','UP','ENT'],['SH','-','+','=','/',':','?','LEFT','DOWN','RIGHT','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
+const WM={ESC:'Escape',F2:'F2',F4:'F4',F11:'F11',F12:'F12',UP:'ArrowUp',DOWN:'ArrowDown',LEFT:'ArrowLeft',RIGHT:'ArrowRight'};
 
 // Wake Lock to keep tablet screen awake
 async function keepAwake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen');}catch(_){}}
@@ -982,6 +982,10 @@ function drawKbd(){
     if(k==='ALT')return `<button class="k win ${modClass(modState.Alt)}" data-s="ALT">${modState.Alt===2?'Alt🔒':'Alt'}</button>`;
     if(k==='WIN')return `<button class="k win ${modClass(modState.Win)}" data-s="WIN">${modState.Win===2?'⊞🔒':'⊞ Win'}</button>`;
     if(k==='ESC')return `<button class="k win" data-s="ESC">Esc</button>`;
+    if(k==='UP')return `<button class="k fn" data-s="UP">▲</button>`;
+    if(k==='DOWN')return `<button class="k fn" data-s="DOWN">▼</button>`;
+    if(k==='LEFT')return `<button class="k fn" data-s="LEFT">◀</button>`;
+    if(k==='RIGHT')return `<button class="k fn" data-s="RIGHT">▶</button>`;
     if(k==='F2'||k==='F4'||k==='F11'||k==='F12')return `<button class="k fn" data-s="${k}">${k}</button>`;
     const d=(!sym&&shiftOn)?k.toUpperCase():k;
     return `<button class="k" data-c="${d.replace(/"/g,'&quot;')}">${d}</button>`;
@@ -1451,8 +1455,8 @@ pad.addEventListener('touchend',e=>{
         send({target:'pc',action:'click',button:'right'});
         showHud('Clic Derecho');
       } else if(maxT===3){
-        send({target:'pc',action:'click',button:'middle'});
-        showHud('Clic Central');
+        send({target:'pc',action:'key',key:'Win'});
+        showHud('⊞ Menú Windows');
       }
     }
     maxT=0; multiFired=false;
