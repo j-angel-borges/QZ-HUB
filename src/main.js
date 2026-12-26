@@ -3406,7 +3406,7 @@ const renderers = {
       workspace.classList.add('full-width-view');
     }
 
-    document.getElementById('page-title').textContent = 'Gestión comercial';
+    document.getElementById('page-title').textContent = 'Zentry ERP';
     document.getElementById('page-icon').textContent = '🎯';
     document.getElementById('properties-block').style.display = 'none';
 

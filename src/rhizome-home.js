@@ -105,8 +105,8 @@ const RHIZOME_DATA = {
             id: 'prospeccion',
             href: '#prospeccion',
             icon: '🎯',
-            title: 'Gestión comercial',
-            desc: 'CRM ERP & Tick Tool WhatsApp'
+            title: 'Zentry ERP',
+            desc: 'CRM ERP & Gestión Comercial'
           }
         ]
       },
