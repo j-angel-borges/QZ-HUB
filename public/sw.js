@@ -1,10 +1,11 @@
 // ==============================================================================
 // QZ-HUB SERVICE WORKER — v4.4.7 (SMARTBAND FABRIC WHITE 9.5 TEXTURE)
 // ==============================================================================
-const CACHE_NAME = 'qz-hub-v4.7.2-visual-sorteo-30rows';
+const CACHE_NAME = 'qz-hub-v4.8.0-remote-offline';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
+  '/remote-config.json',
   '/favicon.svg',
   '/manifest.json',
   '/icons/icon-192.png',
@@ -64,7 +65,13 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(() => {
-        return caches.match(event.request);
+        return caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('/index.html');
+          }
+          return undefined;
+        });
       })
   );
 });

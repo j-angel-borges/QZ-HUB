@@ -6257,6 +6257,12 @@ function handleRouting() {
   const rawHash = window.location.hash || '';
 
   // Backpage directa /merry o pestaña #merry desde Quarz
+  if (cleanPathname === '/remote' || rawHash.toLowerCase() === '#remote') {
+    state.activeView = 'remote';
+    renderers.remote();
+    return;
+  }
+
   if (cleanPathname === '/merry' || rawHash.toLowerCase() === '#merry') {
     state.activeView = 'merry';
     if (cleanPathname !== '/merry' && window.history && window.history.replaceState) {

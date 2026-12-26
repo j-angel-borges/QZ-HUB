@@ -273,6 +273,26 @@ export function renderQuarzRemote() {
 
   setupQuarzRemoteEvents(cockpit);
 
+  // Sync latest IP/port published by /tabrem (works online & falls back to SW cache offline)
+  fetch('/remote-config.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((cfg) => {
+      if (cfg && cfg.host) {
+        const nextHost = String(cfg.host).trim();
+        const nextPort = String(cfg.port || '8765').trim();
+        localStorage.setItem(STORAGE_PC_HOST, nextHost);
+        localStorage.setItem(STORAGE_PC_PORT, nextPort);
+        const hEl = document.getElementById('qz-rem-host');
+        const pEl = document.getElementById('qz-rem-port');
+        if (hEl) hEl.value = nextHost;
+        if (pEl) pEl.value = nextPort;
+        if (window.location.protocol === 'https:') {
+          setStatus('disconnected', `${nextHost} (Toca Conectar)`);
+        }
+      }
+    })
+    .catch(() => {});
+
   // Auto-connect if a host is already saved
   if (localStorage.getItem(STORAGE_PC_HOST)) {
     connectBridge();
