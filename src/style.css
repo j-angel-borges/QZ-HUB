@@ -21225,14 +21225,28 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
 
 .rhizome-stage.focus-zentry .zentry-group-leaves {
   width: 100% !important;
+  box-sizing: border-box !important;
   display: flex !important;
   flex-direction: column !important;
-  align-items: center !important;
+  align-items: stretch !important;
+}
+
+.rhizome-stage.focus-zentry .zentry-group-leaves-inner {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  align-items: stretch !important;
+  padding: 6px 6px 12px 2px !important;
+}
+
+.rhizome-stage.focus-zentry .leaf-zentry {
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .rhizome-stage.has-focus .rhizome-leaf-node {
   justify-content: center !important;
   text-align: center !important;
+  box-sizing: border-box !important;
 }
 
 .rhizome-stage.has-focus .rhizome-leaf-node .leaf-info {
