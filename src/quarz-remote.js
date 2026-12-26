@@ -15,10 +15,10 @@ const STORAGE_PC_PORT = 'qz_remote_pc_port';
 const STORAGE_TV_IP = 'qz_remote_tv_ip';
 
 const ROWS_ALPHA = [
-  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'BACKSPACE'],
+  ['ESC_Q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'BACKSPACE'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ', 'ENTER'],
   ['SHIFT', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', 'SYM'],
-  ['ESC', 'CTRL', 'WIN', 'ALT', 'SPACE', 'F2', 'F4', 'F11', 'F12']
+  ['CTRL', 'WIN', 'ALT', 'SPACE', 'F2', 'F4', 'F5', 'F11', 'F12']
 ];
 
 const ROWS_SYM = [
@@ -54,43 +54,45 @@ function toggleFullscreen() {
 }
 
 function renderKeyboardRowsHTML() {
-  const rows = _symbols ? ROWS_SYM : ROWS_ALPHA;
-  return rows.map((row) => {
+  if (_symbols) {
+    const topRow = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'BACKSPACE']
+      .map((k) => k === 'BACKSPACE' ? '<button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button>' : `<button type="button" class="qz-rem-key" data-kbd-char="${k}">${k}</button>`).join('');
+    const leftSide = [
+      { c: '!' }, { c: '@' }, { c: '#' }, { c: '$', cls: 'cut-br' },
+      { s: 'SHIFT', lbl: '⇧', cls: `wide ${_shift ? 'active-mod' : ''}` }, { c: '-' }, { c: '_' }, { c: '+', cls: 'cut-tr' }
+    ].map((x) => x.s ? `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-special="${x.s}">${x.lbl}</button>` : `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-char="${x.c}">${x.c}</button>`).join('');
+    const rightSide = [
+      { c: '%', cls: 'cut-bl' }, { c: '&' }, { c: '/' }, { s: 'ENTER', lbl: '↵', cls: 'enter' },
+      { c: '*', cls: 'cut-tl' }, { c: ':' }, { c: '?' }, { c: '.' }
+    ].map((x) => x.s ? `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-special="${x.s}">${x.lbl}</button>` : `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-char="${x.c}">${x.c}</button>`).join('');
+    const botRow = [
+      '<button type="button" class="qz-rem-key win-key" data-kbd-special="CTRL">Ctrl</button>',
+      '<button type="button" class="qz-rem-key win-key" data-kbd-special="WIN">⊞ Win</button>',
+      '<button type="button" class="qz-rem-key win-key" data-kbd-special="ALT">Alt</button>',
+      '<button type="button" class="qz-rem-key space" data-kbd-special="SPACE">ESPACIO</button>',
+      '<button type="button" class="qz-rem-key" data-kbd-char="(">(</button>',
+      '<button type="button" class="qz-rem-key" data-kbd-char=")">)</button>',
+      '<button type="button" class="qz-rem-key" data-kbd-char="=">=</button>',
+      '<button type="button" class="qz-rem-key wide active-mod" data-kbd-special="SYM">ABC</button>'
+    ].join('');
+    return `<div class="qz-rem-sym-grid"><div class="qz-rem-kbd-row">${topRow}</div><div class="qz-rem-sym-mid"><div class="qz-rem-sym-side">${leftSide}</div><div class="qz-rem-sym-hub"><div class="qz-rem-arrow-wheel"><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowUp">▲</button><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowLeft">◀</button><button type="button" class="qz-rem-aw-center" data-kbd-special="ENTER">↵</button><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowRight">▶</button><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowDown">▼</button><div></div></div></div><div class="qz-rem-sym-side">${rightSide}</div></div><div class="qz-rem-kbd-row">${botRow}</div></div>`;
+  }
+  return ROWS_ALPHA.map((row) => {
     const keysHtml = row.map((k) => {
-      if (k === 'SHIFT') {
-        return `<button type="button" class="qz-rem-key wide ${_shift ? 'active-mod' : ''}" data-kbd-special="SHIFT">⇧</button>`;
+      if (k === 'SHIFT') return `<button type="button" class="qz-rem-key wide ${_shift ? 'active-mod' : ''}" data-kbd-special="SHIFT">⇧</button>`;
+      if (k === 'BACKSPACE') return `<button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button>`;
+      if (k === 'SYM') return `<button type="button" class="qz-rem-key wide" data-kbd-special="SYM">123</button>`;
+      if (k === 'SPACE') return `<button type="button" class="qz-rem-key space" data-kbd-special="SPACE">ESPACIO</button>`;
+      if (k === 'ENTER') return `<button type="button" class="qz-rem-key enter" data-kbd-special="ENTER">↵</button>`;
+      if (k === 'ESC_Q') {
+        const qChar = _shift ? 'Q' : 'q';
+        return `<div class="qz-rem-k-stack"><button type="button" class="qz-rem-key k-top" data-kbd-special="ESC">Esc</button><button type="button" class="qz-rem-key k-bot" data-kbd-char="${qChar}">${qChar}</button></div>`;
       }
-      if (k === 'BACKSPACE') {
-        return `<button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button>`;
-      }
-      if (k === 'SYM') {
-        return `<button type="button" class="qz-rem-key wide ${_symbols ? 'active-mod' : ''}" data-kbd-special="SYM">${_symbols ? 'ABC' : '123'}</button>`;
-      }
-      if (k === 'SPACE') {
-        return `<button type="button" class="qz-rem-key space" data-kbd-special="SPACE">ESPACIO</button>`;
-      }
-      if (k === 'ENTER') {
-        return `<button type="button" class="qz-rem-key enter" data-kbd-special="ENTER">↵</button>`;
-      }
-      if (k === 'TAB') {
-        return `<button type="button" class="qz-rem-key wide" data-kbd-special="TAB">⇥</button>`;
-      }
-      if (k === 'ESC') {
-        return `<button type="button" class="qz-rem-key win-key" data-kbd-special="ESC">Esc</button>`;
-      }
-      if (k === 'CTRL') {
-        return `<button type="button" class="qz-rem-key win-key" data-kbd-special="CTRL">Ctrl</button>`;
-      }
-      if (k === 'WIN') {
-        return `<button type="button" class="qz-rem-key win-key" data-kbd-special="WIN">⊞ Win</button>`;
-      }
-      if (k === 'ALT') {
-        return `<button type="button" class="qz-rem-key win-key" data-kbd-special="ALT">Alt</button>`;
-      }
-      if (k === 'F2' || k === 'F4' || k === 'F11' || k === 'F12') {
-        return `<button type="button" class="qz-rem-key fn-key" data-kbd-special="${k}">${k}</button>`;
-      }
-      const display = (!_symbols && _shift) ? k.toUpperCase() : k;
+      if (k === 'CTRL') return `<button type="button" class="qz-rem-key win-key" data-kbd-special="CTRL">Ctrl</button>`;
+      if (k === 'WIN') return `<button type="button" class="qz-rem-key win-key" data-kbd-special="WIN">⊞ Win</button>`;
+      if (k === 'ALT') return `<button type="button" class="qz-rem-key win-key" data-kbd-special="ALT">Alt</button>`;
+      if (k === 'F2' || k === 'F4' || k === 'F5' || k === 'F11' || k === 'F12') return `<button type="button" class="qz-rem-key fn-key" data-kbd-special="${k}">${k}</button>`;
+      const display = _shift ? k.toUpperCase() : k;
       return `<button type="button" class="qz-rem-key" data-kbd-char="${display.replace(/"/g, '&quot;')}">${display}</button>`;
     }).join('');
     return `<div class="qz-rem-kbd-row">${keysHtml}</div>`;
@@ -132,19 +134,20 @@ export function renderQuarzRemote() {
       </div>
     </div>
 
-    <!-- Split Workspace: Left Full-Height Keyboard | Right Numpad/Utils + Trackpad -->
+    <!-- Split Workspace: Fluid Draggable Split Lines -->
     <div id="qz-rem-split" class="qz-rem-split">
-      <!-- LEFT: Tactile Keyboard (Full height, no macro bar stealing space) -->
-      <div class="qz-rem-kbd-panel">
+      <!-- LEFT: Tactile Keyboard -->
+      <div id="qz-rem-kbd-col" class="qz-rem-kbd-panel">
         <div id="qz-rem-kbd-rows" class="qz-rem-kbd-rows">
           ${renderKeyboardRowsHTML()}
         </div>
-        <button type="button" id="qz-rem-tog-kbd" class="qz-rem-fab qz-rem-fab-kbd" title="Expandir teclado completo">▶</button>
       </div>
+
+      <div id="qz-rem-resizer-v" class="qz-rem-resizer-v" title="Desliza para redimensionar"></div>
 
       <!-- RIGHT: Numpad/Utils (Top) + Trackpad (Bottom) or TV D-Pad -->
       <div id="qz-rem-right-col" class="qz-rem-pad-panel">
-        <div id="qz-rem-pc-right" style="display:${_mode === 'pc' ? 'flex' : 'none'}; flex-direction:column; gap:8px; flex:1; min-height:0;">
+        <div id="qz-rem-pc-right" style="display:${_mode === 'pc' ? 'flex' : 'none'}; flex-direction:column; flex:1; min-height:0;">
           <div id="qz-rem-top-block" class="qz-rem-top-block">
             <button type="button" id="qz-rem-tog-num" class="qz-rem-fab qz-rem-fab-num" title="Alternar Números / Utilidades">▶</button>
             <div class="qz-rem-numpad">
@@ -189,24 +192,26 @@ export function renderQuarzRemote() {
               <button type="button" id="qz-rem-scr-close" class="qz-rem-scr-close">✕ Cerrar</button>
             </div>
           </div>
-          <div class="qz-rem-pad-wrap">
-            <div id="qz-rem-trackpad" class="qz-rem-trackpad">
-              <button type="button" id="qz-rem-tog-pad" class="qz-rem-fab qz-rem-fab-pad" title="Expandir trackpad hacia arriba">▲</button>
-              <div class="qz-rem-trackpad-hint">
-                <strong>PRECISION TRACKPAD</strong>
-                <span>1 dedo: mover/tap • 2 dedos: zoom/clic der • Barra der: scroll</span>
+          <div id="qz-rem-resizer-h" class="qz-rem-resizer-h" title="Desliza para redimensionar"></div>
+          <div id="qz-rem-pad-section" class="qz-rem-pad-section">
+            <div class="qz-rem-pad-wrap">
+              <div id="qz-rem-trackpad" class="qz-rem-trackpad">
+                <div class="qz-rem-trackpad-hint">
+                  <strong>PRECISION TRACKPAD</strong>
+                  <span>1 dedo: mover/tap • 2 dedos: zoom/clic der • Barra der: scroll</span>
+                </div>
+              </div>
+              <div id="qz-rem-scroller" style="width:34px;flex-shrink:0;border-radius:14px;border:1.5px solid rgba(184,156,80,.5);background:linear-gradient(180deg,#fdfaf0 0%,#f1f5f9 50%,#fdfaf0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:none;">
+                <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
+                <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
+                <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
+                <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
               </div>
             </div>
-            <div id="qz-rem-scroller" style="width:34px;flex-shrink:0;border-radius:14px;border:1.5px solid rgba(184,156,80,.5);background:linear-gradient(180deg,#fdfaf0 0%,#f1f5f9 50%,#fdfaf0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:none;">
-              <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
-              <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
-              <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
-              <span style="width:14px;height:2px;border-radius:2px;background:rgba(184,156,80,.65);pointer-events:none"></span>
+            <div class="qz-rem-click-row">
+              <button type="button" id="qz-rem-left-click" class="qz-rem-click-btn">CLIC IZQ</button>
+              <button type="button" id="qz-rem-right-click" class="qz-rem-click-btn">CLIC DER</button>
             </div>
-          </div>
-          <div class="qz-rem-click-row">
-            <button type="button" id="qz-rem-left-click" class="qz-rem-click-btn">CLIC IZQ</button>
-            <button type="button" id="qz-rem-right-click" class="qz-rem-click-btn">CLIC DER</button>
           </div>
         </div>
 
@@ -492,13 +497,16 @@ function setupQuarzRemoteEvents(cockpit) {
     });
   });
 
-  // 3 Ergonomic Layout Toggles
+  // Fluid Draggable Split Lines + Numpad/Utils Toggle
   const splitEl = document.getElementById('qz-rem-split');
+  const kbdCol = document.getElementById('qz-rem-kbd-col');
   const rightCol = document.getElementById('qz-rem-right-col');
+  const pcRight = document.getElementById('qz-rem-pc-right');
   const topBlock = document.getElementById('qz-rem-top-block');
+  const padSection = document.getElementById('qz-rem-pad-section');
   const togNum = document.getElementById('qz-rem-tog-num');
-  const togKbd = document.getElementById('qz-rem-tog-kbd');
-  const togPad = document.getElementById('qz-rem-tog-pad');
+  const resV = document.getElementById('qz-rem-resizer-v');
+  const resH = document.getElementById('qz-rem-resizer-h');
 
   togNum?.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -507,21 +515,84 @@ function setupQuarzRemoteEvents(cockpit) {
     togNum.classList.toggle('active', !!isUtils);
     togNum.textContent = isUtils ? '◀' : '▶';
   });
-  togKbd?.addEventListener('pointerdown', (e) => {
+
+  let splitX = parseFloat(localStorage.getItem('qz_split_x') || '0.67');
+  let splitY = parseFloat(localStorage.getItem('qz_split_y') || '0.44');
+
+  const applySplitX = (r) => {
+    splitX = Math.max(0, Math.min(1, r));
+    if (splitX > 0.90) {
+      kbdCol?.classList.remove('collapsed');
+      if (kbdCol) kbdCol.style.flex = '1 1 100%';
+      rightCol?.classList.add('collapsed');
+    } else if (splitX < 0.10) {
+      kbdCol?.classList.add('collapsed');
+      rightCol?.classList.remove('collapsed');
+      if (rightCol) rightCol.style.flex = '1 1 100%';
+    } else {
+      kbdCol?.classList.remove('collapsed');
+      rightCol?.classList.remove('collapsed');
+      if (kbdCol) kbdCol.style.flex = `0 0 calc(${(splitX * 100).toFixed(2)}% - 8px)`;
+      if (rightCol) rightCol.style.flex = '1 1 0%';
+    }
+    localStorage.setItem('qz_split_x', splitX.toFixed(3));
+  };
+
+  const applySplitY = (r) => {
+    splitY = Math.max(0, Math.min(1, r));
+    if (splitY < 0.10) {
+      topBlock?.classList.add('collapsed');
+      padSection?.classList.remove('collapsed');
+      if (padSection) padSection.style.flex = '1 1 100%';
+    } else if (splitY > 0.90) {
+      topBlock?.classList.remove('collapsed');
+      if (topBlock) topBlock.style.flex = '1 1 100%';
+      padSection?.classList.add('collapsed');
+    } else {
+      topBlock?.classList.remove('collapsed');
+      padSection?.classList.remove('collapsed');
+      if (topBlock) topBlock.style.flex = `0 0 calc(${(splitY * 100).toFixed(2)}% - 8px)`;
+      if (padSection) padSection.style.flex = '1 1 0%';
+    }
+    localStorage.setItem('qz_split_y', splitY.toFixed(3));
+  };
+
+  applySplitX(splitX);
+  applySplitY(splitY);
+
+  let lastTapV = 0;
+  resV?.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    e.stopPropagation();
-    const full = splitEl?.classList.toggle('kbd-full');
-    togKbd.classList.toggle('active', !!full);
-    togKbd.textContent = full ? '◀' : '▶';
+    const now = Date.now();
+    if (now - lastTapV < 300) { applySplitX(0.67); lastTapV = 0; return; }
+    lastTapV = now;
+    resV.classList.add('dragging');
+    resV.setPointerCapture(e.pointerId);
   });
-  togPad?.addEventListener('pointerdown', (e) => {
+  resV?.addEventListener('pointermove', (e) => {
+    if (!resV.classList.contains('dragging') || !splitEl) return;
+    const rect = splitEl.getBoundingClientRect();
+    applySplitX((e.clientX - rect.left) / rect.width);
+  });
+  resV?.addEventListener('pointerup', () => resV.classList.remove('dragging'));
+  resV?.addEventListener('pointercancel', () => resV.classList.remove('dragging'));
+
+  let lastTapH = 0;
+  resH?.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    e.stopPropagation();
-    const full = rightCol?.classList.toggle('pad-full');
-    togPad.classList.toggle('active', !!full);
-    togPad.textContent = full ? '▼' : '▲';
+    const now = Date.now();
+    if (now - lastTapH < 300) { applySplitY(0.44); lastTapH = 0; return; }
+    lastTapH = now;
+    resH.classList.add('dragging');
+    resH.setPointerCapture(e.pointerId);
   });
-  togPad?.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+  resH?.addEventListener('pointermove', (e) => {
+    if (!resH.classList.contains('dragging') || !pcRight) return;
+    const rect = pcRight.getBoundingClientRect();
+    applySplitY((e.clientY - rect.top) / rect.height);
+  });
+  resH?.addEventListener('pointerup', () => resH.classList.remove('dragging'));
+  resH?.addEventListener('pointercancel', () => resH.classList.remove('dragging'));
 
   // Bind tactile keyboard
   bindKeyboardEvents();
