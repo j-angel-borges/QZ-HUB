@@ -3398,7 +3398,7 @@ const renderers = {
     renderRepertorioView();
   },
 
-  // 6.5. Gestión Comercial & Prospección View
+  // 6.5. Gestión Comercial & Zentry ERP View
   prospeccion: () => {
     const workspace = document.querySelector('.workspace');
     if (workspace) {
@@ -3412,77 +3412,53 @@ const renderers = {
 
     const container = document.getElementById('workspace-content');
     container.innerHTML = `
-      <div class="gestion-comercial-container" style="display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 1300px; margin: 0 auto; padding-bottom: 40px;">
-        
-        <!-- Header -->
-        <div class="wt-section-header">
-          <h2 style="font-family: var(--font-family-title); font-size: 20px; font-weight: 700; color: #0f172a; margin: 0;">Captación & CRM Comercial</h2>
-        </div>
-
-        <!-- Tarjeta de Prospección -->
-        <div class="demobook-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
-          <a href="https://zentry-erp.web.app/" target="_blank" rel="noopener noreferrer" class="demobook-card-link" style="text-decoration: none;">
-            <div class="demobook-card-minimal glass-panel wt-compact-card">
-              <div class="demobook-card-content" style="display: flex; align-items: center; gap: 14px;">
-                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(83, 59, 135, 0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
-                  🎯
-                </div>
-                <div>
-                  <div class="demobook-card-title" style="font-size: 15px; font-weight: 700; margin-bottom: 2px; color: #0f172a;">ZentryOS-Prospect</div>
-                  <div style="font-size: 11.5px; color: #533b87; font-family: monospace;">zentry-erp.web.app</div>
-                </div>
-              </div>
-              <span class="demobook-card-arrow" style="font-size: 18px; color: #533b87; margin-left: 12px;">➔</span>
-            </div>
-          </a>
-        </div>
-
-        <!-- Módulo Embed CRM -->
-        <div class="crm-embedded-section" style="background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04); overflow: hidden; display: flex; flex-direction: column;">
+      <div class="gestion-comercial-container erp-matrix-container">
+        <!-- Módulo Embed Zentry ERP -->
+        <div class="crm-embedded-section erp-embedded-section" id="erp-embedded-section">
           
-          <!-- CRM Barra Superior / Acciones -->
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 20px; background: rgba(248, 250, 252, 0.85); border-bottom: 1px solid rgba(15, 23, 42, 0.08);">
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(83, 59, 135, 0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
-                📊
-              </div>
-              <div>
-                <div style="font-weight: 700; font-size: 14.5px; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-                  CRM Gestión Comercial
-                  <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 9999px; background: rgba(16, 185, 129, 0.12); color: #059669;">
-                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981; display: inline-block;"></span> En vivo
-                  </span>
-                </div>
-                <div style="font-size: 11.5px; color: #64748b; font-family: monospace;">zentry-erp.web.app/crm</div>
+          <!-- ERP Barra Superior / Acciones -->
+          <div class="erp-toolbar">
+            <div class="erp-toolbar-brand">
+              <div class="erp-toolbar-icon">📊</div>
+              <div class="erp-toolbar-title">
+                <span>Zentry ERP</span>
+                <span class="erp-live-pill">
+                  <span class="erp-live-dot"></span> En vivo
+                </span>
               </div>
             </div>
             
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <button id="reload-crm-btn" type="button" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.12); background: #ffffff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;">
-                <span>🔄 Recargar</span>
+            <div class="erp-toolbar-actions">
+              <button id="reload-crm-btn" type="button" class="erp-action-btn erp-btn-reload" title="Recargar Zentry ERP">
+                <span>🔄</span>
+                <span class="erp-btn-label">Recargar</span>
               </button>
-              <a href="https://zentry-erp.web.app/crm" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; border: none; background: #533b87; color: #ffffff; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease; box-shadow: 0 2px 8px rgba(83, 59, 135, 0.25);">
-                <span>↗ Abrir CRM Completo</span>
-              </a>
+              <button id="expand-erp-btn" type="button" class="erp-action-btn erp-btn-expand" aria-expanded="false" title="Expandir dentro de QZ-Hub">
+                <span id="expand-erp-icon">⤢</span>
+                <span id="expand-erp-label">Expandir</span>
+              </button>
             </div>
           </div>
 
           <!-- Contenedor del Iframe -->
-          <div class="crm-iframe-wrapper" style="position: relative; width: 100%; height: 750px; min-height: 550px; background: #f8fafc; overflow: hidden;">
+          <div class="crm-iframe-wrapper erp-iframe-wrapper">
             <iframe
               id="crm-embedded-iframe"
-              src="https://zentry-erp.web.app/crm"
-              title="CRM Gestión Comercial - ZentryOS"
-              style="position: absolute; inset: 0; width: 100%; height: 100%; min-width: 100%; min-height: 100%; border: none; display: block;"
+              src="https://zentry-erp.web.app/"
+              title="Zentry ERP - Gestión Comercial"
               allow="clipboard-read; clipboard-write;"
             ></iframe>
           </div>
         </div>
-
       </div>
     `;
 
+    const erpSection = document.getElementById('erp-embedded-section');
     const reloadBtn = document.getElementById('reload-crm-btn');
+    const expandBtn = document.getElementById('expand-erp-btn');
+    const expandIcon = document.getElementById('expand-erp-icon');
+    const expandLabel = document.getElementById('expand-erp-label');
+
     if (reloadBtn) {
       reloadBtn.addEventListener('click', () => {
         const iframe = document.getElementById('crm-embedded-iframe');
@@ -3491,6 +3467,39 @@ const renderers = {
         }
       });
     }
+
+    const setExpanded = (expanded) => {
+      if (!erpSection || !expandBtn) return;
+      erpSection.classList.toggle('is-erp-expanded', expanded);
+      document.body.classList.toggle('erp-expanded-mode', expanded);
+      expandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      if (expandIcon) expandIcon.textContent = expanded ? '⤡' : '⤢';
+      if (expandLabel) expandLabel.textContent = expanded ? 'Contraer' : 'Expandir';
+    };
+
+    if (expandBtn) {
+      expandBtn.addEventListener('click', () => {
+        const isNowExpanded = !erpSection.classList.contains('is-erp-expanded');
+        setExpanded(isNowExpanded);
+      });
+    }
+
+    const onEscCollapse = (e) => {
+      if (e.key === 'Escape' && erpSection && erpSection.classList.contains('is-erp-expanded')) {
+        setExpanded(false);
+      }
+    };
+    window.addEventListener('keydown', onEscCollapse);
+
+    // Ensure expanded class is cleaned up if user navigates away
+    const onHashCleanup = () => {
+      if (!window.location.hash.includes('prospeccion') && !window.location.hash.includes('gestion-comercial')) {
+        document.body.classList.remove('erp-expanded-mode');
+        window.removeEventListener('keydown', onEscCollapse);
+        window.removeEventListener('hashchange', onHashCleanup);
+      }
+    };
+    window.addEventListener('hashchange', onHashCleanup);
   },
 
   // 6. Tools View (QZ TERMINAL COCKPIT & AGY DAEMON REMOTE ACCESS)
