@@ -541,9 +541,9 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .top-block.screen{padding:4px}
 .top-block.screen .numpad,.top-block.screen .utilpad{display:none}
 .top-block.screen .screenpad{display:flex}
-.util-top{flex:.85;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:4px;min-height:0}
-.util-arrows{flex:1.15;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:5px;min-height:0}
-.uk.arr{font-size:1.08rem}
+.util-row-4{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;min-height:0}
+.util-row-5{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;min-height:0}
+.uk.preview-btn{grid-column:span 3;font-size:.82rem;letter-spacing:.04em}
 .nk{display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.1rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14);padding:0}
 .nk.s{background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.45);color:#8a6d1f}
 .uk{display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.7rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12);padding:2px}
@@ -623,25 +623,22 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
             <button class="nk s" data-nc="#">#</button><button class="nk" data-nc="0">0</button><button class="nk s" data-nc="*">*</button>
           </div>
           <div class="utilpad">
-            <div class="util-top">
+            <div class="util-row-4">
               <button class="uk g" data-combo="Win,D">🖥 Desk</button>
               <button class="uk" data-pk="Tab">⇥ Tab</button>
               <button class="uk" data-pk="Delete">Supr</button>
-              <button class="uk" data-pk="VolumeDown">🔉</button>
-              <button class="uk" data-pk="VolumeMute">🔇</button>
+              <button class="uk" data-pk="MediaPlayPause">⏯</button>
+            </div>
+            <div class="util-row-4">
               <button class="uk" data-zoom="-120">🔍-</button>
               <button class="uk" data-combo="Control,0">100%</button>
               <button class="uk" data-zoom="120">🔍+</button>
-              <button class="uk" data-pk="VolumeUp">🔊</button>
-              <button class="uk" data-pk="MediaPlayPause">⏯</button>
+              <button class="uk" data-pk="VolumeMute">🔇</button>
             </div>
-            <div class="util-arrows">
-              <div></div>
-              <button class="uk g arr" data-pk="ArrowUp">▲</button>
-              <button class="uk g arr" id="tog-scr" title="Ver pantalla PC en preview">🖥</button>
-              <button class="uk g arr" data-pk="ArrowLeft">◀</button>
-              <button class="uk g arr" data-pk="ArrowDown">▼</button>
-              <button class="uk g arr" data-pk="ArrowRight">▶</button>
+            <div class="util-row-5">
+              <button class="uk" data-pk="VolumeDown">🔉</button>
+              <button class="uk" data-pk="VolumeUp">🔊</button>
+              <button class="uk g preview-btn" id="tog-scr" title="Ver pantalla PC en preview">🖥 Vista Previa</button>
             </div>
           </div>
           <div class="screenpad" id="screenpad">

@@ -502,26 +502,26 @@
   min-height: 0;
 }
 
-.qz-rem-util-top {
-  flex: 0.85;
+.qz-rem-util-row-4 {
+  flex: 1;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 4px;
-  min-height: 0;
-}
-
-.qz-rem-util-arrows {
-  flex: 1.15;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 5px;
   min-height: 0;
 }
 
-.qz-rem-util-key.arr {
-  font-size: 1.05rem;
+.qz-rem-util-row-5 {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  min-height: 0;
+}
+
+.qz-rem-util-key.preview-btn {
+  grid-column: span 3;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
 }
 
 .qz-rem-top-block.utils .qz-rem-numpad {

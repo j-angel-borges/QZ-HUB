@@ -161,25 +161,22 @@ export function renderQuarzRemote() {
               <button type="button" class="qz-rem-num-key sym" data-num-char="*">*</button>
             </div>
             <div class="qz-rem-utilpad">
-              <div class="qz-rem-util-top">
+              <div class="qz-rem-util-row-4">
                 <button type="button" class="qz-rem-util-key gold-tint" data-pc-combo="Win,D">🖥 Desk</button>
                 <button type="button" class="qz-rem-util-key" data-pc-key="Tab">⇥ Tab</button>
                 <button type="button" class="qz-rem-util-key" data-pc-key="Delete">Supr</button>
-                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeDown">🔉</button>
-                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeMute">🔇</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="MediaPlayPause">⏯</button>
+              </div>
+              <div class="qz-rem-util-row-4">
                 <button type="button" class="qz-rem-util-key" data-pc-zoom="-120">🔍-</button>
                 <button type="button" class="qz-rem-util-key" data-pc-combo="Control,0">100%</button>
                 <button type="button" class="qz-rem-util-key" data-pc-zoom="120">🔍+</button>
-                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeUp">🔊</button>
-                <button type="button" class="qz-rem-util-key" data-pc-key="MediaPlayPause">⏯</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeMute">🔇</button>
               </div>
-              <div class="qz-rem-util-arrows">
-                <div></div>
-                <button type="button" class="qz-rem-util-key gold-tint arr" data-pc-key="ArrowUp">▲</button>
-                <button type="button" id="qz-rem-tog-scr" class="qz-rem-util-key gold-tint arr" title="Ver pantalla PC en preview">🖥</button>
-                <button type="button" class="qz-rem-util-key gold-tint arr" data-pc-key="ArrowLeft">◀</button>
-                <button type="button" class="qz-rem-util-key gold-tint arr" data-pc-key="ArrowDown">▼</button>
-                <button type="button" class="qz-rem-util-key gold-tint arr" data-pc-key="ArrowRight">▶</button>
+              <div class="qz-rem-util-row-5">
+                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeDown">🔉</button>
+                <button type="button" class="qz-rem-util-key" data-pc-key="VolumeUp">🔊</button>
+                <button type="button" id="qz-rem-tog-scr" class="qz-rem-util-key gold-tint preview-btn" title="Ver pantalla PC en preview">🖥 Vista Previa</button>
               </div>
             </div>
             <div class="qz-rem-screenpad" id="qz-rem-screenpad">
