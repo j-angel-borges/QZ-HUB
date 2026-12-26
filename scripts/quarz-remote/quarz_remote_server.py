@@ -498,6 +498,14 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k-stack{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 .k-stack .k-top{flex:.38;font-family:monospace;font-size:.66rem;border-radius:8px;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-color:rgba(184,156,80,.42)}
 .k-stack .k-bot{flex:.62;border-radius:9px}
+/* 123 Mode: Clean Symbols Left + Circular Arrow Wheel Right */
+.sym-layout{flex:1;display:flex;gap:10px;min-height:0}
+.sym-keys{flex:2.2;display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.sym-wheel-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:4px}
+.arrow-wheel{position:relative;width:min(100%,210px);aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0%,#f1f5f9 70%,#e2e8f0 100%);border:1.5px solid rgba(184,156,80,.55);box-shadow:inset 0 2px 14px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:10px;gap:6px}
+.aw-btn{border-radius:50%;border:1px solid rgba(184,156,80,.55);background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);color:#8a6d1f;font-size:1.25rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(15,23,42,.12);padding:0;cursor:pointer;touch-action:manipulation}
+.aw-btn.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:scale(.94);transition:none}
+.aw-center{border-radius:50%;border:1px solid rgba(15,23,42,.1);background:#fff;color:#64748b;font-family:monospace;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center}
 .k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
 .k.on,.k.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px);transition:none}
 .k.locked{background:linear-gradient(135deg,#0f172a,#1e293b);color:#d4af37;border:2px solid #d4af37;box-shadow:0 0 10px rgba(212,175,55,.45)}
@@ -733,7 +741,7 @@ let scrollSpd=parseInt(localStorage.getItem('qz_scroll')||'4',10);
 let naturalScroll=localStorage.getItem('qz_nat')==='1';
 
 const R1=[['ESC_Q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['CTRL','WIN','ALT','SP','F2','F4','F5','F11','F12']];
-const R2=[['1','2','3','4','5','6','7','8','9','0','BS'],['!','@','#','$','%','&','(','UP',')','ENT'],['SH','-','+','=','/',':','LEFT','RIGHT','SYM'],['CTRL','WIN','ALT','SP','DOWN','F4','F5','F11','F12']];
+const R2=[['1','2','3','4','5','6','7','8','9','0','BS'],['!','@','#','$','%','&','/','(',')','=','ENT'],['SH','-','_','+','*',':',';','?','¿',',','.'],['CTRL','WIN','ALT','SP','SYM']];
 const WM={ESC:'Escape',F2:'F2',F4:'F4',F5:'F5',F11:'F11',F12:'F12',UP:'ArrowUp',DOWN:'ArrowDown',LEFT:'ArrowLeft',RIGHT:'ArrowRight'};
 
 // Wake Lock to keep tablet screen awake
@@ -976,7 +984,7 @@ function drawKbd(){
   const r=sym?R2:R1;
   const el=document.getElementById('rows');
   const shiftOn=modState.Shift>0;
-  el.innerHTML=r.map(row=>'<div class="row">'+row.map(k=>{
+  const rowsHtml=r.map(row=>'<div class="row">'+row.map(k=>{
     if(k==='SH')return `<button class="k wide ${modClass(modState.Shift)}" data-s="SH">${modState.Shift===2?'⇪':'⇧'}</button>`;
     if(k==='BS')return `<button class="k wide" data-s="BS">⌫</button>`;
     if(k==='SYM')return `<button class="k wide ${sym?'on':''}" data-s="SYM">${sym?'ABC':'123'}</button>`;
@@ -990,15 +998,18 @@ function drawKbd(){
       return `<div class="k-stack"><button class="k k-top" data-s="ESC">Esc</button><button class="k k-bot" data-c="${qChar}">${qChar}</button></div>`;
     }
     if(k==='ESC')return `<button class="k win" data-s="ESC">Esc</button>`;
-    if(k==='UP')return `<button class="k arr-big" data-s="UP">▲</button>`;
-    if(k==='DOWN')return `<button class="k arr-big" data-s="DOWN">▼</button>`;
-    if(k==='LEFT')return `<button class="k arr-big" data-s="LEFT">◀</button>`;
-    if(k==='RIGHT')return `<button class="k arr-big" data-s="RIGHT">▶</button>`;
     if(k==='F2'||k==='F4'||k==='F5'||k==='F11'||k==='F12')return `<button class="k fn" data-s="${k}">${k}</button>`;
     const d=(!sym&&shiftOn)?k.toUpperCase():k;
     return `<button class="k" data-c="${d.replace(/"/g,'&quot;')}">${d}</button>`;
   }).join('')+'</div>').join('');
-  el.querySelectorAll('.k').forEach(b=>{
+
+  if(sym){
+    el.innerHTML=`<div class="sym-layout"><div class="sym-keys">${rowsHtml}</div><div class="sym-wheel-wrap"><div class="arrow-wheel"><div></div><button class="aw-btn" data-s="UP">▲</button><div></div><button class="aw-btn" data-s="LEFT">◀</button><button class="aw-center" data-s="ENT">↵</button><button class="aw-btn" data-s="RIGHT">▶</button><div></div><button class="aw-btn" data-s="DOWN">▼</button><div></div></div></div></div>`;
+  } else {
+    el.innerHTML=rowsHtml;
+  }
+
+  el.querySelectorAll('.k,.aw-btn,.aw-center').forEach(b=>{
     b.addEventListener('pointerdown',e=>{
       e.preventDefault();
       flashKey(b);
