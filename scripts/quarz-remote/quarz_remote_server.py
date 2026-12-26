@@ -12,6 +12,7 @@ QUARZ REMOTE v2.5 — Precision Trackpad Multiventana + Teclado Pro (PC & Androi
 import asyncio
 import base64
 import ctypes
+import ctypes.wintypes
 import hashlib
 import io
 import json
@@ -270,6 +271,25 @@ if IS_WINDOWS:
             seq.append(INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(0, code, KEYEVENTF_UNICODE, 0, 0))))
             seq.append(INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(0, code, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP, 0, 0))))
         _send_inputs(seq)
+
+    def get_cursor_info() -> dict:
+        pt = ctypes.wintypes.POINT()
+        user32.GetCursorPos(ctypes.byref(pt))
+        sw = max(1, int(user32.GetSystemMetrics(0)))
+        sh = max(1, int(user32.GetSystemMetrics(1)))
+        nx = max(0.0, min(1.0, pt.x / float(sw)))
+        ny = max(0.0, min(1.0, pt.y / float(sh)))
+        return {"x": int(pt.x), "y": int(pt.y), "w": sw, "h": sh, "nx": round(nx, 4), "ny": round(ny, 4)}
+
+    def get_mouse_buttons_mask() -> int:
+        mask = 0
+        if user32.GetAsyncKeyState(0x01) & 0x8000:
+            mask |= 1
+        if user32.GetAsyncKeyState(0x02) & 0x8000:
+            mask |= 2
+        if user32.GetAsyncKeyState(0x04) & 0x8000:
+            mask |= 4
+        return mask
 else:
     def pc_move(dx, dy): pass
     def pc_click(button="left", double=False): pass
@@ -280,6 +300,10 @@ else:
     def pc_key(key_name): pass
     def pc_combo(keys): pass
     def pc_type_text(text): pass
+    def get_cursor_info() -> dict:
+        return {"x": 0, "y": 0, "w": 1920, "h": 1080, "nx": 0.5, "ny": 0.5}
+    def get_mouse_buttons_mask() -> int:
+        return 0
 
 
 # ---------------------------------------------------------------------------
@@ -479,11 +503,23 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .top-block.collapsed{display:none}
 .numpad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
 .utilpad{flex:1;display:none;flex-direction:column;gap:6px;min-height:0}
-.screenpad{flex:1;display:none;position:relative;align-items:center;justify-content:center;background:#0b0f19;border-radius:10px;overflow:hidden;min-height:0}
-.screenpad img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-.scr-badge{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(15,23,42,.78);color:#f8fafc;border:1px solid rgba(212,175,55,.55);font-family:monospace;font-size:.62rem;font-weight:700;pointer-events:none}
+.screenpad{flex:1;display:none;position:relative;align-items:center;justify-content:center;background:#0b0f19;border-radius:10px;overflow:hidden;min-height:0;touch-action:none}
+.scr-viewport{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.scr-panzoom{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;transform-origin:center center;will-change:transform}
+.scr-stage{position:relative;display:block;max-width:100%;max-height:100%;aspect-ratio:16/9;overflow:visible}
+.scr-stage img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;border-radius:4px}
+.scr-cursor{position:absolute;left:50%;top:50%;width:18px;height:18px;pointer-events:none;z-index:8;transform-origin:0 0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.85));transition:opacity .12s ease}
+.scr-fx-layer{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+.scr-ripple{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2.5px solid #d4af37;background:rgba(212,175,55,.22);animation:scrPop .42s cubic-bezier(.16,1,.3,1) forwards}
+.scr-ripple.right{border-color:#f43f5e;background:rgba(244,63,94,.22)}
+.scr-ripple.middle{border-color:#38bdf8;background:rgba(56,189,248,.22)}
+@keyframes scrPop{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.85);opacity:0}}
+.scr-badge{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(15,23,42,.78);color:#f8fafc;border:1px solid rgba(212,175,55,.55);font-family:monospace;font-size:.62rem;font-weight:700;pointer-events:none;z-index:10}
 .scr-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.7)}
-.scr-close{position:absolute;bottom:6px;right:6px;padding:4px 9px;border-radius:8px;border:1px solid rgba(212,175,55,.7);background:rgba(15,23,42,.82);color:#fff;font-family:monospace;font-size:.66rem;font-weight:700;cursor:pointer}
+.scr-zctrl{position:absolute;bottom:6px;left:6px;display:inline-flex;align-items:center;gap:3px;padding:2px;border-radius:9px;background:rgba(15,23,42,.82);border:1px solid rgba(212,175,55,.55);z-index:10}
+.scr-zbtn{min-width:24px;height:24px;padding:0 6px;border:none;border-radius:6px;background:transparent;color:#f8fafc;font-family:monospace;font-size:.68rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.scr-zbtn:active,.scr-zbtn.on{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
+.scr-close{position:absolute;bottom:6px;right:6px;padding:4px 9px;border-radius:8px;border:1px solid rgba(212,175,55,.7);background:rgba(15,23,42,.82);color:#fff;font-family:monospace;font-size:.66rem;font-weight:700;cursor:pointer;z-index:10}
 .top-block.utils .numpad{display:none}
 .top-block.utils .utilpad{display:flex}
 .top-block.screen{padding:4px}
@@ -593,8 +629,24 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
             </div>
           </div>
           <div class="screenpad" id="screenpad">
-            <img id="scr-img" alt="PC Screen Preview" />
+            <div class="scr-viewport" id="scr-viewport">
+              <div class="scr-panzoom" id="scr-panzoom">
+                <div class="scr-stage" id="scr-stage">
+                  <img id="scr-img" alt="PC Screen Preview" />
+                  <div class="scr-fx-layer" id="scr-fx-layer"></div>
+                  <div class="scr-cursor" id="scr-cursor" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 2 L3 19 L8 14.5 L11.2 21 L13.8 19.7 L10.6 13.2 L17.5 13.2 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
             <span class="scr-badge"><span class="scr-dot"></span>LIVE</span>
+            <div class="scr-zctrl" id="scr-zctrl">
+              <button type="button" class="scr-zbtn" id="scr-zout" title="Alejar">−</button>
+              <button type="button" class="scr-zbtn" id="scr-zreset" title="Restablecer zoom">1.0x</button>
+              <button type="button" class="scr-zbtn" id="scr-zin" title="Acercar">+</button>
+              <button type="button" class="scr-zbtn on" id="scr-zfollow" title="Seguir cursor al hacer zoom">🎯</button>
+            </div>
             <button type="button" class="scr-close" id="scr-close">✕ Cerrar</button>
           </div>
         </div>
@@ -713,8 +765,8 @@ function connect(){
   if(ws){try{ws.onclose=null;ws.onerror=null;ws.close();}catch(_){}}
   try{
     ws=new WebSocket('ws://'+location.host+'/ws');
-    ws.onopen=()=>{wsOk=true;lastPong=Date.now();updateUi('Conectado');ws.send(JSON.stringify({action:'ping',ts:Date.now()}));};
-    ws.onmessage=(ev)=>{try{const d=JSON.parse(ev.data);if(d.type==='pong'){lastPong=Date.now();if(d.ts)rttMs=Math.max(1,Date.now()-d.ts);updateUi();}}catch(_){}};
+    ws.onopen=()=>{wsOk=true;lastPong=Date.now();updateUi('Conectado');ws.send(JSON.stringify({action:'ping',ts:Date.now()}));if(typeof scrOn!=='undefined'&&scrOn){ws.send(JSON.stringify({action:'cursor_stream',enabled:true}));}};
+    ws.onmessage=(ev)=>{try{const d=JSON.parse(ev.data);if(d.type==='pong'){lastPong=Date.now();if(d.ts)rttMs=Math.max(1,Date.now()-d.ts);updateUi();}else if(d.type==='cursor'){if(typeof onRemoteCursor==='function')onRemoteCursor(d);}else if(d.type==='click_fx'){if(typeof onRemoteClickFx==='function')onRemoteClickFx(d);}}catch(_){}};
     ws.onerror=()=>{wsOk=false;updateUi();};
     ws.onclose=()=>{wsOk=false;updateUi();reconnTimer=setTimeout(connect,1200);};
   }catch(_){wsOk=false;updateUi();reconnTimer=setTimeout(connect,1500);}
@@ -1006,39 +1058,171 @@ document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('pointerd
 document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
 document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);send({target:'tv',action:'key',key:b.dataset.tk})}));
 
-// PC Screen Preview (proportional compressed MJPEG stream with JPEG fallback inside Numpad space)
+// PC Screen Preview (proportional compressed MJPEG + real-time 60fps cursor/click overlay + pinch/pan zoom)
+const scrPad=document.getElementById('screenpad');
+const scrViewport=document.getElementById('scr-viewport');
+const scrPanZoom=document.getElementById('scr-panzoom');
+const scrStage=document.getElementById('scr-stage');
 const scrImg=document.getElementById('scr-img');
+const scrCursor=document.getElementById('scr-cursor');
+const scrFxLayer=document.getElementById('scr-fx-layer');
+const scrZReset=document.getElementById('scr-zreset');
+const scrZFollowBtn=document.getElementById('scr-zfollow');
+
 let scrOn=false, scrPollTimer=null, scrUsePoll=false;
+let scrAspect=16/9, scrZoom=1, scrPanX=0, scrPanY=0, scrFollow=true;
+let curNx=0.5, curNy=0.5;
+
+function fitScrStage(){
+  if(!scrViewport||!scrStage)return;
+  const vw=scrViewport.clientWidth, vh=scrViewport.clientHeight;
+  if(vw<2||vh<2)return;
+  const ar=scrAspect||16/9;
+  let w=vw, h=vw/ar;
+  if(h>vh){h=vh; w=vh*ar;}
+  scrStage.style.width=Math.max(1,Math.floor(w))+'px';
+  scrStage.style.height=Math.max(1,Math.floor(h))+'px';
+  clampScrPan();
+  applyScrTransform();
+}
+
+function clampScrPan(){
+  if(!scrViewport||!scrStage)return;
+  const vw=scrViewport.clientWidth, vh=scrViewport.clientHeight;
+  const sw=scrStage.offsetWidth*scrZoom, sh=scrStage.offsetHeight*scrZoom;
+  const maxX=Math.max(0,(sw-vw)/2);
+  const maxY=Math.max(0,(sh-vh)/2);
+  scrPanX=Math.max(-maxX,Math.min(maxX,scrPanX));
+  scrPanY=Math.max(-maxY,Math.min(maxY,scrPanY));
+}
+
+function applyScrTransform(){
+  if(scrPanZoom){
+    scrPanZoom.style.transform=`translate3d(${scrPanX.toFixed(1)}px,${scrPanY.toFixed(1)}px,0) scale(${scrZoom.toFixed(3)})`;
+  }
+  if(scrCursor){
+    const inv=1/Math.sqrt(Math.max(1,scrZoom));
+    scrCursor.style.left=(curNx*100).toFixed(3)+'%';
+    scrCursor.style.top=(curNy*100).toFixed(3)+'%';
+    scrCursor.style.transform=`scale(${inv.toFixed(3)})`;
+  }
+  if(scrZReset){
+    scrZReset.textContent=scrZoom.toFixed(1)+'x';
+  }
+}
+
+function centerOnCursor(){
+  if(scrZoom<=1.01||!scrStage)return;
+  const sw=scrStage.offsetWidth, sh=scrStage.offsetHeight;
+  scrPanX=(0.5-curNx)*sw*scrZoom;
+  scrPanY=(0.5-curNy)*sh*scrZoom;
+  clampScrPan();
+}
+
+function setScrZoom(z, focalClientX, focalClientY){
+  const prev=scrZoom;
+  scrZoom=Math.max(1,Math.min(5,z));
+  if(scrZoom<=1.01){
+    scrZoom=1; scrPanX=0; scrPanY=0;
+  } else if(typeof focalClientX==='number'&&typeof focalClientY==='number'&&scrViewport){
+    const r=scrViewport.getBoundingClientRect();
+    const dx=focalClientX-(r.left+r.width/2);
+    const dy=focalClientY-(r.top+r.height/2);
+    const ratio=scrZoom/prev;
+    scrPanX=dx-(dx-scrPanX)*ratio;
+    scrPanY=dy-(dy-scrPanY)*ratio;
+    clampScrPan();
+  } else if(scrFollow){
+    centerOnCursor();
+  } else {
+    clampScrPan();
+  }
+  applyScrTransform();
+}
+
+function onRemoteCursor(d){
+  if(d.w&&d.h&&d.w>0&&d.h>0){
+    const ar=d.w/d.h;
+    if(Math.abs(ar-scrAspect)>0.01){scrAspect=ar; fitScrStage();}
+  }
+  if(typeof d.nx==='number'&&typeof d.ny==='number'){
+    curNx=d.nx; curNy=d.ny;
+    if(scrOn&&scrFollow&&scrZoom>1.01){centerOnCursor();}
+    applyScrTransform();
+  }
+}
+
+function spawnClickRipple(nx, ny, button, isDouble){
+  if(!scrFxLayer)return;
+  const mk=(delay)=>{
+    setTimeout(()=>{
+      const el=document.createElement('span');
+      el.className='scr-ripple '+(button||'left');
+      el.style.left=(nx*100).toFixed(3)+'%';
+      el.style.top=(ny*100).toFixed(3)+'%';
+      scrFxLayer.appendChild(el);
+      setTimeout(()=>el.remove(),460);
+    },delay);
+  };
+  mk(0);
+  if(isDouble)mk(110);
+}
+
+function onRemoteClickFx(d){
+  if(typeof d.nx==='number'&&typeof d.ny==='number'){
+    curNx=d.nx; curNy=d.ny;
+    if(scrOn&&scrFollow&&scrZoom>1.01){centerOnCursor();}
+    applyScrTransform();
+    if(scrOn)spawnClickRipple(d.nx,d.ny,d.button,d.double);
+  }
+}
+
+scrImg.onload=()=>{
+  if(scrImg.naturalWidth>0&&scrImg.naturalHeight>0){
+    const ar=scrImg.naturalWidth/scrImg.naturalHeight;
+    if(Math.abs(ar-scrAspect)>0.01){scrAspect=ar;}
+    fitScrStage();
+  }
+};
+
+if(typeof ResizeObserver!=='undefined'&&scrViewport){
+  new ResizeObserver(()=>fitScrStage()).observe(scrViewport);
+}
+
 function pollScreenFrame(){
   if(!scrOn||!scrUsePoll)return;
   const loader=new Image();
   loader.onload=()=>{
     if(!scrOn)return;
     scrImg.src=loader.src;
-    scrPollTimer=setTimeout(pollScreenFrame,180);
+    scrPollTimer=setTimeout(pollScreenFrame,140);
   };
   loader.onerror=()=>{
     if(!scrOn)return;
-    scrPollTimer=setTimeout(pollScreenFrame,800);
+    scrPollTimer=setTimeout(pollScreenFrame,700);
   };
-  loader.src='/screen.jpg?w=960&q=55&t='+Date.now();
+  loader.src='/screen.jpg?w=1280&q=60&t='+Date.now();
 }
 scrImg.onerror=()=>{
   if(!scrOn||scrUsePoll)return;
   scrUsePoll=true;
   pollScreenFrame();
 };
+
 function setScreenPreview(on){
   scrOn=Boolean(on);
   clearTimeout(scrPollTimer);
   scrPollTimer=null;
   scrUsePoll=false;
   topBlock.classList.toggle('screen',scrOn);
+  send({action:'cursor_stream',enabled:scrOn});
   if(scrOn){
     topBlock.classList.remove('utils');
     togNum.classList.add('active');
     togNum.textContent='◀';
-    scrImg.src='/screen.mjpeg?w=960&q=55&fps=6&t='+Date.now();
+    scrZoom=1; scrPanX=0; scrPanY=0;
+    scrImg.src='/screen.mjpeg?w=1280&q=60&fps=8&t='+Date.now();
+    requestAnimationFrame(fitScrStage);
     showHud('🖥 Preview PC activo');
   } else {
     togNum.classList.remove('active');
@@ -1047,6 +1231,80 @@ function setScreenPreview(on){
     scrImg.src='';
   }
 }
+
+// Zoom toolbar buttons
+document.getElementById('scr-zin')?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setScrZoom(scrZoom+0.6);});
+document.getElementById('scr-zout')?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setScrZoom(scrZoom-0.6);});
+scrZReset?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setScrZoom(1);showHud('🔍 Preview 1.0x');});
+scrZFollowBtn?.addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();
+  scrFollow=!scrFollow;
+  scrZFollowBtn.classList.toggle('on',scrFollow);
+  if(scrFollow&&scrZoom>1.01){centerOnCursor();applyScrTransform();}
+  showHud(scrFollow?'🎯 Seguir cursor ON':'✋ Pan libre');
+});
+
+// Touch pinch-to-zoom, 1-finger pan & double-tap inside preview viewport
+const scrPts=new Map();
+let scrPinchStartDist=0, scrPinchStartZoom=1, scrLastTap=0, scrLastPanX=0, scrLastPanY=0;
+if(scrViewport){
+  scrViewport.addEventListener('pointerdown',e=>{
+    e.preventDefault(); e.stopPropagation();
+    scrViewport.setPointerCapture(e.pointerId);
+    scrPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(scrPts.size===1){
+      scrLastPanX=e.clientX; scrLastPanY=e.clientY;
+      const now=Date.now();
+      if(now-scrLastTap<280){
+        scrLastTap=0;
+        if(scrZoom>1.15){setScrZoom(1);}
+        else{scrFollow=false;scrZFollowBtn?.classList.remove('on');setScrZoom(2.5,e.clientX,e.clientY);}
+      } else {
+        scrLastTap=now;
+      }
+    } else if(scrPts.size===2){
+      const arr=[...scrPts.values()];
+      scrPinchStartDist=Math.hypot(arr[1].x-arr[0].x,arr[1].y-arr[0].y)||1;
+      scrPinchStartZoom=scrZoom;
+    }
+  });
+  scrViewport.addEventListener('pointermove',e=>{
+    if(!scrPts.has(e.pointerId))return;
+    e.preventDefault(); e.stopPropagation();
+    scrPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(scrPts.size===2){
+      const arr=[...scrPts.values()];
+      const dist=Math.hypot(arr[1].x-arr[0].x,arr[1].y-arr[0].y)||1;
+      const mx=(arr[0].x+arr[1].x)/2, my=(arr[0].y+arr[1].y)/2;
+      scrFollow=false; scrZFollowBtn?.classList.remove('on');
+      setScrZoom(scrPinchStartZoom*(dist/scrPinchStartDist),mx,my);
+    } else if(scrPts.size===1&&scrZoom>1.01){
+      const dx=e.clientX-scrLastPanX, dy=e.clientY-scrLastPanY;
+      scrLastPanX=e.clientX; scrLastPanY=e.clientY;
+      if(Math.abs(dx)>0.5||Math.abs(dy)>0.5){
+        scrFollow=false; scrZFollowBtn?.classList.remove('on');
+        scrPanX+=dx; scrPanY+=dy;
+        clampScrPan();
+        applyScrTransform();
+      }
+    }
+  });
+  const endScrPtr=(e)=>{
+    scrPts.delete(e.pointerId);
+    if(scrPts.size===1){
+      const p=[...scrPts.values()][0];
+      scrLastPanX=p.x; scrLastPanY=p.y;
+    }
+  };
+  scrViewport.addEventListener('pointerup',endScrPtr);
+  scrViewport.addEventListener('pointercancel',endScrPtr);
+  scrViewport.addEventListener('wheel',e=>{
+    e.preventDefault(); e.stopPropagation();
+    scrFollow=false; scrZFollowBtn?.classList.remove('on');
+    setScrZoom(scrZoom+(e.deltaY<0?0.35:-0.35),e.clientX,e.clientY);
+  },{passive:false});
+}
+
 const togScrBtn=document.getElementById('tog-scr');
 if(togScrBtn){
   togScrBtn.addEventListener('pointerdown',e=>{
@@ -1344,6 +1602,21 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
                 await writer.drain()
                 return
 
+            if path.startswith("/cursor"):
+                body = json.dumps(get_cursor_info()).encode("utf-8")
+                resp = (
+                    b"HTTP/1.1 200 OK\r\n"
+                    b"Content-Type: application/json\r\n"
+                    b"Cache-Control: no-store\r\n"
+                    b"Access-Control-Allow-Origin: *\r\n"
+                    b"Connection: close\r\n"
+                    + f"Content-Length: {len(body)}\r\n\r\n".encode()
+                    + body
+                )
+                writer.write(resp)
+                await writer.drain()
+                return
+
             if path.startswith("/screen.jpg"):
                 qs = parse_qs(urlparse(path).query)
                 max_w = int(qs.get("w", ["960"])[0] or "960")
@@ -1413,8 +1686,37 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
         )
         writer.write(handshake.encode())
         await writer.drain()
-        safe_log(f"[+] Tablet conectada (Precision v2.5) desde {peer[0]}:{peer[1]}")
-        await ws_send(writer, json.dumps({"type": "hello", "status": "connected", "tv_ip": current_tv_ip}))
+        safe_log(f"[+] Tablet conectada (Precision v2.6) desde {peer[0]}:{peer[1]}")
+        ws_lock = asyncio.Lock()
+        cursor_stream_enabled = False
+        cursor_watch_task = None
+        last_ws_click_ts = 0.0
+
+        async def safe_ws_send(payload: dict):
+            async with ws_lock:
+                await ws_send(writer, json.dumps(payload))
+
+        async def cursor_watcher():
+            last_pos = None
+            last_btn = 0
+            try:
+                while cursor_stream_enabled:
+                    info = get_cursor_info()
+                    pos = (info["x"], info["y"])
+                    btn = get_mouse_buttons_mask()
+                    if pos != last_pos:
+                        last_pos = pos
+                        await safe_ws_send({"type": "cursor", **info})
+                    pressed = btn & (~last_btn)
+                    if pressed and (time.monotonic() - last_ws_click_ts) > 0.18:
+                        bname = "left" if (pressed & 1) else ("right" if (pressed & 2) else "middle")
+                        await safe_ws_send({"type": "click_fx", "button": bname, "double": False, **info})
+                    last_btn = btn
+                    await asyncio.sleep(0.05)
+            except (asyncio.CancelledError, ConnectionResetError, BrokenPipeError, OSError):
+                pass
+
+        await safe_ws_send({"type": "hello", "status": "connected", "tv_ip": current_tv_ip})
 
         while True:
             raw = await ws_recv(reader, writer)
@@ -1425,15 +1727,45 @@ async def handle_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrit
             except json.JSONDecodeError:
                 continue
 
+            act = msg.get("action", "")
+            if act == "cursor_stream":
+                cursor_stream_enabled = bool(msg.get("enabled", False))
+                if cursor_stream_enabled:
+                    await safe_ws_send({"type": "cursor", **get_cursor_info()})
+                    if cursor_watch_task is None or cursor_watch_task.done():
+                        cursor_watch_task = asyncio.create_task(cursor_watcher())
+                elif cursor_watch_task is not None:
+                    cursor_watch_task.cancel()
+                    cursor_watch_task = None
+                continue
+
             reply = dispatch_command(msg)
             if reply:
-                await ws_send(writer, json.dumps(reply))
+                await safe_ws_send(reply)
+
+            if cursor_stream_enabled and msg.get("target", "pc") == "pc":
+                if act == "move":
+                    await safe_ws_send({"type": "cursor", **get_cursor_info()})
+                elif act in ("click", "down"):
+                    last_ws_click_ts = time.monotonic()
+                    await safe_ws_send({
+                        "type": "click_fx",
+                        "button": msg.get("button", "left"),
+                        "double": bool(msg.get("double", False)),
+                        **get_cursor_info(),
+                    })
 
     except (asyncio.TimeoutError, asyncio.IncompleteReadError, ConnectionResetError, BrokenPipeError) as exc:
         safe_log(f"[-] Desconexión normal {peer}: {type(exc).__name__}")
     except Exception as exc:
         safe_log(f"[!] Error cliente {peer}: {exc}\n{traceback.format_exc()}")
     finally:
+        try:
+            cursor_stream_enabled = False
+            if "cursor_watch_task" in locals() and cursor_watch_task is not None:
+                cursor_watch_task.cancel()
+        except Exception:
+            pass
         try:
             writer.close()
             await writer.wait_closed()
