@@ -2413,7 +2413,7 @@ const renderers = {
     const workspace = document.querySelector('.workspace');
     if (workspace) workspace.classList.add('backlog-view');
 
-    document.getElementById('page-banner').style.background = 'linear-gradient(135deg, #ebf1f5 0%, #c2f4e7 50%, #d6c8fa 100%)';
+    document.getElementById('page-banner').style.background = "url('/backlog-banner.jpg') center center / cover no-repeat #f8f9fa";
     document.getElementById('page-icon').textContent = '📋';
     document.getElementById('page-title').textContent = 'Tablero Backlog';
 
