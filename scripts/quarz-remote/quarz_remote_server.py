@@ -653,13 +653,6 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
                 </div>
               </div>
             </div>
-            <span class="scr-badge"><span class="scr-dot"></span>LIVE</span>
-            <div class="scr-zctrl" id="scr-zctrl">
-              <button type="button" class="scr-zbtn" id="scr-zout" title="Alejar">−</button>
-              <button type="button" class="scr-zbtn" id="scr-zreset" title="Restablecer zoom">1.0x</button>
-              <button type="button" class="scr-zbtn" id="scr-zin" title="Acercar">+</button>
-              <button type="button" class="scr-zbtn on" id="scr-zfollow" title="Seguir cursor al hacer zoom">🎯</button>
-            </div>
             <button type="button" class="scr-close" id="scr-close">✕ Cerrar</button>
           </div>
         </div>

@@ -181,7 +181,6 @@ export function renderQuarzRemote() {
             </div>
             <div class="qz-rem-screenpad" id="qz-rem-screenpad">
               <img id="qz-rem-scr-img" alt="PC Screen Preview" />
-              <span class="qz-rem-scr-badge"><span class="qz-rem-scr-dot"></span>LIVE</span>
               <button type="button" id="qz-rem-scr-close" class="qz-rem-scr-close">✕ Cerrar</button>
             </div>
           </div>
