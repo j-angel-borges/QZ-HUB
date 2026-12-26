@@ -3554,6 +3554,15 @@ body:not([data-module="zentry"]) .workspace-banner {
   border-bottom: 1px solid rgba(194, 190, 159, 0.4) !important;
 }
 
+body .workspace.backlog-view .workspace-banner,
+body:not([data-module="zentry"]) .workspace.backlog-view .workspace-banner,
+body[data-module="zentry"] .workspace.backlog-view .workspace-banner {
+  background: url('/backlog-banner.jpg') center center / cover no-repeat #f8f9fa !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+
 body:not([data-module="zentry"]) .page-icon-wrapper {
   background: #ffffff !important;
   border: 1px solid #c2be9f !important;
@@ -3766,6 +3775,15 @@ body:not([data-module="zentry"]) {
 body:not([data-module="zentry"]) .workspace-banner {
   background: linear-gradient(135deg, #ffffff 0%, #f7f6f0 50%, #eae8dc 100%) !important;
   border-bottom: 1px solid rgba(194, 190, 159, 0.4) !important;
+}
+
+body .workspace.backlog-view .workspace-banner,
+body:not([data-module="zentry"]) .workspace.backlog-view .workspace-banner,
+body[data-module="zentry"] .workspace.backlog-view .workspace-banner {
+  background: url('/backlog-banner.jpg') center center / cover no-repeat #f8f9fa !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
 }
 
 body:not([data-module="zentry"]) .page-icon-wrapper {
