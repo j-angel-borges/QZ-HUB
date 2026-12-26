@@ -494,6 +494,10 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k.space{flex:3.4;font-family:monospace;font-size:.72rem;letter-spacing:.12em;color:#64748b}
 .k.win{flex:1.15;font-family:monospace;font-size:.72rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-color:rgba(184,156,80,.42)}
 .k.fn{flex:.95;font-family:monospace;font-size:.72rem;background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.5);color:#8a6d1f}
+.k.arr-big{flex:1.85;font-size:1.25rem;background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.6);color:#8a6d1f}
+.k-stack{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.k-stack .k-top{flex:.38;font-family:monospace;font-size:.66rem;border-radius:8px;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-color:rgba(184,156,80,.42)}
+.k-stack .k-bot{flex:.62;border-radius:9px}
 .k.enter{flex:1.75;background:linear-gradient(135deg,rgba(184,156,80,.24),rgba(212,175,55,.3));border-color:rgba(184,156,80,.65)}
 .k.on,.k.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:translateY(1px);transition:none}
 .k.locked{background:linear-gradient(135deg,#0f172a,#1e293b);color:#d4af37;border:2px solid #d4af37;box-shadow:0 0 10px rgba(212,175,55,.45)}
@@ -728,9 +732,9 @@ let sens=parseFloat(localStorage.getItem('qz_sens')||'1.9');
 let scrollSpd=parseInt(localStorage.getItem('qz_scroll')||'4',10);
 let naturalScroll=localStorage.getItem('qz_nat')==='1';
 
-const R1=[['q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
-const R2=[['1','2','3','4','5','6','7','8','9','0','BS'],['!','@','#','$','%','&','(',')','_','UP','ENT'],['SH','-','+','=','/',':','?','LEFT','DOWN','RIGHT','SYM'],['ESC','CTRL','WIN','ALT','SP','F2','F4','F11','F12']];
-const WM={ESC:'Escape',F2:'F2',F4:'F4',F11:'F11',F12:'F12',UP:'ArrowUp',DOWN:'ArrowDown',LEFT:'ArrowLeft',RIGHT:'ArrowRight'};
+const R1=[['ESC_Q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['CTRL','WIN','ALT','SP','F2','F4','F5','F11','F12']];
+const R2=[['1','2','3','4','5','6','7','8','9','0','BS'],['!','@','#','$','%','&','(','UP',')','ENT'],['SH','-','+','=','/',':','LEFT','RIGHT','SYM'],['CTRL','WIN','ALT','SP','DOWN','F4','F5','F11','F12']];
+const WM={ESC:'Escape',F2:'F2',F4:'F4',F5:'F5',F11:'F11',F12:'F12',UP:'ArrowUp',DOWN:'ArrowDown',LEFT:'ArrowLeft',RIGHT:'ArrowRight'};
 
 // Wake Lock to keep tablet screen awake
 async function keepAwake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen');}catch(_){}}
@@ -981,12 +985,16 @@ function drawKbd(){
     if(k==='CTRL')return `<button class="k win ${modClass(modState.Control)}" data-s="CTRL">${modState.Control===2?'Ctrl🔒':'Ctrl'}</button>`;
     if(k==='ALT')return `<button class="k win ${modClass(modState.Alt)}" data-s="ALT">${modState.Alt===2?'Alt🔒':'Alt'}</button>`;
     if(k==='WIN')return `<button class="k win ${modClass(modState.Win)}" data-s="WIN">${modState.Win===2?'⊞🔒':'⊞ Win'}</button>`;
+    if(k==='ESC_Q'){
+      const qChar=shiftOn?'Q':'q';
+      return `<div class="k-stack"><button class="k k-top" data-s="ESC">Esc</button><button class="k k-bot" data-c="${qChar}">${qChar}</button></div>`;
+    }
     if(k==='ESC')return `<button class="k win" data-s="ESC">Esc</button>`;
-    if(k==='UP')return `<button class="k fn" data-s="UP">▲</button>`;
-    if(k==='DOWN')return `<button class="k fn" data-s="DOWN">▼</button>`;
-    if(k==='LEFT')return `<button class="k fn" data-s="LEFT">◀</button>`;
-    if(k==='RIGHT')return `<button class="k fn" data-s="RIGHT">▶</button>`;
-    if(k==='F2'||k==='F4'||k==='F11'||k==='F12')return `<button class="k fn" data-s="${k}">${k}</button>`;
+    if(k==='UP')return `<button class="k arr-big" data-s="UP">▲</button>`;
+    if(k==='DOWN')return `<button class="k arr-big" data-s="DOWN">▼</button>`;
+    if(k==='LEFT')return `<button class="k arr-big" data-s="LEFT">◀</button>`;
+    if(k==='RIGHT')return `<button class="k arr-big" data-s="RIGHT">▶</button>`;
+    if(k==='F2'||k==='F4'||k==='F5'||k==='F11'||k==='F12')return `<button class="k fn" data-s="${k}">${k}</button>`;
     const d=(!sym&&shiftOn)?k.toUpperCase():k;
     return `<button class="k" data-c="${d.replace(/"/g,'&quot;')}">${d}</button>`;
   }).join('')+'</div>').join('');
@@ -1058,7 +1066,7 @@ document.querySelectorAll('[data-nc]').forEach(b=>b.addEventListener('pointerdow
   }
 }));
 document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);sendWithMods(b.dataset.pk);}));
-document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);const d=parseInt(b.dataset.zoom,10);send({target:'pc',action:'zoom',delta:d});showHud(d>0?'🔍 Zoom +':'🔍 Zoom -');}));
+document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);const d=parseInt(b.dataset.zoom,10);send({target:'pc',action:'zoom',delta:d});}));
 document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);send({target:'pc',action:'combo',keys:b.dataset.combo.split(',')})}));
 document.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();flashKey(b);send({target:'tv',action:'key',key:b.dataset.tk})}));
 
@@ -1403,7 +1411,6 @@ pad.addEventListener('touchmove',e=>{
     const dPinch=curDist-pinchDist;
     if(Math.abs(dPinch)>12){
       send({target:'pc',action:'zoom',delta:dPinch>0?120:-120});
-      showHud(dPinch>0?'🔍 Zoom +':'🔍 Zoom -');
       pinchDist=curDist;
       mv=true;
     }
