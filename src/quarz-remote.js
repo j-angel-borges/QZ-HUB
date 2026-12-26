@@ -177,10 +177,16 @@ export function renderQuarzRemote() {
               <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowDown">▼</button>
               <button type="button" class="qz-rem-util-key gold-tint" data-pc-key="ArrowRight">▶</button>
             </div>
+            <div class="qz-rem-screenpad" id="qz-rem-screenpad">
+              <img id="qz-rem-scr-img" alt="PC Screen Preview" />
+              <span class="qz-rem-scr-badge"><span class="qz-rem-scr-dot"></span>LIVE</span>
+              <button type="button" id="qz-rem-scr-close" class="qz-rem-scr-close">✕ Cerrar</button>
+            </div>
           </div>
           <div class="qz-rem-pad-wrap">
             <div id="qz-rem-trackpad" class="qz-rem-trackpad">
               <button type="button" id="qz-rem-tog-pad" class="qz-rem-fab qz-rem-fab-pad" title="Expandir trackpad hacia arriba">▲</button>
+              <button type="button" id="qz-rem-tog-scr" class="qz-rem-fab qz-rem-fab-scr" title="Ver pantalla PC en preview">🖥</button>
               <div class="qz-rem-trackpad-hint">
                 <strong>PRECISION TRACKPAD</strong>
                 <span>1 dedo: mover/tap • 2 dedos: zoom/clic der • Barra der: scroll</span>
@@ -616,4 +622,48 @@ function setupQuarzRemoteEvents(cockpit) {
     e.preventDefault();
     sendPayload({ target: 'pc', action: 'click', button: 'right' });
   });
+
+  // PC Screen Preview toggle (uses Numpad top-block space with exact PC aspect ratio)
+  const topBlockEl = document.getElementById('qz-rem-top-block');
+  const rightColEl = document.getElementById('qz-rem-right-col');
+  const togScrEl = document.getElementById('qz-rem-tog-scr');
+  const scrImgEl = document.getElementById('qz-rem-scr-img');
+  const scrCloseEl = document.getElementById('qz-rem-scr-close');
+  let scrActive = false;
+
+  const setRemoteScreenPreview = (on) => {
+    if (!topBlockEl || !scrImgEl) return;
+    scrActive = Boolean(on);
+    if (scrActive) {
+      rightColEl?.classList.remove('pad-full');
+      topBlockEl.classList.remove('utils');
+      topBlockEl.classList.add('screen');
+      togScrEl?.classList.add('active');
+      const host = (document.getElementById('qz-rem-host')?.value || localStorage.getItem(STORAGE_PC_HOST) || '192.168.1.45').trim();
+      const port = (document.getElementById('qz-rem-port')?.value || localStorage.getItem(STORAGE_PC_PORT) || '8765').trim();
+      scrImgEl.src = `http://${host}:${port}/screen.mjpeg?w=960&q=55&fps=6&t=${Date.now()}`;
+      setFeedback('🖥 Preview PC activo');
+    } else {
+      topBlockEl.classList.remove('screen');
+      togScrEl?.classList.remove('active');
+      scrImgEl.removeAttribute('src');
+      scrImgEl.src = '';
+    }
+  };
+
+  togScrEl?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setRemoteScreenPreview(!scrActive);
+  });
+
+  scrCloseEl?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setRemoteScreenPreview(false);
+  });
+
+  document.getElementById('qz-rem-tog-num')?.addEventListener('pointerdown', () => {
+    if (scrActive) setRemoteScreenPreview(false);
+  }, true);
 }
