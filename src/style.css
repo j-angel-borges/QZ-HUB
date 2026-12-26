@@ -21197,7 +21197,7 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
 .rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .rhizome-children.is-open {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  align-items: start !important;
+  align-items: stretch !important;
   justify-items: center !important;
   gap: 16px !important;
   width: 100% !important;
@@ -21211,6 +21211,7 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
 
 .rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .zentry-subbranch {
   width: 100% !important;
+  height: 100% !important;
   min-width: 0 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -21225,6 +21226,7 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
 
 .rhizome-stage.focus-zentry .zentry-group-leaves {
   width: 100% !important;
+  flex: 1 1 auto !important;
   box-sizing: border-box !important;
   display: flex !important;
   flex-direction: column !important;
