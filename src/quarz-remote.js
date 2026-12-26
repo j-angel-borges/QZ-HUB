@@ -57,13 +57,9 @@ function renderKeyboardRowsHTML() {
   if (_symbols) {
     const topRow = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'BACKSPACE']
       .map((k) => k === 'BACKSPACE' ? '<button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button>' : `<button type="button" class="qz-rem-key" data-kbd-char="${k}">${k}</button>`).join('');
-    const leftSide = [
-      { c: '!' }, { c: '@' }, { c: '#' }, { c: '$', cls: 'cut-br' },
-      { s: 'SHIFT', lbl: '⇧', cls: `wide ${_shift ? 'active-mod' : ''}` }, { c: '-' }, { c: '_' }, { c: '+', cls: 'cut-tr' }
-    ].map((x) => x.s ? `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-special="${x.s}">${x.lbl}</button>` : `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-char="${x.c}">${x.c}</button>`).join('');
-    const rightSide = [
-      { c: '%', cls: 'cut-bl' }, { c: '&' }, { c: '/' }, { s: 'ENTER', lbl: '↵', cls: 'enter' },
-      { c: '*', cls: 'cut-tl' }, { c: ':' }, { c: '?' }, { c: '.' }
+    const midKeys = [
+      { c: '!' }, { c: '@' }, { c: '#' }, { c: '$', cls: 'hub-tl' }, { c: '%', cls: 'hub-tr' }, { c: '&' }, { c: '/' }, { s: 'ENTER', lbl: '↵', cls: 'enter' },
+      { s: 'SHIFT', lbl: '⇧', cls: `wide ${_shift ? 'active-mod' : ''}` }, { c: '-' }, { c: '_' }, { c: '+', cls: 'hub-bl' }, { c: '*', cls: 'hub-br' }, { c: ':' }, { c: '?' }, { c: '.' }
     ].map((x) => x.s ? `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-special="${x.s}">${x.lbl}</button>` : `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-char="${x.c}">${x.c}</button>`).join('');
     const botRow = [
       '<button type="button" class="qz-rem-key win-key" data-kbd-special="CTRL">Ctrl</button>',
@@ -75,7 +71,7 @@ function renderKeyboardRowsHTML() {
       '<button type="button" class="qz-rem-key" data-kbd-char="=">=</button>',
       '<button type="button" class="qz-rem-key wide active-mod" data-kbd-special="SYM">ABC</button>'
     ].join('');
-    return `<div class="qz-rem-sym-grid"><div class="qz-rem-kbd-row">${topRow}</div><div class="qz-rem-sym-mid"><div class="qz-rem-sym-side">${leftSide}</div><div class="qz-rem-sym-hub"><div class="qz-rem-arrow-wheel"><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowUp">▲</button><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowLeft">◀</button><button type="button" class="qz-rem-aw-center" data-kbd-special="ENTER">↵</button><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowRight">▶</button><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowDown">▼</button><div></div></div></div><div class="qz-rem-sym-side">${rightSide}</div></div><div class="qz-rem-kbd-row">${botRow}</div></div>`;
+    return `<div class="qz-rem-sym-grid"><div class="qz-rem-kbd-row">${topRow}</div><div class="qz-rem-sym-mid">${midKeys}<div class="qz-rem-sym-hub"><div class="qz-rem-arrow-wheel"><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowUp">▲</button><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowLeft">◀</button><button type="button" class="qz-rem-aw-center" data-kbd-special="ENTER">↵</button><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowRight">▶</button><div></div><button type="button" class="qz-rem-aw-btn" data-pc-key="ArrowDown">▼</button><div></div></div></div></div><div class="qz-rem-kbd-row">${botRow}</div></div>`;
   }
   return ROWS_ALPHA.map((row) => {
     const keysHtml = row.map((k) => {

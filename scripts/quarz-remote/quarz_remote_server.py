@@ -498,16 +498,15 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k-stack{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 .k-stack .k-top{flex:.38;font-family:monospace;font-size:.66rem;border-radius:8px;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-color:rgba(184,156,80,.42)}
 .k-stack .k-bot{flex:.62;border-radius:9px}
-/* 123 Mode: Integrated Center Circular Arrow Wheel inside Keyboard */
+/* 123 Mode: Unified 8-col Grid with Center-Overlaid Circular Arrow Wheel */
 .sym-grid{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
-.sym-mid{flex:2.15;position:relative;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;min-height:0;align-items:stretch}
-.sym-side{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:5px;min-height:0;min-width:0}
-.sym-side .k.cut-tr{border-top-right-radius:26px}
-.sym-side .k.cut-br{border-bottom-right-radius:26px}
-.sym-side .k.cut-tl{border-top-left-radius:26px}
-.sym-side .k.cut-bl{border-bottom-left-radius:26px}
-.sym-center-hub{display:flex;align-items:center;justify-content:center;padding:0 4px;min-height:0}
-.arrow-wheel{position:relative;height:100%;max-height:190px;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0%,#f1f5f9 70%,#e2e8f0 100%);border:2px solid rgba(184,156,80,.62);box-shadow:0 0 0 5px rgba(255,255,255,.88),inset 0 2px 14px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.08);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:8px;gap:5px}
+.sym-mid{flex:2.15;position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(2,1fr);gap:5px;min-height:0}
+.sym-mid .k.hub-tl{justify-content:flex-start;align-items:flex-start;padding:10px 14px}
+.sym-mid .k.hub-tr{justify-content:flex-end;align-items:flex-start;padding:10px 14px}
+.sym-mid .k.hub-bl{justify-content:flex-start;align-items:flex-end;padding:10px 14px}
+.sym-mid .k.hub-br{justify-content:flex-end;align-items:flex-end;padding:10px 14px}
+.sym-center-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:84%;max-height:178px;aspect-ratio:1/1;z-index:6;pointer-events:auto;display:flex;align-items:center;justify-content:center}
+.arrow-wheel{position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0%,#f1f5f9 70%,#e2e8f0 100%);border:2px solid rgba(184,156,80,.72);box-shadow:0 0 0 6px #f4f6f9,inset 0 2px 14px rgba(15,23,42,.06),0 6px 18px rgba(15,23,42,.12);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:8px;gap:5px}
 .aw-btn{border-radius:50%;border:1px solid rgba(184,156,80,.55);background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);color:#8a6d1f;font-size:1.2rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(15,23,42,.12);padding:0;cursor:pointer;touch-action:manipulation}
 .aw-btn.hit,.aw-center.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:scale(.94);transition:none}
 .aw-center{border-radius:50%;border:1px solid rgba(15,23,42,.12);background:#fff;color:#64748b;font-family:monospace;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
@@ -1010,13 +1009,9 @@ function drawKbd(){
 
   if(sym){
     const topRow=['1','2','3','4','5','6','7','8','9','0','BS'].map(k=>k==='BS'?'<button class="k wide" data-s="BS">⌫</button>':`<button class="k" data-c="${k}">${k}</button>`).join('');
-    const leftSide=[
-      {c:'!'},{c:'@'},{c:'#'},{c:'$',cls:'cut-br'},
-      {s:'SH',lbl:modState.Shift===2?'⇪':'⇧',cls:'wide '+modClass(modState.Shift)},{c:'-'},{c:'_'},{c:'+',cls:'cut-tr'}
-    ].map(x=>x.s?`<button class="k ${x.cls||''}" data-s="${x.s}">${x.lbl}</button>`:`<button class="k ${x.cls||''}" data-c="${x.c}">${x.c}</button>`).join('');
-    const rightSide=[
-      {c:'%',cls:'cut-bl'},{c:'&'},{c:'/'},{s:'ENT',lbl:'↵',cls:'enter'},
-      {c:'*',cls:'cut-tl'},{c:':'},{c:'?'},{c:'.'}
+    const midKeys=[
+      {c:'!'},{c:'@'},{c:'#'},{c:'$',cls:'hub-tl'},{c:'%',cls:'hub-tr'},{c:'&'},{c:'/'},{s:'ENT',lbl:'↵',cls:'enter'},
+      {s:'SH',lbl:modState.Shift===2?'⇪':'⇧',cls:'wide '+modClass(modState.Shift)},{c:'-'},{c:'_'},{c:'+',cls:'hub-bl'},{c:'*',cls:'hub-br'},{c:':'},{c:'?'},{c:'.'}
     ].map(x=>x.s?`<button class="k ${x.cls||''}" data-s="${x.s}">${x.lbl}</button>`:`<button class="k ${x.cls||''}" data-c="${x.c}">${x.c}</button>`).join('');
     const botRow=[
       `<button class="k win ${modClass(modState.Control)}" data-s="CTRL">${modState.Control===2?'Ctrl🔒':'Ctrl'}</button>`,
@@ -1028,7 +1023,7 @@ function drawKbd(){
       `<button class="k" data-c="=">=</button>`,
       `<button class="k wide on" data-s="SYM">ABC</button>`
     ].join('');
-    el.innerHTML=`<div class="sym-grid"><div class="row">${topRow}</div><div class="sym-mid"><div class="sym-side">${leftSide}</div><div class="sym-center-hub"><div class="arrow-wheel"><div></div><button class="aw-btn" data-s="UP">▲</button><div></div><button class="aw-btn" data-s="LEFT">◀</button><button class="aw-center" data-s="ENT">↵</button><button class="aw-btn" data-s="RIGHT">▶</button><div></div><button class="aw-btn" data-s="DOWN">▼</button><div></div></div></div><div class="sym-side">${rightSide}</div></div><div class="row">${botRow}</div></div>`;
+    el.innerHTML=`<div class="sym-grid"><div class="row">${topRow}</div><div class="sym-mid">${midKeys}<div class="sym-center-hub"><div class="arrow-wheel"><div></div><button class="aw-btn" data-s="UP">▲</button><div></div><button class="aw-btn" data-s="LEFT">◀</button><button class="aw-center" data-s="ENT">↵</button><button class="aw-btn" data-s="RIGHT">▶</button><div></div><button class="aw-btn" data-s="DOWN">▼</button><div></div></div></div></div><div class="row">${botRow}</div></div>`;
   } else {
     el.innerHTML=rowsHtml;
   }

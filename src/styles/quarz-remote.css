@@ -271,43 +271,39 @@
   flex: 2.15;
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 6px;
-  min-height: 0;
-  align-items: stretch;
-}
-
-.qz-rem-sym-side {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(2, 1fr);
   gap: 5px;
   min-height: 0;
-  min-width: 0;
 }
 
-.qz-rem-sym-side .qz-rem-key.cut-tr { border-top-right-radius: 26px; }
-.qz-rem-sym-side .qz-rem-key.cut-br { border-bottom-right-radius: 26px; }
-.qz-rem-sym-side .qz-rem-key.cut-tl { border-top-left-radius: 26px; }
-.qz-rem-sym-side .qz-rem-key.cut-bl { border-bottom-left-radius: 26px; }
+.qz-rem-sym-mid .qz-rem-key.hub-tl { justify-content: flex-start; align-items: flex-start; padding: 10px 14px; }
+.qz-rem-sym-mid .qz-rem-key.hub-tr { justify-content: flex-end; align-items: flex-start; padding: 10px 14px; }
+.qz-rem-sym-mid .qz-rem-key.hub-bl { justify-content: flex-start; align-items: flex-end; padding: 10px 14px; }
+.qz-rem-sym-mid .qz-rem-key.hub-br { justify-content: flex-end; align-items: flex-end; padding: 10px 14px; }
 
 .qz-rem-sym-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 84%;
+  max-height: 178px;
+  aspect-ratio: 1 / 1;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
-  min-height: 0;
 }
 
 .qz-rem-arrow-wheel {
   position: relative;
+  width: 100%;
   height: 100%;
-  max-height: 190px;
-  aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5f9 70%, #e2e8f0 100%);
-  border: 2px solid rgba(184, 156, 80, 0.62);
-  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.88), inset 0 2px 14px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.08);
+  border: 2px solid rgba(184, 156, 80, 0.72);
+  box-shadow: 0 0 0 6px #f4f6f9, inset 0 2px 14px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.12);
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: 1fr 1fr 1fr;
