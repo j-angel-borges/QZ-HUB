@@ -185,11 +185,44 @@ body[data-module="zentry"] .desktop-nav-explorer .desktop-rhizome-pill.rhizome-i
 }
 
 /* ==============================================================================
-   TABLETS (641px – 1180px): Rizoma en el centro exacto, flechas separadas
+   TABLETS (641px – 1180px & iPad): Bottom Dock fijo con Rizoma en el centro exacto
    ============================================================================== */
 @media (max-width: 1180px), (pointer: coarse) and (max-width: 1366px) {
   .desktop-nav-explorer {
     display: none !important;
+  }
+
+  .mobile-header-bar {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 1250 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 64px !important;
+    padding: 8px max(18px, var(--safe-right, 0px)) calc(10px + var(--safe-bottom, 0px)) max(18px, var(--safe-left, 0px)) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.1) !important;
+    border-bottom: none !important;
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  body[data-module="zentry"] .mobile-header-bar {
+    background: rgba(250, 248, 255, 0.9) !important;
+    border-top-color: rgba(83, 59, 135, 0.16) !important;
+  }
+
+  .workspace {
+    padding-bottom: calc(80px + var(--safe-bottom, 0px)) !important;
+  }
+
+  .workspace.rhizome-home-active,
+  .workspace.repertorio-view-active {
+    padding-bottom: 0 !important;
   }
 
   .mobile-header-bar .nav-explorer-group {

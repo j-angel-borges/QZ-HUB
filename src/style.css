@@ -21877,7 +21877,7 @@ body.erp-expanded-mode {
   overflow: hidden !important;
 }
 
-/* Tablet / iPad / Mobile Responsive: keeps top mobile-header-bar visible & maximizes space */
+/* Tablet / iPad / Mobile Responsive: keeps bottom mobile-header-bar dock visible & maximizes space */
 @media (max-width: 1180px), (pointer: coarse) and (max-width: 1366px) {
   .erp-embedded-section:not(.is-erp-expanded) > .erp-iframe-wrapper {
     height: clamp(460px, calc(var(--app-height, 100vh) - 180px), 820px) !important;
@@ -21885,12 +21885,12 @@ body.erp-expanded-mode {
   }
 
   .erp-embedded-section.is-erp-expanded {
-    top: calc(64px + var(--safe-top, 0px)) !important;
+    top: max(8px, var(--safe-top, 0px)) !important;
     left: max(8px, var(--safe-left, 0px)) !important;
     right: max(8px, var(--safe-right, 0px)) !important;
-    bottom: max(8px, var(--safe-bottom, 0px)) !important;
+    bottom: calc(70px + var(--safe-bottom, 0px)) !important;
     width: calc(100vw - max(16px, var(--safe-left, 0px) + var(--safe-right, 0px))) !important;
-    height: calc(100dvh - 72px - var(--safe-top, 0px) - var(--safe-bottom, 0px)) !important;
+    height: calc(100dvh - 78px - var(--safe-top, 0px) - var(--safe-bottom, 0px)) !important;
     border-radius: 12px !important;
   }
 
