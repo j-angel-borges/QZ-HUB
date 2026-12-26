@@ -88,6 +88,13 @@ const RHIZOME_DATA = {
         icon: '✨',
         items: [
           {
+            id: 'prospeccion',
+            href: '#prospeccion',
+            icon: '🎯',
+            title: 'Zentry ERP',
+            desc: 'CRM ERP & Gestión Comercial'
+          },
+          {
             id: 'demobook',
             href: '#demobook',
             icon: '💼',
@@ -100,13 +107,6 @@ const RHIZOME_DATA = {
             icon: '🔗',
             title: 'Accesos',
             desc: 'Portales y web apps en producción'
-          },
-          {
-            id: 'prospeccion',
-            href: '#prospeccion',
-            icon: '🎯',
-            title: 'Zentry ERP',
-            desc: 'CRM ERP & Gestión Comercial'
           }
         ]
       },
