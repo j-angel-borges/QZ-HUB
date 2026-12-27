@@ -2779,18 +2779,20 @@ const renderers = {
     setupKeepNotesEvents(container);
   },
 
-  // 2.5. TypeDown Studio View (Markdown Editor + Voice Transcription)
+  // 2.5. TypeDown Studio View (Fixed Full-Viewport Markdown Editor + Voice Transcription)
   typedown: () => {
     const workspace = document.querySelector('.workspace');
     if (workspace) {
-      workspace.classList.add('backlog-view');
+      workspace.classList.add('typedown-fixed-view');
       workspace.classList.add('full-width-view');
     }
 
-    document.getElementById('page-banner').style.background = 'linear-gradient(135deg, #f8f9fa 0%, #eae6d7 55%, #ffffff 100%)';
-    document.getElementById('page-icon').textContent = '✍️';
-    document.getElementById('page-title').textContent = 'TypeDown';
-    document.getElementById('properties-block').style.display = 'none';
+    const pageBanner = document.getElementById('page-banner');
+    const wsHeader = document.querySelector('.workspace-header');
+    const propsBlock = document.getElementById('properties-block');
+    if (pageBanner) pageBanner.style.display = 'none';
+    if (wsHeader) wsHeader.style.display = 'none';
+    if (propsBlock) propsBlock.style.display = 'none';
 
     const container = document.getElementById('workspace-content');
     container.innerHTML = renderTypeDownStudioHTML();
@@ -6332,6 +6334,7 @@ function handleRouting() {
     workspace.classList.remove('backlog-home-collage');
     workspace.classList.remove('demobook-tablet-fixed');
     workspace.classList.remove('rhizome-home-active');
+    workspace.classList.remove('typedown-fixed-view');
   }
 
   // Restore elements that might be hidden by Espacio Personal

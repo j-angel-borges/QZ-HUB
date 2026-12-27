@@ -250,20 +250,11 @@ export function renderMarkdownToHTML(md) {
 // 1. ENTRY CARD (PLACED RIGHT BELOW "BANCO DE IDEAS" IN #backlog)
 // ==============================================================================
 export function renderTypeDownEntryCardHTML() {
-  const docs = getTypeDownDocs();
-  const totalDocs = docs.length;
-  const totalWords = docs.reduce((acc, d) => acc + countWords(d.content), 0);
-
   return `
     <div class="keep-entry-card typedown-entry-card" id="typedown-entry-card">
       <div class="keep-entry-left">
         <div class="keep-entry-icon-box typedown-icon-box">✍️</div>
         <div class="keep-entry-info">
-          <div class="keep-entry-meta-row">
-            <span class="keep-entry-stat-pill">${totalDocs} ${totalDocs === 1 ? 'Doc' : 'Docs'}</span>
-            <span class="typedown-words-pill">${totalWords} palabras</span>
-            <span class="typedown-voice-pill">🎙️ Voz</span>
-          </div>
           <h3 class="keep-entry-title">TypeDown</h3>
         </div>
       </div>

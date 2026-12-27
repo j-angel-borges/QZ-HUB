@@ -38,21 +38,42 @@
   color: #111111;
 }
 
-/* 2. Full TypeDown Studio Shell */
+/* 2. Fixed Viewport Lock (Zero Outer Page Scroll — Scroll Only Inside Tool) */
+.workspace.typedown-fixed-view {
+  overflow: hidden !important;
+  height: var(--app-height, 100dvh) !important;
+  max-height: var(--app-height, 100dvh) !important;
+  padding: 0 !important;
+}
+
+.workspace.typedown-fixed-view .workspace-content {
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Full TypeDown Studio Shell — Fixed inside viewport */
 .td-studio-shell {
+  position: fixed;
+  top: 68px;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
-  width: 100%;
-  height: calc(var(--app-height, 100vh) - 165px);
-  min-height: 540px;
-  background: rgba(255, 255, 255, 0.92);
+  width: auto;
+  height: auto;
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(17, 17, 17, 0.1);
   border-radius: 14px;
   box-shadow: 0 12px 36px -12px rgba(15, 23, 42, 0.1);
   overflow: hidden;
-  position: relative;
 }
 
 /* Sidebar */
@@ -118,6 +139,8 @@
 .td-docs-list {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 0 8px 10px;
   display: flex;
   flex-direction: column;
@@ -506,12 +529,16 @@
   font-size: 14px;
   line-height: 1.75;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Formatted Markdown Preview Typography (Typora-inspired clean editorial reading) */
 .td-preview-body {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 26px 34px 40px;
   color: #111111;
   font-family: var(--font-family-body, 'Inter', sans-serif);
@@ -693,11 +720,20 @@
   font-weight: 700;
 }
 
-/* Responsive: Tablet & Mobile */
+/* Responsive: Tablet / iPad / Mobile — pinned above Bottom Dock with zero outer scroll */
+@media (max-width: 1180px), (pointer: coarse) and (max-width: 1366px) {
+  .td-studio-shell {
+    top: max(8px, var(--safe-top, 0px));
+    left: max(8px, var(--safe-left, 0px));
+    right: max(8px, var(--safe-right, 0px));
+    bottom: calc(70px + var(--safe-bottom, 0px));
+    border-radius: 12px;
+  }
+}
+
 @media (max-width: 960px) {
   .td-studio-shell {
     grid-template-columns: 1fr;
-    height: calc(var(--app-height, 100vh) - 180px);
   }
 
   #td-toggle-sidebar {
