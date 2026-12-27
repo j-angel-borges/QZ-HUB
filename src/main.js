@@ -2671,6 +2671,23 @@ const renderers = {
               ${renderTypeDownEntryCardHTML()}
             </div>
 
+            <!-- 4. CONSTRUCCIONES (MURO DE AVANCE CONTINUO) -->
+            <div class="construcciones-entry-mount" id="construcciones-entry-mount">
+              <div class="keep-entry-card construcciones-entry-card" id="construcciones-entry-card">
+                <div class="keep-entry-left">
+                  <div class="keep-entry-icon-box construcciones-icon-box">🧱</div>
+                  <div class="keep-entry-info">
+                    <h3 class="keep-entry-title">Construcciones</h3>
+                  </div>
+                </div>
+                <div class="keep-entry-right">
+                  <a href="#construcciones" class="btn-open-keep-backpage btn-open-construcciones">
+                    Abrir ${qzIcon('arrowRight', 14)}
+                  </a>
+                </div>
+              </div>
+            </div>
+
           </div>
 
         </div>

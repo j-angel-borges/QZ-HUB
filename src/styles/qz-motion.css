@@ -364,7 +364,8 @@ body.rhizome-popup-open .workspace > .mobile-header-bar {
   animation: rhizomeDotFadeOut 150ms ease forwards !important;
 }
 
-/* Smooth in-place toggle for Zentry sub-branch leaves (no full DOM wipe!) */
+/* Smooth in-place toggle for QUARZ & Zentry sub-branch leaves (no full DOM wipe!) */
+.quarz-group-leaves,
 .zentry-group-leaves {
   display: grid !important;
   grid-template-rows: 0fr;
@@ -375,6 +376,7 @@ body.rhizome-popup-open .workspace > .mobile-header-bar {
     opacity 200ms var(--qz-ease-standard);
 }
 
+.quarz-group-leaves > .quarz-group-leaves-inner,
 .zentry-group-leaves > .zentry-group-leaves-inner {
   min-height: 0;
   display: flex;
@@ -386,6 +388,7 @@ body.rhizome-popup-open .workspace > .mobile-header-bar {
   padding: 6px 6px 12px 2px;
 }
 
+.quarz-subbranch.is-open .quarz-group-leaves,
 .zentry-subbranch.is-open .zentry-group-leaves {
   grid-template-rows: 1fr;
   opacity: 1;

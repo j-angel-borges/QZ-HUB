@@ -13510,6 +13510,19 @@ body[data-module="zentry"] .cal-day-cell.is-selected {
   font-size: 10px;
 }
 
+.construcciones-entry-mount {
+  width: 100%;
+}
+
+.construcciones-entry-card {
+  border-color: rgba(194, 190, 159, 0.55) !important;
+}
+
+.construcciones-icon-box {
+  background: linear-gradient(135deg, rgba(194, 190, 159, 0.28), rgba(15, 23, 42, 0.06)) !important;
+  color: #111111 !important;
+}
+
 /* --- 3. BANCO DE IDEAS: TARJETA DE ACCESO COMPACTA (EN TABLERO BACKLOG) --- */
 .keep-entry-card {
   background: #ffffff;
@@ -18777,7 +18790,9 @@ button:active:not(:disabled),
   .workspace.backlog-home-collage .backlog-hero-card,
   .workspace.backlog-home-collage .habit-tracker-card,
   .workspace.backlog-home-collage .consolidated-boards-card,
-  .workspace.backlog-home-collage .keep-entry-mount {
+  .workspace.backlog-home-collage .keep-entry-mount,
+  .workspace.backlog-home-collage .typedown-entry-mount,
+  .workspace.backlog-home-collage .construcciones-entry-mount {
     position: relative !important;
     height: auto !important;
     min-height: 0 !important;
@@ -20294,6 +20309,58 @@ body[data-module="zentry"] .desktop-rhizome-pill {
   flex-shrink: 0;
 }
 
+/* QUARZ Subbranch Style (Architectural Ordered Hierarchy mirroring Zentry) */
+.quarz-subbranch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: qzCardStaggerIn 480ms var(--ease-bounce) both;
+  animation-delay: calc(var(--leaf-i, 0) * 70ms);
+}
+
+.quarz-group-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(194, 190, 159, 0.78);
+  background: rgba(194, 190, 159, 0.22);
+  color: #111111;
+  font-family: var(--font-family-title, 'Space Grotesk', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.quarz-group-pill:hover {
+  border-color: #111111;
+  background: rgba(194, 190, 159, 0.34);
+}
+
+.quarz-group-count {
+  font-family: var(--font-family-mono, 'Space Mono', monospace);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #111111;
+  color: #c2be9f;
+}
+
+.quarz-group-leaves {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(194, 190, 159, 0.62);
+}
+
+.quarz-subbranch.is-open .quarz-group-leaves {
+  display: flex;
+}
+
 /* ZENTRY Leaf & Subbranch Style */
 .zentry-subbranch {
   display: flex;
@@ -20688,6 +20755,15 @@ body[data-module="zentry"] .desktop-rhizome-pill {
     max-height: 76vh !important;
     overflow-y: auto !important;
     padding: 6px 4px !important;
+  }
+
+  .rhizome-branch-quarz.is-expanded .quarz-group-leaves {
+    padding-left: 8px;
+  }
+
+  .rhizome-branch-quarz.is-expanded .leaf-quarz {
+    padding: 10px 12px !important;
+    gap: 10px !important;
   }
 
   .rhizome-branch-zentry.is-expanded .zentry-group-leaves {
@@ -21190,25 +21266,58 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
   animation: rhizomeHeaderRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
-/* QUARZ expanded: centered flex-wrap (3 per row on desktop, orphan rows ALWAYS centered) */
+/* QUARZ expanded: clean 3-column symmetric sub-branches (Gestión | Herramientas | Especiales) mirroring Zentry */
 .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-children.is-open {
   display: flex !important;
   flex-wrap: wrap !important;
   justify-content: center !important;
   align-items: stretch !important;
-  gap: 14px !important;
+  gap: 16px !important;
   width: 100% !important;
-  max-width: 960px !important;
+  max-width: 1020px !important;
   max-height: none !important;
   overflow: visible !important;
+  margin: 0 auto !important;
   padding: 4px !important;
   animation: rhizomeSectionsReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both !important;
 }
 
-.rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-leaf-node {
-  flex: 0 1 calc((100% - 28px) / 3) !important;
-  min-width: 240px !important;
-  width: auto !important;
+.rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .quarz-subbranch {
+  flex: 0 1 calc((100% - 32px) / 3) !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+
+.rhizome-stage.focus-quarz .quarz-group-pill {
+  align-self: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.rhizome-stage.focus-quarz .quarz-group-leaves {
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+.rhizome-stage.focus-quarz .quarz-group-leaves-inner {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  align-items: stretch !important;
+  padding: 6px 6px 12px 2px !important;
+}
+
+.rhizome-stage.focus-quarz .leaf-quarz {
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 /* Zentry expanded: clean 3-column horizontal grid (Recursos | Gestión | Mesa de Trabajo) with centered alignment */
@@ -21590,6 +21699,7 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
 }
 
 .rhizome-stage.has-focus .rhizome-leaf-node,
+.rhizome-stage.has-focus .quarz-subbranch,
 .rhizome-stage.has-focus .zentry-subbranch {
   min-width: 0;
 }
@@ -21649,7 +21759,7 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
     gap: 12px !important;
   }
 
-  .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-leaf-node,
+  .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .quarz-subbranch,
   .rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .zentry-subbranch {
     flex: 0 0 auto !important;
     width: 100% !important;

@@ -37,12 +37,17 @@ export function getParentHash(currentHash) {
   }
 
   // Nivel 2 -> #backlog
-  if (hash.startsWith('#backlog/')) {
+  if (
+    hash.startsWith('#backlog/') ||
+    hash === '#ideas' ||
+    hash === '#typedown' ||
+    hash === '#construcciones'
+  ) {
     return '#backlog';
   }
 
-  // Nivel 2 -> #construcciones (si existe subruta)
-  if (hash.startsWith('#construcciones/')) {
+  // Nivel 3 -> #construcciones (muro ZentryOS o subruta)
+  if (hash === '#zentryos' || hash.startsWith('#construcciones/')) {
     return '#construcciones';
   }
 

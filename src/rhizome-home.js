@@ -4,6 +4,7 @@
 // ==============================================================================
 
 let _expandedBranch = null; // null | 'quarz' | 'zentry' | 'aliados'
+let _expandedQuarzGroup = null; // null | 'gestion' | 'herramientas' | 'especiales'
 let _expandedZentryGroup = null; // null | 'recursos' | 'gestion' | 'mesa'
 let _rhizomeResizeObserver = null;
 let _rhizomeIntroPlayed = false;
@@ -39,41 +40,55 @@ const RHIZOME_DATA = {
     id: 'quarz',
     title: 'QUARZ',
     logo: '/assets/quarz/QUARZ_3D_Cuarzo_Vertical_QZ-removebg-preview.png',
-    items: [
+    groups: [
       {
-        id: 'backlog',
-        href: '#backlog',
+        id: 'gestion',
+        title: 'Gestión',
         icon: '⏱️',
-        title: 'Backlog',
-        desc: 'Timeblocking, Bio-Tracker, Tableros & Keep'
-      },
-      {
-        id: 'construcciones',
-        href: '#construcciones',
-        icon: '🧱',
-        title: 'Construcciones',
-        desc: 'Muro de avance continuo y entregables'
+        items: [
+          {
+            id: 'backlog',
+            href: '#backlog',
+            icon: '⏱️',
+            title: 'Backlog',
+            desc: 'Timeblocking, Bio-Tracker, Tableros, Keep, TypeDown & Construcciones'
+          }
+        ]
       },
       {
         id: 'herramientas',
-        href: '#herramientas',
+        title: 'Herramientas',
         icon: '💻',
-        title: 'Terminal AGY',
-        desc: 'Cockpit remoto, artefactos y automatización'
+        items: [
+          {
+            id: 'herramientas',
+            href: '#herramientas',
+            icon: '💻',
+            title: 'Terminal AGY',
+            desc: 'Cockpit remoto, artefactos y automatización'
+          },
+          {
+            id: 'remote',
+            href: '#remote',
+            icon: '🖱️',
+            title: 'Quarz Remote',
+            desc: 'Trackpad Wi-Fi para PC & TV + Descarga'
+          }
+        ]
       },
       {
-        id: 'remote',
-        href: '#remote',
-        icon: '🖱️',
-        title: 'Quarz Remote',
-        desc: 'Trackpad Wi-Fi para PC & TV + Descarga'
-      },
-      {
-        id: 'merry',
-        href: '#merry',
+        id: 'especiales',
+        title: 'Especiales',
         icon: '🎁',
-        title: 'Merry',
-        desc: 'Backpage navideña interactiva 3D (/merry)'
+        items: [
+          {
+            id: 'merry',
+            href: '#merry',
+            icon: '🎁',
+            title: 'Merry',
+            desc: 'Backpage navideña interactiva 3D (/merry)'
+          }
+        ]
       }
     ]
   },
@@ -255,17 +270,33 @@ export function renderRhizomeHome(container, options = {}) {
             </div>
           </button>
 
-          <!-- QUARZ Child Nodes -->
+          <!-- QUARZ Sub-branches (Groups + Leaves) -->
           <div class="rhizome-children children-quarz ${isQuarzOpen ? 'is-open' : ''}" id="rhizome-children-quarz">
-            ${RHIZOME_DATA.quarz.items.map((item, idx) => `
-              <a href="${item.href}" class="rhizome-leaf-node leaf-quarz" style="--leaf-i: ${idx}" data-parent="node-brand-quarz">
-                <span class="leaf-icon icon-quarz">${item.icon}</span>
-                <div class="leaf-info">
-                  <strong>${item.title}</strong>
+            ${RHIZOME_DATA.quarz.groups.map((grp, gIdx) => {
+              const isGrpOpen = _expandedQuarzGroup === grp.id || _expandedQuarzGroup === null;
+              return `
+                <div class="quarz-subbranch ${isGrpOpen ? 'is-open' : ''}" style="--leaf-i: ${gIdx}">
+                  <button type="button" class="quarz-group-pill" data-quarz-group="${grp.id}">
+                    <span class="quarz-group-icon">${grp.icon}</span>
+                    <span class="quarz-group-label">${grp.title}</span>
+                    <span class="quarz-group-count">${grp.items.length}</span>
+                  </button>
+                  <div class="quarz-group-leaves">
+                    <div class="quarz-group-leaves-inner">
+                      ${grp.items.map((item, iIdx) => `
+                        <a href="${item.href}" class="rhizome-leaf-node leaf-quarz" style="--leaf-i: ${gIdx + iIdx}" data-parent="node-brand-quarz">
+                          <span class="leaf-icon icon-quarz">${item.icon}</span>
+                          <div class="leaf-info">
+                            <strong>${item.title}</strong>
+                          </div>
+                          <span class="leaf-arrow">↗</span>
+                        </a>
+                      `).join('')}
+                    </div>
+                  </div>
                 </div>
-                <span class="leaf-arrow">↗</span>
-              </a>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
 
@@ -418,6 +449,7 @@ function attachRhizomeEvents(container, options, onClosePopup) {
 
     if (prefersReducedMotion()) {
       _expandedBranch = null;
+      _expandedQuarzGroup = null;
       _expandedZentryGroup = null;
       renderRhizomeHome(container, options);
       return;
@@ -428,6 +460,7 @@ function attachRhizomeEvents(container, options, onClosePopup) {
     _rhizomeCollapseTimer = window.setTimeout(() => {
       _rhizomeCollapseTimer = null;
       _expandedBranch = null;
+      _expandedQuarzGroup = null;
       _expandedZentryGroup = null;
       renderRhizomeHome(container, options);
     }, 285);
@@ -440,6 +473,7 @@ function attachRhizomeEvents(container, options, onClosePopup) {
         collapseExpandedBranch();
       } else {
         _expandedBranch = 'quarz';
+        _expandedQuarzGroup = null;
         _expandedZentryGroup = null;
         renderRhizomeHome(container, options);
       }
@@ -453,6 +487,7 @@ function attachRhizomeEvents(container, options, onClosePopup) {
         collapseExpandedBranch();
       } else {
         _expandedBranch = 'zentry';
+        _expandedQuarzGroup = null;
         _expandedZentryGroup = null;
         renderRhizomeHome(container, options);
       }
@@ -466,6 +501,7 @@ function attachRhizomeEvents(container, options, onClosePopup) {
         collapseExpandedBranch();
       } else {
         _expandedBranch = 'aliados';
+        _expandedQuarzGroup = null;
         _expandedZentryGroup = null;
         renderRhizomeHome(container, options);
       }
@@ -493,7 +529,7 @@ function attachRhizomeEvents(container, options, onClosePopup) {
     stageEl.addEventListener('click', (e) => {
       if (_expandedBranch === null) return;
       const clickedInteractive = e.target.closest(
-        '.rhizome-brand-node, .rhizome-leaf-node, .zentry-group-pill, .rhizome-popup-close-btn'
+        '.rhizome-brand-node, .rhizome-leaf-node, .quarz-group-pill, .zentry-group-pill, .rhizome-popup-close-btn'
       );
       if (!clickedInteractive) {
         collapseExpandedBranch();
@@ -516,6 +552,24 @@ function attachRhizomeEvents(container, options, onClosePopup) {
       });
     });
   }
+
+  // In-place QUARZ sub-branch toggle (zero DOM wipe, smooth grid-row glide + live SVG sync)
+  container.querySelectorAll('.quarz-group-pill[data-quarz-group]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const grpId = btn.dataset.quarzGroup;
+      _expandedQuarzGroup = _expandedQuarzGroup === grpId ? null : grpId;
+
+      container.querySelectorAll('.quarz-subbranch').forEach((sub) => {
+        const pill = sub.querySelector('.quarz-group-pill[data-quarz-group]');
+        const subId = pill ? pill.dataset.quarzGroup : null;
+        const shouldBeOpen = _expandedQuarzGroup === null || _expandedQuarzGroup === subId;
+        sub.classList.toggle('is-open', shouldBeOpen);
+      });
+
+      trackRhizomeConnections(container, 320);
+    });
+  });
 
   // In-place Zentry sub-branch toggle (zero DOM wipe, smooth grid-row glide + live SVG sync)
   container.querySelectorAll('.zentry-group-pill[data-zentry-group]').forEach(btn => {
@@ -680,7 +734,7 @@ function drawRhizomeConnections(scopeEl, opts = {}) {
   const startPt = bottomCenterOf(sourceEl);
   const targets = stage.querySelectorAll(
     isQuarz
-      ? '#rhizome-children-quarz .rhizome-leaf-node'
+      ? '#rhizome-children-quarz .quarz-group-pill'
       : isAliados
         ? '#rhizome-children-aliados .rhizome-leaf-node'
         : '#rhizome-children-zentry .zentry-group-pill'
@@ -732,6 +786,7 @@ function drawRhizomeConnections(scopeEl, opts = {}) {
 export function resetRhizomeState() {
   clearRhizomeSchedulers();
   _expandedBranch = null;
+  _expandedQuarzGroup = null;
   _expandedZentryGroup = null;
 }
 
@@ -772,6 +827,7 @@ export function closeRhizomePopup() {
     _rhizomePopupCloseTimer = null;
     if (session !== _popupSessionId) return;
     _expandedBranch = null;
+    _expandedQuarzGroup = null;
     _expandedZentryGroup = null;
   }, prefersReducedMotion() ? 0 : 260);
 }
