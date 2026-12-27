@@ -515,7 +515,11 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .sym-mid .k.hub-tr{justify-content:flex-end;align-items:flex-start;padding:10px 14px}
 .sym-mid .k.hub-bl{justify-content:flex-start;align-items:flex-end;padding:10px 14px}
 .sym-mid .k.hub-br{justify-content:flex-end;align-items:flex-end;padding:10px 14px}
-.sym-center-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:84%;max-height:178px;aspect-ratio:1/1;z-index:6;pointer-events:auto;display:flex;align-items:center;justify-content:center}
+.sym-center-hub{position:absolute;top:50%;left:12.5%;transform:translate(-50%,-50%);height:84%;max-height:178px;aspect-ratio:1/1;z-index:6;pointer-events:auto;display:flex;align-items:center;justify-content:center}
+.k.bs-wrap{position:relative}
+.mic-fab{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(184,156,80,.65);background:rgba(255,255,255,.94);color:#8a6d1f;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:5;box-shadow:0 2px 6px rgba(15,23,42,.12)}
+.mic-fab.rec{background:#ef4444;color:#fff;border-color:#dc2626;animation:micPulse 1s infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
 .arrow-wheel{position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0%,#f1f5f9 70%,#e2e8f0 100%);border:2px solid rgba(184,156,80,.72);box-shadow:0 0 0 6px #f4f6f9,inset 0 2px 14px rgba(15,23,42,.06),0 6px 18px rgba(15,23,42,.12);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:8px;gap:5px}
 .aw-btn{border-radius:50%;border:1px solid rgba(184,156,80,.55);background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);color:#8a6d1f;font-size:1.2rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(15,23,42,.12);padding:0;cursor:pointer;touch-action:manipulation}
 .aw-btn.hit,.aw-center.hit{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50;transform:scale(.94);transition:none}
@@ -981,13 +985,48 @@ function flashKey(el){
   el._ft=setTimeout(()=>el.classList.remove('hit'),85);
 }
 
+let micRec=null, micActive=false;
+function toggleVoiceDictation(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR || !window.isSecureContext){
+    send({target:'pc',action:'combo',keys:['Win','H']});
+    showHud('🎤 Dictado Windows (Win+H)');
+    return;
+  }
+  if(micActive && micRec){
+    try{micRec.stop();}catch(_){}
+    micActive=false;
+    document.querySelectorAll('.mic-fab').forEach(m=>m.classList.remove('rec'));
+    showHud('🎤 Dictado detenido');
+    return;
+  }
+  micRec=new SR();
+  micRec.lang='es-PE';
+  micRec.continuous=true;
+  micRec.interimResults=false;
+  micRec.onstart=()=>{micActive=true;document.querySelectorAll('.mic-fab').forEach(m=>m.classList.add('rec'));showHud('🎤 Escuchando...');};
+  micRec.onresult=(ev)=>{
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal){
+        const txt=ev.results[i][0].transcript;
+        if(txt)send({target:mode,action:'text',text:txt+' '});
+      }
+    }
+  };
+  micRec.onerror=()=>{micActive=false;document.querySelectorAll('.mic-fab').forEach(m=>m.classList.remove('rec'));send({target:'pc',action:'combo',keys:['Win','H']});showHud('🎤 Dictado Windows (Win+H)');};
+  micRec.onend=()=>{micActive=false;document.querySelectorAll('.mic-fab').forEach(m=>m.classList.remove('rec'));};
+  try{micRec.start();}catch(_){send({target:'pc',action:'combo',keys:['Win','H']});}
+}
+const MIC_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>';
+
 function drawKbd(){
   const r=sym?R2:R1;
   const el=document.getElementById('rows');
   const shiftOn=modState.Shift>0;
+  const bsBtn=`<button class="k wide bs-wrap" data-s="BS">⌫<span class="mic-fab ${micActive?'rec':''}" data-mic="1" title="Dictado por voz">${MIC_SVG}</span></button>`;
   const rowsHtml=r.map(row=>'<div class="row">'+row.map(k=>{
     if(k==='SH')return `<button class="k wide ${modClass(modState.Shift)}" data-s="SH">${modState.Shift===2?'⇪':'⇧'}</button>`;
-    if(k==='BS')return `<button class="k wide" data-s="BS">⌫</button>`;
+    if(k==='BS')return bsBtn;
     if(k==='SYM')return `<button class="k wide ${sym?'on':''}" data-s="SYM">${sym?'ABC':'123'}</button>`;
     if(k==='SP')return `<button class="k space" data-s="SP">ESPACIO</button>`;
     if(k==='ENT')return `<button class="k enter" data-s="ENT">↵</button>`;
@@ -1005,10 +1044,10 @@ function drawKbd(){
   }).join('')+'</div>').join('');
 
   if(sym){
-    const topRow=['1','2','3','4','5','6','7','8','9','0','BS'].map(k=>k==='BS'?'<button class="k wide" data-s="BS">⌫</button>':`<button class="k" data-c="${k}">${k}</button>`).join('');
+    const topRow=['1','2','3','4','5','6','7','8','9','0','BS'].map(k=>k==='BS'?bsBtn:`<button class="k" data-c="${k}">${k}</button>`).join('');
     const midKeys=[
-      {c:'!'},{c:'@'},{c:'#'},{c:'$',cls:'hub-tl'},{c:'%',cls:'hub-tr'},{c:'&'},{c:'/'},{s:'ENT',lbl:'↵',cls:'enter'},
-      {s:'SH',lbl:modState.Shift===2?'⇪':'⇧',cls:'wide '+modClass(modState.Shift)},{c:'-'},{c:'_'},{c:'+',cls:'hub-bl'},{c:'*',cls:'hub-br'},{c:':'},{c:'?'},{c:'.'}
+      {c:'!',cls:'hub-tl'},{c:'@',cls:'hub-tr'},{c:'#'},{c:'$'},{c:'%'},{c:'&'},{c:'/'},{s:'ENT',lbl:'↵',cls:'enter'},
+      {s:'SH',lbl:modState.Shift===2?'⇪':'⇧',cls:'wide hub-bl '+modClass(modState.Shift)},{c:'-',cls:'hub-br'},{c:'_'},{c:'+'},{c:'*'},{c:':'},{c:'?'},{c:'.'}
     ].map(x=>x.s?`<button class="k ${x.cls||''}" data-s="${x.s}">${x.lbl}</button>`:`<button class="k ${x.cls||''}" data-c="${x.c}">${x.c}</button>`).join('');
     const botRow=[
       `<button class="k win ${modClass(modState.Control)}" data-s="CTRL">${modState.Control===2?'Ctrl🔒':'Ctrl'}</button>`,
@@ -1025,6 +1064,9 @@ function drawKbd(){
     el.innerHTML=rowsHtml;
   }
 
+  el.querySelectorAll('[data-mic]').forEach(m=>{
+    m.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleVoiceDictation();});
+  });
   el.querySelectorAll('.k,.aw-btn,.aw-center').forEach(b=>{
     b.addEventListener('pointerdown',e=>{
       e.preventDefault();

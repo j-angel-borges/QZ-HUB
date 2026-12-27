@@ -285,7 +285,7 @@
 .qz-rem-sym-hub {
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 12.5%;
   transform: translate(-50%, -50%);
   height: 84%;
   max-height: 178px;
@@ -294,6 +294,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.qz-rem-key.bs-wrap {
+  position: relative;
+}
+
+.qz-rem-mic-fab {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(184, 156, 80, 0.65);
+  background: rgba(255, 255, 255, 0.94);
+  color: #8a6d1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
 }
 
 .qz-rem-arrow-wheel {
