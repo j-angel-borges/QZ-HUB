@@ -18810,6 +18810,18 @@ button:active:not(:disabled),
     padding: 16px !important;
   }
 
+  /* Uniform bottom-left button alignment across Banco de Ideas, TypeDown & Construcciones */
+  .workspace.backlog-home-collage .keep-entry-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .workspace.backlog-home-collage .keep-entry-right {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+
   /* Tableros dropdown expands inline inside its own block pushing Banco de Ideas smoothly */
   .workspace.backlog-home-collage #consolidated-boards-dropdown {
     position: static !important;
