@@ -18,6 +18,21 @@ function uid() {
   return 'td_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
 }
 
+const TD_SVG = {
+  pen: `<svg class="td-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  menu: `<svg class="td-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
+  mic: `<svg class="td-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>`,
+  stop: `<svg class="td-svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
+  copy: `<svg class="td-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  download: `<svg class="td-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  close: `<svg class="td-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  back: `<svg class="td-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+  list: `<svg class="td-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>`,
+  check: `<svg class="td-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><polyline points="8 12 11 15 16 9"/></svg>`,
+  quote: `<svg class="td-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4v-8Z"/><path d="M20 8h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4v-8Z"/></svg>`,
+  table: `<svg class="td-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="4" x2="12" y2="20"/></svg>`
+};
+
 function getDefaultDocs() {
   const now = new Date().toISOString();
   return [
@@ -30,7 +45,7 @@ Escribe en **Markdown puro** y alterna al instante entre vista **Normal**, **Div
 
 ## Funciones rápidas
 - [x] Formato Markdown completo (títulos, listas, código, tablas, citas y checklists)
-- [x] Transcripción de voz en vivo (**🎙️ Dictar**) usando Web Speech API sobre HTTPS
+- [x] Transcripción de voz en vivo (**Dictar**) usando Web Speech API sobre HTTPS
 - [ ] Sincronización automática con **Firebase Firestore**
 
 > **Tip:** Usa los botones superiores o \`Ctrl + E\` para cambiar entre escritura normal y vista con formato.
@@ -92,7 +107,7 @@ function escapeHtml(str) {
 // ==============================================================================
 export function renderMarkdownToHTML(md) {
   if (!md || !md.trim()) {
-    return `<div class="td-empty-preview">Empieza a escribir o activa <strong>🎙️ Dictar</strong> para ver tu documento con formato aquí...</div>`;
+    return `<div class="td-empty-preview">Empieza a escribir o activa <strong>Dictar</strong> para ver tu documento con formato aquí...</div>`;
   }
 
   const codeBlocks = [];
@@ -253,7 +268,7 @@ export function renderTypeDownEntryCardHTML() {
   return `
     <div class="keep-entry-card typedown-entry-card" id="typedown-entry-card">
       <div class="keep-entry-left">
-        <div class="keep-entry-icon-box typedown-icon-box">✍️</div>
+        <div class="keep-entry-icon-box typedown-icon-box">${TD_SVG.pen}</div>
         <div class="keep-entry-info">
           <h3 class="keep-entry-title">TypeDown</h3>
         </div>
@@ -288,7 +303,7 @@ export function renderTypeDownStudioHTML() {
           <div class="td-doc-item-title">${escapeHtml(d.title || 'Sin título')}</div>
           <div class="td-doc-item-meta">${words} pal. ${dateLabel ? '· ' + dateLabel : ''}</div>
         </div>
-        ${docs.length > 1 ? `<button type="button" class="td-doc-del-btn" data-del-id="${escapeHtml(d.id)}" title="Eliminar documento">✕</button>` : ''}
+        ${docs.length > 1 ? `<button type="button" class="td-doc-del-btn" data-del-id="${escapeHtml(d.id)}" title="Eliminar documento">${TD_SVG.close}</button>` : ''}
       </div>
     `;
   }).join('');
@@ -308,7 +323,7 @@ export function renderTypeDownStudioHTML() {
           ${docsListHtml}
         </div>
         <div class="td-sidebar-footer">
-          <a href="#backlog" class="td-back-link">← Volver a Backlog</a>
+          <a href="#backlog" class="td-back-link">${TD_SVG.back} Volver a Backlog</a>
         </div>
       </aside>
 
@@ -317,7 +332,7 @@ export function renderTypeDownStudioHTML() {
         <!-- Top Studio Bar -->
         <div class="td-topbar">
           <div class="td-topbar-left">
-            <button type="button" id="td-toggle-sidebar" class="td-icon-btn" title="Mostrar/ocultar documentos">☰</button>
+            <button type="button" id="td-toggle-sidebar" class="td-icon-btn" title="Mostrar/ocultar documentos">${TD_SVG.menu}</button>
             <input type="text" id="td-title-input" class="td-title-input" value="${escapeHtml(activeDoc.title || '')}" placeholder="Título del documento..." />
           </div>
 
@@ -337,12 +352,13 @@ export function renderTypeDownStudioHTML() {
               </select>
               <button type="button" id="td-voice-btn" class="td-voice-btn ${speechSupported ? '' : 'is-unsupported'}" title="${speechSupported ? 'Transcribir voz a texto en tiempo real' : 'Dictado disponible en Chrome, Edge y Safari sobre HTTPS'}">
                 <span class="td-voice-dot"></span>
-                <span id="td-voice-label">🎙️ Dictar</span>
+                <span id="td-voice-icon">${TD_SVG.mic}</span>
+                <span id="td-voice-label">Dictar</span>
               </button>
             </div>
 
-            <button type="button" id="td-copy-btn" class="td-icon-btn" title="Copiar Markdown">📋</button>
-            <button type="button" id="td-export-btn" class="td-icon-btn" title="Descargar archivo .md">⬇️</button>
+            <button type="button" id="td-copy-btn" class="td-icon-btn" title="Copiar Markdown">${TD_SVG.copy}</button>
+            <button type="button" id="td-export-btn" class="td-icon-btn" title="Descargar archivo .md">${TD_SVG.download}</button>
           </div>
         </div>
 
@@ -364,11 +380,11 @@ export function renderTypeDownStudioHTML() {
           <button type="button" class="td-fmt-btn" data-md-action="strike" title="Tachado"><s>S</s></button>
           <button type="button" class="td-fmt-btn" data-md-action="code" title="Código en línea">&lt;/&gt;</button>
           <span class="td-fmt-sep"></span>
-          <button type="button" class="td-fmt-btn" data-md-action="ul" title="Lista">• Lista</button>
-          <button type="button" class="td-fmt-btn" data-md-action="check" title="Checklist">☑ Check</button>
-          <button type="button" class="td-fmt-btn" data-md-action="quote" title="Cita">❝ Cita</button>
+          <button type="button" class="td-fmt-btn" data-md-action="ul" title="Lista">${TD_SVG.list} Lista</button>
+          <button type="button" class="td-fmt-btn" data-md-action="check" title="Checklist">${TD_SVG.check} Check</button>
+          <button type="button" class="td-fmt-btn" data-md-action="quote" title="Cita">${TD_SVG.quote} Cita</button>
           <button type="button" class="td-fmt-btn" data-md-action="codeblock" title="Bloque de código">{ }</button>
-          <button type="button" class="td-fmt-btn" data-md-action="table" title="Insertar tabla">⊞ Tabla</button>
+          <button type="button" class="td-fmt-btn" data-md-action="table" title="Insertar tabla">${TD_SVG.table} Tabla</button>
           <button type="button" class="td-fmt-btn" data-md-action="hr" title="Separador">—</button>
         </div>
 
@@ -379,7 +395,7 @@ export function renderTypeDownStudioHTML() {
               id="td-textarea"
               class="td-textarea"
               spellcheck="true"
-              placeholder="# Empieza a escribir en Markdown o pulsa 🎙️ Dictar..."
+              placeholder="# Empieza a escribir en Markdown o pulsa Dictar..."
             >${escapeHtml(activeDoc.content || '')}</textarea>
           </div>
           <div class="td-pane td-pane-preview">
@@ -434,6 +450,7 @@ export function setupTypeDownStudioEvents(container) {
   const readTimeEl = container.querySelector('#td-read-time');
   const saveStatusEl = container.querySelector('#td-save-status');
   const voiceBtn = container.querySelector('#td-voice-btn');
+  const voiceIcon = container.querySelector('#td-voice-icon');
   const voiceLabel = container.querySelector('#td-voice-label');
   const voiceLiveBar = container.querySelector('#td-voice-live-bar');
   const voiceLiveText = container.querySelector('#td-voice-live-text');
@@ -471,7 +488,7 @@ export function setupTypeDownStudioEvents(container) {
             <div class="td-doc-item-title">${escapeHtml(d.title || 'Sin título')}</div>
             <div class="td-doc-item-meta">${words} pal. ${dateLabel ? '· ' + dateLabel : ''}</div>
           </div>
-          ${docs.length > 1 ? `<button type="button" class="td-doc-del-btn" data-del-id="${escapeHtml(d.id)}" title="Eliminar documento">✕</button>` : ''}
+          ${docs.length > 1 ? `<button type="button" class="td-doc-del-btn" data-del-id="${escapeHtml(d.id)}" title="Eliminar documento">${TD_SVG.close}</button>` : ''}
         </div>
       `;
     }).join('') || `<div class="td-docs-empty">Sin coincidencias</div>`;
@@ -693,7 +710,8 @@ export function setupTypeDownStudioEvents(container) {
 
   const setVoiceUi = (recording, statusMsg = '') => {
     voiceBtn?.classList.toggle('is-recording', recording);
-    if (voiceLabel) voiceLabel.textContent = recording ? '⏹ Detener' : '🎙️ Dictar';
+    if (voiceIcon) voiceIcon.innerHTML = recording ? TD_SVG.stop : TD_SVG.mic;
+    if (voiceLabel) voiceLabel.textContent = recording ? 'Detener' : 'Dictar';
     if (voiceLiveBar) voiceLiveBar.style.display = recording ? 'flex' : 'none';
     if (voiceLiveText && statusMsg) voiceLiveText.textContent = statusMsg;
   };
@@ -760,7 +778,7 @@ export function setupTypeDownStudioEvents(container) {
       }
       if (voiceLiveText) {
         voiceLiveText.textContent = interim.trim()
-          ? `🎙️ ${interim.trim()}`
+          ? interim.trim()
           : 'Escuchando... sigue hablando o pulsa Detener.';
       }
     };
