@@ -5071,6 +5071,7 @@ function renderEspacioPersonal(container) {
       ${!isToday ? '<button class="date-nav-today-btn" id="date-today">Hoy</button>' : ''}
       <button class="date-nav-btn" id="date-next" title="Día siguiente">${qzIcon('chevronRight', 16)}</button>
       <div style="flex: 1;"></div>
+      <button class="btn-history" id="btn-history" title="Ver historial">${qzIcon('history', 16)}</button>
       <button type="button" class="btn-timeblock-view ${isViewMode ? 'active' : ''}" id="btn-toggle-view" title="Alternar entre Vista Detallada y Vista Bloques Cuadrantes">
         ${qzIcon('eye', 15)} VIEW
       </button>
@@ -5078,7 +5079,6 @@ function renderEspacioPersonal(container) {
         ${state.calendarConnected ? `${qzIcon('checkCircle', 15)} Calendar Conectado` : `${qzIcon('calendar', 15)} Conectar Calendar`}
       </button>
       <button class="btn-backup" id="btn-backup" title="Guardar copia de seguridad del día">${qzIcon('download', 16)}</button>
-      <button class="btn-history" id="btn-history" title="Ver historial">${qzIcon('history', 16)}</button>
     </div>
 
     <div class="espacio-personal-layout">
