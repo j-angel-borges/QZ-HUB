@@ -191,13 +191,23 @@ if IS_WINDOWS:
             return MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP
         return MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP
 
-    def pc_click(button: str = "left", double: bool = False):
+    def pc_click(button: str = "left", double: bool = False, mods: list | None = None):
         down, up = _mouse_flags(button)
-        seq = []
+        mod_vks = [_resolve_vk(m) for m in (mods or [])]
+        mod_vks = [vk for vk in mod_vks if vk]
+        for vk in mod_vks:
+            _send_inputs([_kb_input(vk, False)])
+        if mod_vks:
+            time.sleep(0.02)
         for _ in range(2 if double else 1):
-            seq.append(INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, down, 0, 0))))
-            seq.append(INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, up, 0, 0))))
-        _send_inputs(seq)
+            _send_inputs([INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, down, 0, 0)))])
+            if mod_vks:
+                time.sleep(0.015)
+            _send_inputs([INPUT(type=INPUT_MOUSE, union=INPUT_UNION(mi=MOUSEINPUT(0, 0, 0, up, 0, 0)))])
+        if mod_vks:
+            time.sleep(0.015)
+            for vk in reversed(mod_vks):
+                _send_inputs([_kb_input(vk, True)])
 
     def pc_mouse_down(button: str = "left"):
         down, _ = _mouse_flags(button)
@@ -378,7 +388,7 @@ def dispatch_command(msg: dict):
         if action == "move":
             pc_move(msg.get("dx", 0), msg.get("dy", 0))
         elif action == "click":
-            pc_click(msg.get("button", "left"), msg.get("double", False))
+            pc_click(msg.get("button", "left"), msg.get("double", False), msg.get("mods"))
         elif action == "down":
             pc_mouse_down(msg.get("button", "left"))
         elif action == "up":
@@ -1367,8 +1377,28 @@ function setDragLock(on){
 if(dragBtn){
   dragBtn.addEventListener('pointerdown',e=>{e.preventDefault();setDragLock(!dragLocked);});
 }
-document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();flashKey(e.currentTarget);if(dragLocked)setDragLock(false);else send({target:'pc',action:'down',button:'left'});});
-document.getElementById('lc').addEventListener('pointerup',e=>{e.preventDefault();if(!dragLocked)send({target:'pc',action:'up',button:'left'});});
+function sendLeftClickWithMods(){
+  const mods=activeMods(true);
+  if(mods.length){
+    send({target:'pc',action:'click',button:'left',mods});
+    showHud('⌨ '+mods.map(x=>x==='Control'?'Ctrl':x).join(' + ')+' + Clic');
+    consumeOneShotMods();
+    return true;
+  }
+  return false;
+}
+document.getElementById('lc').addEventListener('pointerdown',e=>{
+  e.preventDefault();flashKey(e.currentTarget);
+  if(dragLocked){setDragLock(false);return;}
+  if(sendLeftClickWithMods()){e.currentTarget._modClicked=true;return;}
+  e.currentTarget._modClicked=false;
+  send({target:'pc',action:'down',button:'left'});
+});
+document.getElementById('lc').addEventListener('pointerup',e=>{
+  e.preventDefault();
+  if(e.currentTarget._modClicked){e.currentTarget._modClicked=false;return;}
+  if(!dragLocked)send({target:'pc',action:'up',button:'left'});
+});
 document.getElementById('rc').addEventListener('pointerdown',e=>{e.preventDefault();flashKey(e.currentTarget);send({target:'pc',action:'click',button:'right'});});
 
 // Full Windows Precision Multitouch Gesture Engine (1, 2, 3, 4 fingers + pinch + tap-and-drag)
@@ -1482,7 +1512,7 @@ pad.addEventListener('touchend',e=>{
       if(maxT===1){
         const now=Date.now();
         if(dragLocked){setDragLock(false);}
-        else{
+        else if(!sendLeftClickWithMods()){
           send({target:'pc',action:'click',button:'left'});
           lastTap=now;
         }
