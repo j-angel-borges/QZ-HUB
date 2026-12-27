@@ -21288,15 +21288,16 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
   animation: rhizomeHeaderRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
-/* QUARZ expanded: clean centered symmetric sub-branches (Gestión | Herramientas) mirroring Zentry */
+/* QUARZ expanded: clean horizontal 2-column symmetric sub-branches (Gestión | Herramientas) mirroring Zentry */
 .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-children.is-open {
   display: flex !important;
+  flex-direction: row !important;
   flex-wrap: wrap !important;
   justify-content: center !important;
-  align-items: stretch !important;
-  gap: 16px !important;
+  align-items: flex-start !important;
+  gap: 20px !important;
   width: 100% !important;
-  max-width: 1020px !important;
+  max-width: 780px !important;
   max-height: none !important;
   overflow: visible !important;
   margin: 0 auto !important;
@@ -21305,9 +21306,9 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
 }
 
 .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .quarz-subbranch {
-  flex: 0 1 calc((100% - 32px) / 3) !important;
+  flex: 0 1 calc((100% - 20px) / 2) !important;
   min-width: 0 !important;
-  max-width: 100% !important;
+  max-width: 360px !important;
   height: auto !important;
   display: flex !important;
   flex-direction: column !important;
