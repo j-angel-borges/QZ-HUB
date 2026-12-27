@@ -58,8 +58,8 @@ function renderKeyboardRowsHTML() {
     const topRow = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'BACKSPACE']
       .map((k) => k === 'BACKSPACE' ? '<button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button>' : `<button type="button" class="qz-rem-key" data-kbd-char="${k}">${k}</button>`).join('');
     const midKeys = [
-      { c: '!' }, { c: '@' }, { c: '#' }, { c: '$', cls: 'hub-tl' }, { c: '%', cls: 'hub-tr' }, { c: '&' }, { c: '/' }, { s: 'ENTER', lbl: '↵', cls: 'enter' },
-      { s: 'SHIFT', lbl: '⇧', cls: `wide ${_shift ? 'active-mod' : ''}` }, { c: '-' }, { c: '_' }, { c: '+', cls: 'hub-bl' }, { c: '*', cls: 'hub-br' }, { c: ':' }, { c: '?' }, { c: '.' }
+      { c: '!', cls: 'hub-tl' }, { c: '@', cls: 'hub-tr' }, { c: '#' }, { c: '$' }, { c: '%' }, { c: '&' }, { c: '/' }, { s: 'ENTER', lbl: '↵', cls: 'enter' },
+      { s: 'SHIFT', lbl: '⇧', cls: `wide hub-bl ${_shift ? 'active-mod' : ''}` }, { c: '-', cls: 'hub-br' }, { c: '_' }, { c: '+' }, { c: '*' }, { c: ':' }, { c: '?' }, { c: '.' }
     ].map((x) => x.s ? `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-special="${x.s}">${x.lbl}</button>` : `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-char="${x.c}">${x.c}</button>`).join('');
     const botRow = [
       '<button type="button" class="qz-rem-key win-key" data-kbd-special="CTRL">Ctrl</button>',
