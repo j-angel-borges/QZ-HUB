@@ -738,23 +738,32 @@
 
 .qz-rem-click-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr 0.55fr 1fr;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .qz-rem-click-btn {
-  padding: 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 6px;
   border-radius: 12px;
   border: 1px solid rgba(184, 156, 80, 0.45);
   background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
   color: #0f172a;
   font-family: 'Space Mono', monospace;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
   box-shadow: 0 2px 0 rgba(15, 23, 42, 0.12);
+}
+
+.qz-rem-click-btn.drag-svg {
+  color: #8a6d1f;
+  background: linear-gradient(180deg, #fdfaf0 0%, #f5ebd0 100%);
+  border-color: rgba(184, 156, 80, 0.55);
 }
 
 .qz-rem-click-btn:active {

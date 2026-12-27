@@ -574,8 +574,10 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .hud{position:absolute;top:10px;left:50%;transform:translateX(-50%) scale(.92);padding:5px 12px;border-radius:999px;background:rgba(15,23,42,.88);color:#f8fafc;border:1px solid rgba(212,175,55,.65);font-family:monospace;font-size:.72rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;white-space:nowrap;z-index:5}
 .hud.show{opacity:1;transform:translateX(-50%) scale(1)}
 .finger{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.42) 0%,rgba(184,156,80,.08) 70%);border:1.5px solid rgba(184,156,80,.75);pointer-events:none;z-index:4}
-.clicks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cbtn{padding:12px 6px;border-radius:12px;border:1px solid rgba(184,156,80,.45);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12)}
+.clicks{display:grid;grid-template-columns:1fr .55fr 1fr;gap:6px}
+.cbtn{display:flex;align-items:center;justify-content:center;padding:12px 6px;border-radius:12px;border:1px solid rgba(184,156,80,.45);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-family:monospace;font-size:.72rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.12)}
+.cbtn.drag-svg{color:#8a6d1f;background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);border-color:rgba(184,156,80,.55)}
+.cbtn.on{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
 .cbtn.on,.cbtn:active{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff}
 .tv{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.88);border:1.5px solid rgba(184,156,80,.45);border-radius:18px;padding:12px}
 .dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:8px}
@@ -672,6 +674,7 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
           </div>
           <div class="clicks">
             <button class="cbtn" id="lc">CLIC IZQ</button>
+            <button class="cbtn drag-svg" id="drag-lock" title="Arrastrar (Drag)" aria-label="Arrastrar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V7a2 2 0 0 0-4 0v4"/><path d="M14 10V6a2 2 0 0 0-4 0v5"/><path d="M10 10.5V7a2 2 0 0 0-4 0v7"/><path d="M18 11a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-1a2 2 0 0 1 2-2h2"/></svg></button>
             <button class="cbtn" id="rc">CLIC DER</button>
           </div>
         </div>
@@ -707,10 +710,6 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
       <span>Velocidad scroll: <b id="scv">4x</b></span>
       <input id="s-scroll" type="range" min="1" max="10" step="1" value="4">
     </div>
-    <label class="srow">
-      <span>Scroll natural (invertido)</span>
-      <input id="s-nat" type="checkbox">
-    </label>
     <div class="glist">
       <b>1 dedo:</b> Mover, Tap (clic izq), Doble tap, Doble tap + arrastrar.<br>
       <b>2 dedos:</b> Scroll vertical/horizontal, Pellizcar (Zoom), Tap (clic der).<br>
@@ -732,7 +731,7 @@ const modLastTap={Control:0, Alt:0, Win:0, Shift:0};
 let dragLocked=false;
 let sens=parseFloat(localStorage.getItem('qz_sens')||'1.9');
 let scrollSpd=parseInt(localStorage.getItem('qz_scroll')||'4',10);
-let naturalScroll=localStorage.getItem('qz_nat')==='1';
+const naturalScroll=true;
 
 const R1=[['ESC_Q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['CTRL','WIN','ALT','SP','F2','F4','F5','F11','F12']];
 const R2=[['1','2','3','4','5','6','7','8','9','0','BS'],['!','@','#','$','%','&','/','(',')','=','ENT'],['SH','-','_','+','*',':',';','?','¿',',','.'],['CTRL','WIN','ALT','SP','SYM']];
@@ -889,10 +888,8 @@ resH.addEventListener('pointercancel',stopH);
 // Config modal
 document.getElementById('s-sens').value=sens; document.getElementById('sv').textContent=sens+'x';
 document.getElementById('s-scroll').value=scrollSpd; document.getElementById('scv').textContent=scrollSpd+'x';
-document.getElementById('s-nat').checked=naturalScroll;
 document.getElementById('s-sens').oninput=(e)=>{sens=parseFloat(e.target.value);localStorage.setItem('qz_sens',sens);document.getElementById('sv').textContent=sens+'x';};
 document.getElementById('s-scroll').oninput=(e)=>{scrollSpd=parseInt(e.target.value,10);localStorage.setItem('qz_scroll',scrollSpd);document.getElementById('scv').textContent=scrollSpd+'x';};
-document.getElementById('s-nat').onchange=(e)=>{naturalScroll=e.target.checked;localStorage.setItem('qz_nat',naturalScroll?'1':'0');};
 document.getElementById('cfg-btn').onclick=()=>document.getElementById('cfg-modal').classList.add('open');
 document.getElementById('cfg-close').onclick=()=>document.getElementById('cfg-modal').classList.remove('open');
 
@@ -1357,10 +1354,21 @@ if(scrCloseBtn){
 }
 window.addEventListener('pagehide',()=>setScreenPreview(false));
 
-// Click buttons
+// Click & Drag Lock buttons
 const pad=document.getElementById('pad');
-document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();flashKey(e.currentTarget);send({target:'pc',action:'down',button:'left'});});
-document.getElementById('lc').addEventListener('pointerup',e=>{e.preventDefault();send({target:'pc',action:'up',button:'left'});});
+const dragBtn=document.getElementById('drag-lock');
+function setDragLock(on){
+  dragLocked=on;
+  if(dragBtn)dragBtn.classList.toggle('on',on);
+  pad.classList.toggle('dragging',on);
+  send({target:'pc',action:on?'down':'up',button:'left'});
+  showHud(on?'Arrastrando...':'Soltado');
+}
+if(dragBtn){
+  dragBtn.addEventListener('pointerdown',e=>{e.preventDefault();setDragLock(!dragLocked);});
+}
+document.getElementById('lc').addEventListener('pointerdown',e=>{e.preventDefault();flashKey(e.currentTarget);if(dragLocked)setDragLock(false);else send({target:'pc',action:'down',button:'left'});});
+document.getElementById('lc').addEventListener('pointerup',e=>{e.preventDefault();if(!dragLocked)send({target:'pc',action:'up',button:'left'});});
 document.getElementById('rc').addEventListener('pointerdown',e=>{e.preventDefault();flashKey(e.currentTarget);send({target:'pc',action:'click',button:'right'});});
 
 // Full Windows Precision Multitouch Gesture Engine (1, 2, 3, 4 fingers + pinch + tap-and-drag)

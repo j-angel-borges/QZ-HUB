@@ -202,6 +202,7 @@ export function renderQuarzRemote() {
             </div>
             <div class="qz-rem-click-row">
               <button type="button" id="qz-rem-left-click" class="qz-rem-click-btn">CLIC IZQ</button>
+              <button type="button" id="qz-rem-drag-lock" class="qz-rem-click-btn drag-svg" title="Arrastrar (Drag)" aria-label="Arrastrar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V7a2 2 0 0 0-4 0v4"/><path d="M14 10V6a2 2 0 0 0-4 0v5"/><path d="M10 10.5V7a2 2 0 0 0-4 0v7"/><path d="M18 11a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-1a2 2 0 0 1 2-2h2"/></svg></button>
               <button type="button" id="qz-rem-right-click" class="qz-rem-click-btn">CLIC DER</button>
             </div>
           </div>
