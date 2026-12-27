@@ -53,16 +53,13 @@ function toggleFullscreen() {
   }
 }
 
-const MIC_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>';
-
 function renderKeyboardRowsHTML() {
-  const bsBtn = `<button type="button" class="qz-rem-key wide bs-wrap" data-kbd-special="BACKSPACE">⌫<span class="qz-rem-mic-fab" title="Dictado por voz">${MIC_SVG}</span></button>`;
   if (_symbols) {
     const topRow = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'BACKSPACE']
-      .map((k) => k === 'BACKSPACE' ? bsBtn : `<button type="button" class="qz-rem-key" data-kbd-char="${k}">${k}</button>`).join('');
+      .map((k) => k === 'BACKSPACE' ? '<button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button>' : `<button type="button" class="qz-rem-key" data-kbd-char="${k}">${k}</button>`).join('');
     const midKeys = [
-      { c: '!', cls: 'hub-tl' }, { c: '@', cls: 'hub-tr' }, { c: '#' }, { c: '$' }, { c: '%' }, { c: '&' }, { c: '/' }, { s: 'ENTER', lbl: '↵', cls: 'enter' },
-      { s: 'SHIFT', lbl: '⇧', cls: `wide hub-bl ${_shift ? 'active-mod' : ''}` }, { c: '-', cls: 'hub-br' }, { c: '_' }, { c: '+' }, { c: '*' }, { c: ':' }, { c: '?' }, { c: '.' }
+      { c: '!' }, { c: '@' }, { c: '#' }, { c: '$', cls: 'hub-tl' }, { c: '%', cls: 'hub-tr' }, { c: '&' }, { c: '/' }, { s: 'ENTER', lbl: '↵', cls: 'enter' },
+      { s: 'SHIFT', lbl: '⇧', cls: `wide ${_shift ? 'active-mod' : ''}` }, { c: '-' }, { c: '_' }, { c: '+', cls: 'hub-bl' }, { c: '*', cls: 'hub-br' }, { c: ':' }, { c: '?' }, { c: '.' }
     ].map((x) => x.s ? `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-special="${x.s}">${x.lbl}</button>` : `<button type="button" class="qz-rem-key ${x.cls || ''}" data-kbd-char="${x.c}">${x.c}</button>`).join('');
     const botRow = [
       '<button type="button" class="qz-rem-key win-key" data-kbd-special="CTRL">Ctrl</button>',
@@ -79,7 +76,7 @@ function renderKeyboardRowsHTML() {
   return ROWS_ALPHA.map((row) => {
     const keysHtml = row.map((k) => {
       if (k === 'SHIFT') return `<button type="button" class="qz-rem-key wide ${_shift ? 'active-mod' : ''}" data-kbd-special="SHIFT">⇧</button>`;
-      if (k === 'BACKSPACE') return bsBtn;
+      if (k === 'BACKSPACE') return '<div class="qz-rem-bs-wrap"><button type="button" class="qz-rem-key wide" data-kbd-special="BACKSPACE">⌫</button><button type="button" class="qz-rem-mic-corner" title="Dictar por voz"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg></button></div>';
       if (k === 'SYM') return `<button type="button" class="qz-rem-key wide" data-kbd-special="SYM">123</button>`;
       if (k === 'SPACE') return `<button type="button" class="qz-rem-key space" data-kbd-special="SPACE">ESPACIO</button>`;
       if (k === 'ENTER') return `<button type="button" class="qz-rem-key enter" data-kbd-special="ENTER">↵</button>`;
