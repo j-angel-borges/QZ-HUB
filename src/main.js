@@ -2744,7 +2744,9 @@ const renderers = {
       return;
     }
 
-    document.getElementById('properties-block').style.display = 'flex';
+    document.getElementById('properties-block').style.display = 'none';
+    const backlogBanner = document.getElementById('page-banner');
+    if (backlogBanner) backlogBanner.style.display = 'block';
     container.innerHTML = `
       <div class="backlog-layout-grid">
         <!-- Left panel: 3 M.I.T. + Objetivos de la Semana (Stacked) -->
