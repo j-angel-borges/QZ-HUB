@@ -3,7 +3,7 @@
 // Dual-Brand Identity: QUARZ Architectural vs Zentry Liquid Glass
 // ==============================================================================
 
-let _expandedBranch = null; // null | 'quarz' | 'zentry'
+let _expandedBranch = null; // null | 'quarz' | 'zentry' | 'aliados'
 let _expandedZentryGroup = null; // null | 'recursos' | 'gestion' | 'mesa'
 let _rhizomeResizeObserver = null;
 let _rhizomeIntroPlayed = false;
@@ -146,6 +146,30 @@ const RHIZOME_DATA = {
         ]
       }
     ]
+  },
+  aliados: {
+    id: 'aliados',
+    title: 'Empresas Aliadas',
+    items: [
+      {
+        id: 'vitality-core',
+        href: '#vitality-core',
+        logo: '/assets/aliados/vitality_core_logo.png',
+        logoAlt: 'Vitality Core',
+        brandClass: 'aliado-vitality',
+        title: 'Vitality Core',
+        desc: 'ERP & Gestión Comercial Vitality'
+      },
+      {
+        id: 'papi-ranking',
+        href: '#papi-ranking',
+        logo: '/assets/aliados/papi_ranking_logo.png',
+        logoAlt: 'Papi Ranking',
+        brandClass: 'aliado-papi',
+        title: 'Papi Ranking',
+        desc: 'Plataforma Oficial papi-ranking.web.app'
+      }
+    ]
   }
 };
 
@@ -159,6 +183,7 @@ export function renderRhizomeHome(container, options = {}) {
   const isFocused = _expandedBranch !== null;
   const isQuarzOpen = _expandedBranch === 'quarz';
   const isZentryOpen = _expandedBranch === 'zentry';
+  const isAliadosOpen = _expandedBranch === 'aliados';
   const reducedMotion = prefersReducedMotion();
   const shouldPlayIntro = !isPopup && !isFocused && !_rhizomeIntroPlayed && !reducedMotion;
   if (shouldPlayIntro) {
@@ -166,7 +191,7 @@ export function renderRhizomeHome(container, options = {}) {
   }
 
   container.innerHTML = `
-    <section class="rhizome-stage ${isPopup ? 'is-popup-mode' : ''} ${shouldPlayIntro ? 'is-intro-boot' : ''} ${isFocused ? 'has-focus' : ''} ${isQuarzOpen ? 'focus-quarz' : ''} ${isZentryOpen ? 'focus-zentry' : ''}" id="rhizome-stage">
+    <section class="rhizome-stage ${isPopup ? 'is-popup-mode' : ''} ${shouldPlayIntro ? 'is-intro-boot' : ''} ${isFocused ? 'has-focus' : ''} ${isQuarzOpen ? 'focus-quarz' : ''} ${isZentryOpen ? 'focus-zentry' : ''} ${isAliadosOpen ? 'focus-aliados' : ''}" id="rhizome-stage">
       <!-- Ambient Dual-Brand Background Aura -->
       <div class="rhizome-ambient-bg" aria-hidden="true">
         <div class="rhizome-aura-quarz"></div>
@@ -194,6 +219,11 @@ export function renderRhizomeHome(container, options = {}) {
             <stop offset="55%" stop-color="#7A59BF" stop-opacity="0.8" />
             <stop offset="100%" stop-color="#00F2FE" stop-opacity="0.9" />
           </linearGradient>
+          <linearGradient id="aliadosVeinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1c5286" stop-opacity="0.9" />
+            <stop offset="55%" stop-color="#0f766e" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#15803d" stop-opacity="0.92" />
+          </linearGradient>
           <filter id="rhizomeGlow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="3" result="blur" />
             <feMerge>
@@ -209,7 +239,7 @@ export function renderRhizomeHome(container, options = {}) {
       <div class="rhizome-canvas" id="rhizome-canvas">
 
         <!-- LEFT CONSTELLATION: QUARZ (Architectural / Editorial Gold) -->
-        <div class="rhizome-branch rhizome-branch-quarz ${isQuarzOpen ? 'is-expanded' : ''} ${isZentryOpen ? 'is-dimmed' : ''}" id="rhizome-branch-quarz">
+        <div class="rhizome-branch rhizome-branch-quarz ${isQuarzOpen ? 'is-expanded' : ''} ${(isFocused && !isQuarzOpen) ? 'is-dimmed' : ''}" id="rhizome-branch-quarz">
           <button type="button" class="rhizome-brand-node node-quarz ${isQuarzOpen ? 'is-active' : ''}" id="node-brand-quarz" aria-expanded="${isQuarzOpen}">
             <svg class="brand-card-trace-svg trace-quarz" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <rect x="1.5" y="1.5" width="97" height="97" rx="14" ry="14" pathLength="1" class="brand-card-trace-rect" />
@@ -250,7 +280,7 @@ export function renderRhizomeHome(container, options = {}) {
         </div>
 
         <!-- RIGHT CONSTELLATION: ZENTRY (Organic Liquid Glass) -->
-        <div class="rhizome-branch rhizome-branch-zentry ${isZentryOpen ? 'is-expanded' : ''} ${isQuarzOpen ? 'is-dimmed' : ''}" id="rhizome-branch-zentry">
+        <div class="rhizome-branch rhizome-branch-zentry ${isZentryOpen ? 'is-expanded' : ''} ${(isFocused && !isZentryOpen) ? 'is-dimmed' : ''}" id="rhizome-branch-zentry">
           <button type="button" class="rhizome-brand-node node-zentry ${isZentryOpen ? 'is-active' : ''}" id="node-brand-zentry" aria-expanded="${isZentryOpen}">
             <svg class="brand-card-trace-svg trace-zentry" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <rect x="1.5" y="1.5" width="97" height="97" rx="14" ry="14" pathLength="1" class="brand-card-trace-rect" />
@@ -303,6 +333,40 @@ export function renderRhizomeHome(container, options = {}) {
           </div>
         </div>
 
+        <!-- BOTTOM-CENTER CONSTELLATION: EMPRESAS ALIADAS (Vitality Core & Papi Ranking) -->
+        <div class="rhizome-branch rhizome-branch-aliados ${isAliadosOpen ? 'is-expanded' : ''} ${(isFocused && !isAliadosOpen) ? 'is-dimmed' : ''}" id="rhizome-branch-aliados">
+          <button type="button" class="rhizome-brand-node node-aliados ${isAliadosOpen ? 'is-active' : ''}" id="node-brand-aliados" aria-expanded="${isAliadosOpen}">
+            <svg class="brand-card-trace-svg trace-aliados" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="97" height="97" rx="14" ry="14" pathLength="1" class="brand-card-trace-rect" />
+            </svg>
+            <div class="node-aliados-glow" aria-hidden="true"></div>
+            <div class="brand-node-minimal-row">
+              <div class="brand-logo-frame frame-aliados" aria-hidden="true">
+                <img src="/assets/aliados/vitality_core_logo.png" alt="Vitality Core" class="aliados-mini-emblem emblem-vitality" />
+                <img src="/assets/aliados/papi_ranking_logo.png" alt="Papi Ranking" class="aliados-mini-emblem emblem-papi" />
+              </div>
+              <h2 class="brand-node-title title-aliados">${RHIZOME_DATA.aliados.title}</h2>
+              <span class="node-chevron chevron-aliados">${isAliadosOpen ? '✕' : '↓'}</span>
+            </div>
+          </button>
+
+          <!-- EMPRESAS ALIADAS Child Nodes -->
+          <div class="rhizome-children children-aliados ${isAliadosOpen ? 'is-open' : ''}" id="rhizome-children-aliados">
+            ${RHIZOME_DATA.aliados.items.map((item, idx) => `
+              <a href="${item.href}" class="rhizome-leaf-node leaf-aliados ${item.brandClass}" style="--leaf-i: ${idx}" data-parent="node-brand-aliados">
+                <span class="leaf-icon icon-aliados icon-${item.id}">
+                  <img src="${item.logo}" alt="${item.logoAlt}" class="aliado-leaf-logo" />
+                </span>
+                <div class="leaf-info">
+                  <strong>${item.title}</strong>
+                  <small>${item.desc}</small>
+                </div>
+                <span class="leaf-arrow">↗</span>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+
       </div>
 
       <!-- Terminal Endpoint Dots Overlay (marks exact line termination on expanded cards) -->
@@ -341,6 +405,7 @@ export function renderRhizomeHome(container, options = {}) {
 function attachRhizomeEvents(container, options, onClosePopup) {
   const quarzBtn = container.querySelector('#node-brand-quarz');
   const zentryBtn = container.querySelector('#node-brand-zentry');
+  const aliadosBtn = container.querySelector('#node-brand-aliados');
   const rootBtn = container.querySelector('#node-root-qzhub');
   const backdrop = container.querySelector('#rhizome-focus-backdrop');
   const closePopupBtn = container.querySelector('#rhizome-popup-close-btn');
@@ -387,6 +452,19 @@ function attachRhizomeEvents(container, options, onClosePopup) {
         collapseExpandedBranch();
       } else {
         _expandedBranch = 'zentry';
+        _expandedZentryGroup = null;
+        renderRhizomeHome(container, options);
+      }
+    });
+  }
+
+  if (aliadosBtn) {
+    aliadosBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (_expandedBranch === 'aliados') {
+        collapseExpandedBranch();
+      } else {
+        _expandedBranch = 'aliados';
         _expandedZentryGroup = null;
         renderRhizomeHome(container, options);
       }
@@ -500,6 +578,7 @@ function drawRhizomeConnections(scopeEl, opts = {}) {
   const rootEl = root.querySelector('#node-root-qzhub');
   const quarzEl = root.querySelector('#node-brand-quarz');
   const zentryEl = root.querySelector('#node-brand-zentry');
+  const aliadosEl = root.querySelector('#node-brand-aliados');
 
   if (!stage || !svg || !group || !rootEl || !quarzEl || !zentryEl) return;
 
@@ -558,6 +637,15 @@ function drawRhizomeConnections(scopeEl, opts = {}) {
     const dQuarz = makeCurve(rootPt, quarzPt);
     const dZentry = makeCurve(rootPt, zentryPt);
 
+    let dAliados = '';
+    if (aliadosEl) {
+      const aliadosStart = bottomCenterOf(rootEl);
+      const aliadosEnd = topCenterOf(aliadosEl);
+      const dy = Math.max(20, (aliadosEnd.y - aliadosStart.y) * 0.52);
+      const dx = (aliadosEnd.x - aliadosStart.x) * 0.15;
+      dAliados = `M ${aliadosStart.x} ${aliadosStart.y} C ${aliadosStart.x + dx} ${aliadosStart.y + dy}, ${aliadosEnd.x - dx} ${aliadosEnd.y - dy}, ${aliadosEnd.x} ${aliadosEnd.y}`;
+    }
+
     if (mustRebuild) {
       group.dataset.rhizomeMode = modeKey;
       group.innerHTML = `
@@ -565,6 +653,10 @@ function drawRhizomeConnections(scopeEl, opts = {}) {
         <path data-vein="quarz-pulse" d="${dQuarz}" class="rhizome-vein-pulse pulse-quarz is-intro-pulse" />
         <path data-vein="zentry" d="${dZentry}" pathLength="1" class="rhizome-vein vein-zentry is-intro-vein" />
         <path data-vein="zentry-pulse" d="${dZentry}" class="rhizome-vein-pulse pulse-zentry is-intro-pulse" />
+        ${dAliados ? `
+          <path data-vein="aliados" d="${dAliados}" pathLength="1" class="rhizome-vein vein-aliados is-intro-vein" />
+          <path data-vein="aliados-pulse" d="${dAliados}" class="rhizome-vein-pulse pulse-aliados is-intro-pulse" />
+        ` : ''}
       `;
       if (dotsGroup) dotsGroup.innerHTML = '';
     } else {
@@ -572,21 +664,30 @@ function drawRhizomeConnections(scopeEl, opts = {}) {
       group.querySelector('[data-vein="quarz-pulse"]')?.setAttribute('d', dQuarz);
       group.querySelector('[data-vein="zentry"]')?.setAttribute('d', dZentry);
       group.querySelector('[data-vein="zentry-pulse"]')?.setAttribute('d', dZentry);
+      if (dAliados) {
+        group.querySelector('[data-vein="aliados"]')?.setAttribute('d', dAliados);
+        group.querySelector('[data-vein="aliados-pulse"]')?.setAttribute('d', dAliados);
+      }
     }
     return;
   }
 
   const isQuarz = _expandedBranch === 'quarz';
-  const startPt = bottomCenterOf(isQuarz ? quarzEl : zentryEl);
+  const isAliados = _expandedBranch === 'aliados';
+  const sourceEl = isQuarz ? quarzEl : (isAliados ? aliadosEl : zentryEl);
+  if (!sourceEl) return;
+  const startPt = bottomCenterOf(sourceEl);
   const targets = stage.querySelectorAll(
     isQuarz
       ? '#rhizome-children-quarz .rhizome-leaf-node'
-      : '#rhizome-children-zentry .zentry-group-pill'
+      : isAliados
+        ? '#rhizome-children-aliados .rhizome-leaf-node'
+        : '#rhizome-children-zentry .zentry-group-pill'
   );
 
-  const veinClass = isQuarz ? 'vein-quarz-sub' : 'vein-zentry-sub';
-  const haloClass = isQuarz ? 'halo-quarz' : 'halo-zentry';
-  const dotClass = isQuarz ? 'dot-quarz' : 'dot-zentry';
+  const veinClass = isQuarz ? 'vein-quarz-sub' : (isAliados ? 'vein-aliados-sub' : 'vein-zentry-sub');
+  const haloClass = isQuarz ? 'halo-quarz' : (isAliados ? 'halo-aliados' : 'halo-zentry');
+  const dotClass = isQuarz ? 'dot-quarz' : (isAliados ? 'dot-aliados' : 'dot-zentry');
 
   const existingPaths = group.querySelectorAll('path[data-vein-idx]');
   if (mustRebuild || existingPaths.length !== targets.length) {

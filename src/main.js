@@ -2396,6 +2396,132 @@ function openHabitTrackerConfigModal(onSaveCallback) {
   }
 }
 
+let _activeEmbeddedCleanup = null;
+
+function renderEmbeddedAppView({
+  title,
+  iframeTitle,
+  src,
+  pageIconHtml,
+  toolbarIconHtml,
+  themeClass = '',
+  activeHashes = []
+}) {
+  if (typeof _activeEmbeddedCleanup === 'function') {
+    _activeEmbeddedCleanup();
+    _activeEmbeddedCleanup = null;
+  }
+
+  const workspace = document.querySelector('.workspace');
+  if (workspace) {
+    workspace.classList.add('minimal-view');
+    workspace.classList.add('full-width-view');
+  }
+
+  const pageTitleEl = document.getElementById('page-title');
+  const pageIconEl = document.getElementById('page-icon');
+  const propertiesEl = document.getElementById('properties-block');
+  if (pageTitleEl) pageTitleEl.textContent = title;
+  if (pageIconEl) pageIconEl.innerHTML = pageIconHtml;
+  if (propertiesEl) propertiesEl.style.display = 'none';
+
+  const container = document.getElementById('workspace-content');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="gestion-comercial-container erp-matrix-container ${themeClass}">
+      <div class="crm-embedded-section erp-embedded-section ${themeClass}" id="erp-embedded-section">
+        <div class="erp-toolbar">
+          <div class="erp-toolbar-brand">
+            <div class="erp-toolbar-icon">${toolbarIconHtml}</div>
+            <div class="erp-toolbar-title">
+              <span class="erp-toolbar-title-text">${title}</span>
+              <span class="erp-live-pill">
+                <span class="erp-live-dot"></span> En vivo
+              </span>
+            </div>
+          </div>
+
+          <div class="erp-toolbar-actions">
+            <button id="reload-crm-btn" type="button" class="erp-action-btn erp-btn-reload" title="Recargar ${title}">
+              <span>🔄</span>
+              <span class="erp-btn-label">Recargar</span>
+            </button>
+            <button id="expand-erp-btn" type="button" class="erp-action-btn erp-btn-expand" aria-expanded="false" title="Expandir dentro de QZ-Hub">
+              <span id="expand-erp-icon">⤢</span>
+              <span id="expand-erp-label">Expandir</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="crm-iframe-wrapper erp-iframe-wrapper">
+          <iframe
+            id="crm-embedded-iframe"
+            src="${src}"
+            title="${iframeTitle || title}"
+            allow="clipboard-read; clipboard-write; camera; microphone; geolocation;"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const erpSection = document.getElementById('erp-embedded-section');
+  const reloadBtn = document.getElementById('reload-crm-btn');
+  const expandBtn = document.getElementById('expand-erp-btn');
+  const expandIcon = document.getElementById('expand-erp-icon');
+  const expandLabel = document.getElementById('expand-erp-label');
+
+  if (reloadBtn) {
+    reloadBtn.addEventListener('click', () => {
+      const iframe = document.getElementById('crm-embedded-iframe');
+      if (iframe) {
+        iframe.src = iframe.src;
+      }
+    });
+  }
+
+  const setExpanded = (expanded) => {
+    if (!erpSection || !expandBtn) return;
+    erpSection.classList.toggle('is-erp-expanded', expanded);
+    document.body.classList.toggle('erp-expanded-mode', expanded);
+    expandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    if (expandIcon) expandIcon.textContent = expanded ? '⤡' : '⤢';
+    if (expandLabel) expandLabel.textContent = expanded ? 'Contraer' : 'Expandir';
+  };
+
+  if (expandBtn) {
+    expandBtn.addEventListener('click', () => {
+      const isNowExpanded = !erpSection.classList.contains('is-erp-expanded');
+      setExpanded(isNowExpanded);
+    });
+  }
+
+  const onEscCollapse = (e) => {
+    if (e.key === 'Escape' && erpSection && erpSection.classList.contains('is-erp-expanded')) {
+      setExpanded(false);
+    }
+  };
+  window.addEventListener('keydown', onEscCollapse);
+
+  const cleanup = () => {
+    document.body.classList.remove('erp-expanded-mode');
+    window.removeEventListener('keydown', onEscCollapse);
+    window.removeEventListener('hashchange', onHashCleanup);
+  };
+
+  const onHashCleanup = () => {
+    const currentHash = (window.location.hash || '').toLowerCase();
+    const stillActive = activeHashes.some((h) => currentHash.includes(h));
+    if (!stillActive) {
+      cleanup();
+      if (_activeEmbeddedCleanup === cleanup) _activeEmbeddedCleanup = null;
+    }
+  };
+  window.addEventListener('hashchange', onHashCleanup);
+  _activeEmbeddedCleanup = cleanup;
+}
+
 const renderers = {
   home: () => {
     const workspace = document.querySelector('.workspace');
@@ -3431,106 +3557,41 @@ const renderers = {
 
   // 6.5. Gestión Comercial & Zentry ERP View
   prospeccion: () => {
-    const workspace = document.querySelector('.workspace');
-    if (workspace) {
-      workspace.classList.add('minimal-view');
-      workspace.classList.add('full-width-view');
-    }
+    renderEmbeddedAppView({
+      title: 'Zentry ERP',
+      iframeTitle: 'Zentry ERP - Gestión Comercial',
+      src: 'https://zentry-erp.web.app/',
+      pageIconHtml: '🎯',
+      toolbarIconHtml: '📊',
+      themeClass: 'erp-theme-zentry',
+      activeHashes: ['prospeccion', 'gestion-comercial']
+    });
+  },
 
-    document.getElementById('page-title').textContent = 'Zentry ERP';
-    document.getElementById('page-icon').textContent = '🎯';
-    document.getElementById('properties-block').style.display = 'none';
+  // 6.6. Empresas Aliadas — Vitality Core (ERP Vitality)
+  'vitality-core': () => {
+    renderEmbeddedAppView({
+      title: 'Vitality Core',
+      iframeTitle: 'Vitality Core - ERP & Gestión Comercial',
+      src: 'https://vitality-erp.web.app/',
+      pageIconHtml: '<img src="/assets/aliados/vitality_core_logo.png" alt="Vitality Core" class="page-icon-brand-img" />',
+      toolbarIconHtml: '<img src="/assets/aliados/vitality_core_logo.png" alt="Vitality Core" class="erp-toolbar-logo-img" />',
+      themeClass: 'erp-theme-vitality',
+      activeHashes: ['vitality-core']
+    });
+  },
 
-    const container = document.getElementById('workspace-content');
-    container.innerHTML = `
-      <div class="gestion-comercial-container erp-matrix-container">
-        <!-- Módulo Embed Zentry ERP -->
-        <div class="crm-embedded-section erp-embedded-section" id="erp-embedded-section">
-          
-          <!-- ERP Barra Superior / Acciones -->
-          <div class="erp-toolbar">
-            <div class="erp-toolbar-brand">
-              <div class="erp-toolbar-icon">📊</div>
-              <div class="erp-toolbar-title">
-                <span>Zentry ERP</span>
-                <span class="erp-live-pill">
-                  <span class="erp-live-dot"></span> En vivo
-                </span>
-              </div>
-            </div>
-            
-            <div class="erp-toolbar-actions">
-              <button id="reload-crm-btn" type="button" class="erp-action-btn erp-btn-reload" title="Recargar Zentry ERP">
-                <span>🔄</span>
-                <span class="erp-btn-label">Recargar</span>
-              </button>
-              <button id="expand-erp-btn" type="button" class="erp-action-btn erp-btn-expand" aria-expanded="false" title="Expandir dentro de QZ-Hub">
-                <span id="expand-erp-icon">⤢</span>
-                <span id="expand-erp-label">Expandir</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Contenedor del Iframe -->
-          <div class="crm-iframe-wrapper erp-iframe-wrapper">
-            <iframe
-              id="crm-embedded-iframe"
-              src="https://zentry-erp.web.app/"
-              title="Zentry ERP - Gestión Comercial"
-              allow="clipboard-read; clipboard-write;"
-            ></iframe>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const erpSection = document.getElementById('erp-embedded-section');
-    const reloadBtn = document.getElementById('reload-crm-btn');
-    const expandBtn = document.getElementById('expand-erp-btn');
-    const expandIcon = document.getElementById('expand-erp-icon');
-    const expandLabel = document.getElementById('expand-erp-label');
-
-    if (reloadBtn) {
-      reloadBtn.addEventListener('click', () => {
-        const iframe = document.getElementById('crm-embedded-iframe');
-        if (iframe) {
-          iframe.src = iframe.src;
-        }
-      });
-    }
-
-    const setExpanded = (expanded) => {
-      if (!erpSection || !expandBtn) return;
-      erpSection.classList.toggle('is-erp-expanded', expanded);
-      document.body.classList.toggle('erp-expanded-mode', expanded);
-      expandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      if (expandIcon) expandIcon.textContent = expanded ? '⤡' : '⤢';
-      if (expandLabel) expandLabel.textContent = expanded ? 'Contraer' : 'Expandir';
-    };
-
-    if (expandBtn) {
-      expandBtn.addEventListener('click', () => {
-        const isNowExpanded = !erpSection.classList.contains('is-erp-expanded');
-        setExpanded(isNowExpanded);
-      });
-    }
-
-    const onEscCollapse = (e) => {
-      if (e.key === 'Escape' && erpSection && erpSection.classList.contains('is-erp-expanded')) {
-        setExpanded(false);
-      }
-    };
-    window.addEventListener('keydown', onEscCollapse);
-
-    // Ensure expanded class is cleaned up if user navigates away
-    const onHashCleanup = () => {
-      if (!window.location.hash.includes('prospeccion') && !window.location.hash.includes('gestion-comercial')) {
-        document.body.classList.remove('erp-expanded-mode');
-        window.removeEventListener('keydown', onEscCollapse);
-        window.removeEventListener('hashchange', onHashCleanup);
-      }
-    };
-    window.addEventListener('hashchange', onHashCleanup);
+  // 6.7. Empresas Aliadas — Papi Ranking
+  'papi-ranking': () => {
+    renderEmbeddedAppView({
+      title: 'Papi Ranking',
+      iframeTitle: 'Papi Ranking - Plataforma Oficial',
+      src: 'https://papi-ranking.web.app/',
+      pageIconHtml: '<img src="/assets/aliados/papi_ranking_logo.png" alt="Papi Ranking" class="page-icon-brand-img is-rounded" />',
+      toolbarIconHtml: '<img src="/assets/aliados/papi_ranking_logo.png" alt="Papi Ranking" class="erp-toolbar-logo-img is-rounded" />',
+      themeClass: 'erp-theme-papi',
+      activeHashes: ['papi-ranking']
+    });
   },
 
   // 6. Tools View (QZ TERMINAL COCKPIT & AGY DAEMON REMOTE ACCESS)

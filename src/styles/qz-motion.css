@@ -329,7 +329,8 @@ body.rhizome-popup-open .workspace > .mobile-header-bar {
 }
 
 .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-children.is-open,
-.rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .rhizome-children.is-open {
+.rhizome-stage.focus-zentry .rhizome-branch-zentry.is-expanded .rhizome-children.is-open,
+.rhizome-stage.focus-aliados .rhizome-branch-aliados.is-expanded .rhizome-children.is-open {
   animation: rhizomeSectionsReveal 320ms var(--qz-ease-decel) 90ms both !important;
 }
 

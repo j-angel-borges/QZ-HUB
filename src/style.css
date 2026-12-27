@@ -21929,3 +21929,419 @@ body.erp-expanded-mode {
     display: none;
   }
 }
+
+/* ==========================================================================
+   EMPRESAS ALIADAS — RHIZOME BOTTOM-CENTER BRANCH & RESPONSIVE EMBED POLISH
+   ========================================================================== */
+
+/* 1. Rhizome Canvas: Row 1 (QUARZ | QZ-HUB | Zentry) + Row 2 Center (Empresas Aliadas) */
+.rhizome-canvas {
+  align-content: center;
+  row-gap: clamp(18px, 3vh, 38px);
+}
+
+.rhizome-branch-aliados {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  max-width: 340px;
+}
+
+/* Veins & Pulses for Empresas Aliadas */
+.vein-aliados,
+.vein-aliados-sub {
+  stroke: url(#aliadosVeinGrad);
+  opacity: 0.8;
+}
+
+.pulse-aliados {
+  stroke: #0f766e;
+  animation-duration: 3.1s;
+}
+
+.dot-aliados {
+  fill: #0f766e;
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+
+.halo-aliados {
+  fill: rgba(28, 82, 134, 0.28);
+}
+
+.trace-aliados .brand-card-trace-rect {
+  stroke: #0f766e;
+  filter: drop-shadow(0 0 6px rgba(28, 82, 134, 0.45));
+}
+
+/* Master Node Card: Empresas Aliadas (Neutral Architectural Glass + Dual Official Emblems) */
+.node-aliados {
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 249, 255, 0.88) 52%, rgba(240, 253, 244, 0.88) 100%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1.5px solid rgba(28, 82, 134, 0.28);
+  box-shadow:
+    0 18px 42px -14px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  color: #0f172a;
+}
+
+.node-aliados.is-active {
+  border-color: #1c5286;
+  box-shadow:
+    0 24px 54px -14px rgba(28, 82, 134, 0.28),
+    0 0 0 2px rgba(15, 118, 110, 0.22);
+}
+
+.node-aliados-glow {
+  position: absolute;
+  bottom: -36px;
+  right: -32px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(28, 82, 134, 0.18) 0%, rgba(21, 128, 61, 0.14) 52%, transparent 75%);
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+.frame-aliados {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+  flex-shrink: 0;
+}
+
+.aliados-mini-emblem {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.aliados-mini-emblem.emblem-papi {
+  border-radius: 6px;
+}
+
+.title-aliados {
+  font-family: var(--font-family-title);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.chevron-aliados {
+  font-family: var(--font-family-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c5286;
+}
+
+/* Intro Boot Choreography for Bottom-Center Empresas Aliadas */
+.rhizome-stage.is-intro-boot .rhizome-branch-aliados .rhizome-brand-node {
+  opacity: 0;
+  animation: rhizomeIntroCardFromBottom 580ms cubic-bezier(0.22, 1, 0.36, 1) 1040ms forwards;
+}
+
+@keyframes rhizomeIntroCardFromBottom {
+  0% {
+    opacity: 0;
+    transform: translateY(54px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Focus-Stage Expanded Mode for Empresas Aliadas (Strict Centered Flex-Wrap) */
+.rhizome-stage.focus-aliados .rhizome-branch-aliados.is-expanded {
+  grid-column: auto !important;
+  max-width: 100% !important;
+}
+
+.rhizome-stage.focus-aliados .rhizome-branch-aliados.is-expanded .rhizome-brand-node {
+  width: min(100%, 340px) !important;
+  max-width: 340px !important;
+}
+
+.rhizome-stage.focus-aliados .rhizome-branch-aliados.is-expanded .rhizome-children.is-open {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  width: 100% !important;
+  max-width: 740px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 6px !important;
+}
+
+.rhizome-stage.focus-aliados .rhizome-branch-aliados.is-expanded .rhizome-leaf-node {
+  flex: 0 1 calc((100% - 16px) / 2) !important;
+  min-width: 260px !important;
+  width: auto !important;
+  padding: 16px 18px !important;
+  gap: 14px !important;
+}
+
+/* Allied Leaf Cards (Vitality Core & Papi Ranking) */
+.leaf-aliados {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.16);
+}
+
+.leaf-aliados.aliado-vitality:hover {
+  transform: translateY(-3px);
+  border-color: #1c5286;
+  box-shadow: 0 16px 32px -10px rgba(28, 82, 134, 0.26);
+}
+
+.leaf-aliados.aliado-papi:hover {
+  transform: translateY(-3px);
+  border-color: #15803d;
+  box-shadow: 0 16px 32px -10px rgba(21, 128, 61, 0.26);
+}
+
+.icon-aliados {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.icon-vitality-core {
+  background: rgba(28, 82, 134, 0.08);
+  border: 1px solid rgba(28, 82, 134, 0.16);
+}
+
+.icon-papi-ranking {
+  background: #151c18;
+  border: 1px solid rgba(21, 128, 61, 0.28);
+  padding: 3px;
+}
+
+.aliado-leaf-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.icon-papi-ranking .aliado-leaf-logo {
+  border-radius: 8px;
+}
+
+/* 2. Sidebar & Header Official Brand Logos */
+.aliado-sidebar-logo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.aliado-sidebar-logo.is-rounded,
+.page-icon-brand-img.is-rounded,
+.erp-toolbar-logo-img.is-rounded {
+  border-radius: 6px;
+}
+
+.page-icon-brand-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+}
+
+.erp-toolbar-logo-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+/* 3. Brand-Themed Embedded ERP / App Toolbars */
+.erp-toolbar-title {
+  min-width: 0;
+}
+
+.erp-toolbar-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.erp-embedded-section.erp-theme-vitality .erp-toolbar-icon {
+  background: rgba(28, 82, 134, 0.1);
+}
+
+.erp-embedded-section.erp-theme-vitality .erp-btn-expand {
+  background: #1c5286;
+  box-shadow: 0 2px 8px rgba(28, 82, 134, 0.28);
+}
+
+.erp-embedded-section.erp-theme-vitality .erp-btn-expand:hover {
+  background: #153e66;
+  box-shadow: 0 4px 12px rgba(28, 82, 134, 0.36);
+}
+
+.erp-embedded-section.erp-theme-vitality.is-erp-expanded {
+  box-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(28, 82, 134, 0.18) !important;
+}
+
+.erp-embedded-section.erp-theme-papi .erp-toolbar-icon {
+  background: #151c18;
+  padding: 3px;
+}
+
+.erp-embedded-section.erp-theme-papi .erp-btn-expand {
+  background: #14532d;
+  box-shadow: 0 2px 8px rgba(20, 83, 45, 0.28);
+}
+
+.erp-embedded-section.erp-theme-papi .erp-btn-expand:hover {
+  background: #0f3f22;
+  box-shadow: 0 4px 12px rgba(20, 83, 45, 0.36);
+}
+
+.erp-embedded-section.erp-theme-papi.is-erp-expanded {
+  box-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(20, 83, 45, 0.2) !important;
+}
+
+/* 4. Responsive Breakpoints for Empresas Aliadas & Embedded Apps */
+
+/* Tablet Landscape & Short Desktop Heights */
+@media (min-width: 901px) and (max-width: 1200px) and (orientation: landscape),
+       (min-width: 901px) and (max-height: 780px) {
+  .rhizome-canvas {
+    row-gap: 14px !important;
+  }
+
+  .rhizome-branch-aliados {
+    max-width: 270px !important;
+  }
+
+  .frame-aliados {
+    height: 36px !important;
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+
+  .aliados-mini-emblem {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .title-aliados {
+    font-size: 16px !important;
+  }
+}
+
+/* Tablet & Smartphone Portrait: QUARZ (1) -> QZ-HUB (2) -> Zentry (3) -> Empresas Aliadas (4) */
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1024px) {
+  .rhizome-canvas {
+    grid-template-rows: auto auto auto auto !important;
+  }
+
+  .rhizome-branch-aliados {
+    grid-column: 1 !important;
+    order: 4 !important;
+    width: 100%;
+    max-width: 440px;
+  }
+}
+
+/* Narrow Tablets & Portrait Focus Mode (<= 820px) */
+@media (max-width: 820px) {
+  .rhizome-stage.focus-aliados .rhizome-branch-aliados.is-expanded .rhizome-children.is-open {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .rhizome-stage.focus-aliados .rhizome-branch-aliados.is-expanded .rhizome-leaf-node {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Smartphone (<= 640px) */
+@media (max-width: 640px) {
+  .rhizome-branch-aliados {
+    max-width: 100% !important;
+  }
+
+  .frame-aliados {
+    height: 36px !important;
+    padding: 4px 6px !important;
+  }
+
+  .aliados-mini-emblem {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .title-aliados {
+    font-size: 16.5px !important;
+  }
+
+  .icon-aliados {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .erp-toolbar {
+    gap: 8px;
+  }
+
+  .erp-toolbar-title {
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .erp-action-btn {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+}
+
+/* Very Narrow Smartphone (<= 420px) */
+@media (max-width: 420px) {
+  .erp-live-pill {
+    display: none;
+  }
+
+  .erp-toolbar-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .erp-toolbar-logo-img {
+    width: 20px;
+    height: 20px;
+  }
+}
