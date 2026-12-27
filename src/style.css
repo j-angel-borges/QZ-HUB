@@ -21266,7 +21266,7 @@ body.rhizome-popup-open .workspace > :not(#rhizome-popup-overlay) {
   animation: rhizomeHeaderRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
-/* QUARZ expanded: clean 3-column symmetric sub-branches (Gestión | Herramientas | Especiales) mirroring Zentry */
+/* QUARZ expanded: clean centered symmetric sub-branches (Gestión | Herramientas) mirroring Zentry */
 .rhizome-stage.focus-quarz .rhizome-branch-quarz.is-expanded .rhizome-children.is-open {
   display: flex !important;
   flex-wrap: wrap !important;

@@ -4,7 +4,7 @@
 // ==============================================================================
 
 let _expandedBranch = null; // null | 'quarz' | 'zentry' | 'aliados'
-let _expandedQuarzGroup = null; // null | 'gestion' | 'herramientas' | 'especiales'
+let _expandedQuarzGroup = null; // null | 'gestion' | 'herramientas'
 let _expandedZentryGroup = null; // null | 'recursos' | 'gestion' | 'mesa'
 let _rhizomeResizeObserver = null;
 let _rhizomeIntroPlayed = false;
@@ -73,20 +73,6 @@ const RHIZOME_DATA = {
             icon: '🖱️',
             title: 'Quarz Remote',
             desc: 'Trackpad Wi-Fi para PC & TV + Descarga'
-          }
-        ]
-      },
-      {
-        id: 'especiales',
-        title: 'Especiales',
-        icon: '🎁',
-        items: [
-          {
-            id: 'merry',
-            href: '#merry',
-            icon: '🎁',
-            title: 'Merry',
-            desc: 'Backpage navideña interactiva 3D (/merry)'
           }
         ]
       }
