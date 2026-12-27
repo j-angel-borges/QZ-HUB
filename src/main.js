@@ -45,6 +45,12 @@ import {
   setupKeepNotesEvents,
   renderKeepEntryCardHTML
 } from './keep-notes.js';
+import './styles/typedown-studio.css';
+import {
+  renderTypeDownEntryCardHTML,
+  renderTypeDownStudioHTML,
+  setupTypeDownStudioEvents
+} from './typedown-studio.js';
 import {
   renderSprinterCardHTML,
   setupSprinterEvents
@@ -2519,6 +2525,11 @@ const renderers = {
               ${renderKeepEntryCardHTML()}
             </div>
 
+            <!-- 3. TYPEDOWN STUDIO (MARKDOWN & DICTADO POR VOZ) -->
+            <div class="typedown-entry-mount" id="typedown-entry-mount">
+              ${renderTypeDownEntryCardHTML()}
+            </div>
+
           </div>
 
         </div>
@@ -2766,6 +2777,24 @@ const renderers = {
       </div>
     `;
     setupKeepNotesEvents(container);
+  },
+
+  // 2.5. TypeDown Studio View (Markdown Editor + Voice Transcription)
+  typedown: () => {
+    const workspace = document.querySelector('.workspace');
+    if (workspace) {
+      workspace.classList.add('backlog-view');
+      workspace.classList.add('full-width-view');
+    }
+
+    document.getElementById('page-banner').style.background = 'linear-gradient(135deg, #f8f9fa 0%, #eae6d7 55%, #ffffff 100%)';
+    document.getElementById('page-icon').textContent = '✍️';
+    document.getElementById('page-title').textContent = 'TypeDown';
+    document.getElementById('properties-block').style.display = 'none';
+
+    const container = document.getElementById('workspace-content');
+    container.innerHTML = renderTypeDownStudioHTML();
+    setupTypeDownStudioEvents(container);
   },
 
   // 3. Metrics and KPIs View

@@ -116,6 +116,10 @@ export function gatherAllLocalData(stateTasks) {
   try { result.protocolsHistory = JSON.parse(localStorage.getItem('qz_bio_protocols_history') || '[]'); }
   catch (e) { result.protocolsHistory = []; }
 
+  // 7.5. TypeDown Studio Markdown Documents
+  try { result.typedownDocs = JSON.parse(localStorage.getItem('qz_typedown_docs') || '[]'); }
+  catch (e) { result.typedownDocs = []; }
+
   // 8. All individual timeblock date keys (zentry_timeblock_YYYY-MM-DD)
   const timeblocks = {};
   for (let i = 0; i < localStorage.length; i++) {
@@ -303,6 +307,11 @@ export function hydrateLocalStorage(data) {
   // Protocols History (Protocolo Pre-Elrow / 30 Días)
   if (Array.isArray(data.protocolsHistory) && data.protocolsHistory.length > 0) {
     localStorage.setItem('qz_bio_protocols_history', JSON.stringify(data.protocolsHistory));
+  }
+
+  // TypeDown Studio Markdown Documents
+  if (Array.isArray(data.typedownDocs) && data.typedownDocs.length > 0) {
+    localStorage.setItem('qz_typedown_docs', JSON.stringify(data.typedownDocs));
   }
 
   // Corkboard Objectives
