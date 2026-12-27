@@ -2416,7 +2416,10 @@ function renderEmbeddedAppView({
   if (workspace) {
     workspace.classList.add('minimal-view');
     workspace.classList.add('full-width-view');
+    workspace.classList.add('embedded-app-locked');
   }
+  document.documentElement.classList.add('embedded-app-locked');
+  document.body.classList.add('embedded-app-locked');
 
   const pageTitleEl = document.getElementById('page-title');
   const pageIconEl = document.getElementById('page-icon');
@@ -2504,8 +2507,20 @@ function renderEmbeddedAppView({
   };
   window.addEventListener('keydown', onEscCollapse);
 
+  // Prevent pull-to-refresh and outer rubber-band scroll on iPad/tablet/mobile chrome
+  const onTouchMoveLock = (e) => {
+    if (!e.target.closest('.erp-iframe-wrapper') && !e.target.closest('#rhizome-popup-overlay')) {
+      e.preventDefault();
+    }
+  };
+  document.addEventListener('touchmove', onTouchMoveLock, { passive: false });
+
   const cleanup = () => {
+    document.documentElement.classList.remove('embedded-app-locked');
+    document.body.classList.remove('embedded-app-locked');
     document.body.classList.remove('erp-expanded-mode');
+    if (workspace) workspace.classList.remove('embedded-app-locked');
+    document.removeEventListener('touchmove', onTouchMoveLock);
     window.removeEventListener('keydown', onEscCollapse);
     window.removeEventListener('hashchange', onHashCleanup);
   };
@@ -6387,6 +6402,8 @@ function handleRouting() {
 
   // Reset minimal-view by default
   const workspace = document.querySelector('.workspace');
+  document.documentElement.classList.remove('embedded-app-locked');
+  document.body.classList.remove('embedded-app-locked', 'erp-expanded-mode');
   if (workspace) {
     workspace.classList.remove('minimal-view');
     workspace.classList.remove('backlog-view'); // Reset backlog view full width
@@ -6396,6 +6413,7 @@ function handleRouting() {
     workspace.classList.remove('demobook-tablet-fixed');
     workspace.classList.remove('rhizome-home-active');
     workspace.classList.remove('typedown-fixed-view');
+    workspace.classList.remove('embedded-app-locked');
   }
 
   // Restore elements that might be hidden by Espacio Personal

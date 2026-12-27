@@ -149,7 +149,7 @@ const RHIZOME_DATA = {
   },
   aliados: {
     id: 'aliados',
-    title: 'Empresas Aliadas',
+    title: 'Holding',
     items: [
       {
         id: 'vitality-core',
@@ -220,9 +220,9 @@ export function renderRhizomeHome(container, options = {}) {
             <stop offset="100%" stop-color="#00F2FE" stop-opacity="0.9" />
           </linearGradient>
           <linearGradient id="aliadosVeinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#1c5286" stop-opacity="0.9" />
-            <stop offset="55%" stop-color="#0f766e" stop-opacity="0.85" />
-            <stop offset="100%" stop-color="#15803d" stop-opacity="0.92" />
+            <stop offset="0%" stop-color="#c2be9f" stop-opacity="0.95" />
+            <stop offset="60%" stop-color="#111111" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#a6ff00" stop-opacity="0.7" />
           </linearGradient>
           <filter id="rhizomeGlow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="3" result="blur" />
@@ -333,13 +333,14 @@ export function renderRhizomeHome(container, options = {}) {
           </div>
         </div>
 
-        <!-- BOTTOM-CENTER CONSTELLATION: EMPRESAS ALIADAS (Vitality Core & Papi Ranking) -->
+        <!-- BOTTOM-CENTER CONSTELLATION: HOLDING (Vitality Core & Papi Ranking) -->
         <div class="rhizome-branch rhizome-branch-aliados ${isAliadosOpen ? 'is-expanded' : ''} ${(isFocused && !isAliadosOpen) ? 'is-dimmed' : ''}" id="rhizome-branch-aliados">
           <button type="button" class="rhizome-brand-node node-aliados ${isAliadosOpen ? 'is-active' : ''}" id="node-brand-aliados" aria-expanded="${isAliadosOpen}">
             <svg class="brand-card-trace-svg trace-aliados" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <rect x="1.5" y="1.5" width="97" height="97" rx="14" ry="14" pathLength="1" class="brand-card-trace-rect" />
             </svg>
-            <div class="node-aliados-glow" aria-hidden="true"></div>
+            <div class="node-quarz-corner-tl"></div>
+            <div class="node-quarz-corner-br"></div>
             <div class="brand-node-minimal-row">
               <div class="brand-logo-frame frame-aliados" aria-hidden="true">
                 <img src="/assets/aliados/vitality_core_logo.png" alt="Vitality Core" class="aliados-mini-emblem emblem-vitality" />
