@@ -169,6 +169,15 @@ const RHIZOME_DATA = {
         brandClass: 'aliado-papi',
         title: 'Papi Ranking',
         desc: 'Plataforma Oficial papi-ranking.web.app'
+      },
+      {
+        id: 'divina',
+        href: '#divina',
+        logo: '/assets/aliados/vida_divina_logo.jpg',
+        logoAlt: 'Vida Divina',
+        brandClass: 'aliado-divina',
+        title: 'Vida Divina',
+        desc: 'ERP Comercial & Infusiones · /divina'
       }
     ]
   }

@@ -1,0 +1,752 @@
+/* ============================================================================
+   VIDA DIVINA ERP — BACKPAGE /divina
+   Paleta Oficial: #9B0809 (Carmesí) · #ECBE5C (Oro) · #FFFFFF (Blanco)
+   ============================================================================ */
+
+:root {
+  --vd-crimson: #9B0809;
+  --vd-crimson-deep: #6E0506;
+  --vd-crimson-dark: #4A0304;
+  --vd-gold: #ECBE5C;
+  --vd-gold-light: #F7E3B5;
+  --vd-gold-deep: #C49334;
+  --vd-white: #FFFFFF;
+  --vd-ivory: #FAF7F2;
+  --vd-ink: #1F1414;
+  --vd-muted: #6E5B5B;
+  --vd-border: rgba(155, 8, 9, 0.14);
+}
+
+body.divina-backpage-active {
+  overflow: hidden !important;
+  background: var(--vd-white) !important;
+}
+
+#divina-backpage-root {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: var(--vd-white);
+  color: var(--vd-ink);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ----------------------------------------------------------------------------
+   1. PORTAL DE ENTRADA — PUERTA SVG 3D
+   ---------------------------------------------------------------------------- */
+.vd-door-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #3B0405 0%, #190202 100%);
+  perspective: 1800px;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease;
+}
+
+.vd-door-stage.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.vd-door-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(236, 190, 92, 0.55) 0%, rgba(255, 255, 255, 0.92) 32%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.vd-door-stage.is-opening .vd-door-glow {
+  opacity: 1;
+  transform: scale(1.8);
+}
+
+.vd-door-frame {
+  position: relative;
+  width: min(520px, 90vw);
+  height: min(680px, 84vh);
+  border: 3px solid var(--vd-gold);
+  border-radius: 260px 260px 18px 18px;
+  box-shadow:
+    0 0 0 8px rgba(236, 190, 92, 0.12),
+    0 30px 90px rgba(0, 0, 0, 0.65),
+    inset 0 0 40px rgba(236, 190, 92, 0.18);
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F2 100%);
+  display: flex;
+}
+
+.vd-door-leaf {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(165deg, var(--vd-crimson) 0%, var(--vd-crimson-deep) 65%, var(--vd-crimson-dark) 100%);
+  transform-style: preserve-3d;
+  transition: transform 1.15s cubic-bezier(0.65, 0, 0.25, 1);
+  z-index: 2;
+  overflow: hidden;
+}
+
+.vd-door-leaf-left {
+  transform-origin: left center;
+  border-right: 1.5px solid rgba(236, 190, 92, 0.65);
+}
+
+.vd-door-leaf-right {
+  transform-origin: right center;
+  border-left: 1.5px solid rgba(236, 190, 92, 0.65);
+}
+
+.vd-door-stage.is-opening .vd-door-leaf-left {
+  transform: rotateY(-108deg);
+}
+
+.vd-door-stage.is-opening .vd-door-leaf-right {
+  transform: rotateY(108deg);
+}
+
+.vd-door-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vd-door-seal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  background: var(--vd-white);
+  border: 4px solid var(--vd-gold);
+  box-shadow:
+    0 0 0 6px rgba(155, 8, 9, 0.85),
+    0 0 0 9px rgba(236, 190, 92, 0.65),
+    0 18px 45px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.vd-door-frame:hover .vd-door-seal {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.vd-door-stage.is-opening .vd-door-seal {
+  transform: translate(-50%, -50%) scale(1.25);
+  opacity: 0;
+}
+
+.vd-door-seal img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.vd-door-cta-wrap {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.4s ease;
+}
+
+.vd-door-stage.is-opening .vd-door-cta-wrap {
+  opacity: 0;
+}
+
+.vd-door-btn {
+  background: linear-gradient(135deg, var(--vd-gold) 0%, #F5D68B 50%, var(--vd-gold-deep) 100%);
+  color: var(--vd-crimson-dark);
+  border: none;
+  padding: 12px 28px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vd-door-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(236, 190, 92, 0.35);
+}
+
+.vd-door-hint {
+  color: var(--vd-gold-light);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.vd-door-skip {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--vd-gold-light);
+  border: 1px solid rgba(236, 190, 92, 0.35);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease;
+}
+
+.vd-door-skip:hover {
+  background: rgba(236, 190, 92, 0.22);
+}
+
+/* Ola de infusión líquida SVG durante la transición */
+.vd-liquid-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  transform: translateY(105%);
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.vd-liquid-veil.is-sweeping {
+  transform: translateY(-105%);
+}
+
+/* ----------------------------------------------------------------------------
+   2. SHELL PRINCIPAL DEL ERP VIDA DIVINA
+   ---------------------------------------------------------------------------- */
+.vd-erp-shell {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  background: var(--vd-ivory);
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vd-erp-shell.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Sidebar */
+.vd-sidebar {
+  width: 268px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--vd-crimson) 0%, var(--vd-crimson-deep) 100%);
+  color: var(--vd-white);
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--vd-gold);
+  box-shadow: 6px 0 28px rgba(155, 8, 9, 0.14);
+  z-index: 10;
+}
+
+.vd-brand-box {
+  padding: 22px 20px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(236, 190, 92, 0.28);
+}
+
+.vd-brand-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--vd-white);
+  border: 2px solid var(--vd-gold);
+  padding: 3px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.vd-brand-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vd-brand-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--vd-white);
+  line-height: 1.15;
+}
+
+.vd-brand-sub {
+  font-size: 0.7rem;
+  color: var(--vd-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.vd-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.vd-nav-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(247, 227, 181, 0.7);
+  padding: 10px 12px 4px;
+  font-weight: 700;
+}
+
+.vd-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.vd-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--vd-white);
+}
+
+.vd-nav-btn.is-active {
+  background: var(--vd-white);
+  color: var(--vd-crimson);
+  border-color: var(--vd-gold);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  font-weight: 700;
+}
+
+.vd-nav-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vd-sidebar-footer {
+  padding: 14px 16px 18px;
+  border-top: 1px solid rgba(236, 190, 92, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vd-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(236, 190, 92, 0.25);
+  font-size: 0.75rem;
+  color: var(--vd-gold-light);
+}
+
+.vd-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vd-gold);
+  box-shadow: 0 0 8px var(--vd-gold);
+}
+
+.vd-exit-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(236, 190, 92, 0.55);
+  background: rgba(236, 190, 92, 0.12);
+  color: var(--vd-gold-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vd-exit-btn:hover {
+  background: var(--vd-gold);
+  color: var(--vd-crimson-dark);
+}
+
+/* Main Area */
+.vd-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.vd-topbar {
+  position: relative;
+  background: var(--vd-white);
+  border-bottom: 1px solid var(--vd-border);
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vd-topbar-left h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--vd-crimson);
+  letter-spacing: -0.01em;
+}
+
+.vd-topbar-left p {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: var(--vd-muted);
+}
+
+.vd-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vd-badge-base {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(236, 190, 92, 0.18);
+  border: 1px solid rgba(236, 190, 92, 0.65);
+  color: var(--vd-crimson-deep);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.vd-replay-door-btn {
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--vd-border);
+  background: var(--vd-white);
+  color: var(--vd-crimson);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vd-replay-door-btn:hover {
+  background: var(--vd-crimson);
+  color: var(--vd-white);
+}
+
+/* Content Scroll */
+.vd-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px 40px;
+}
+
+/* Hero Banner con onda líquida SVG */
+.vd-infusion-banner {
+  position: relative;
+  background: linear-gradient(125deg, var(--vd-crimson) 0%, var(--vd-crimson-deep) 68%, #4A0304 100%);
+  border-radius: 20px;
+  padding: 26px 28px 34px;
+  color: var(--vd-white);
+  overflow: hidden;
+  border: 1px solid rgba(236, 190, 92, 0.45);
+  box-shadow: 0 14px 36px rgba(155, 8, 9, 0.16);
+  margin-bottom: 24px;
+}
+
+.vd-infusion-banner h2 {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--vd-white);
+}
+
+.vd-infusion-banner p {
+  margin: 0;
+  max-width: 660px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.5;
+}
+
+.vd-banner-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 36px;
+  pointer-events: none;
+}
+
+/* KPI Grid (Empty / Zero Mock Data) */
+.vd-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.vd-kpi-card {
+  background: var(--vd-white);
+  border: 1px solid var(--vd-border);
+  border-top: 3px solid var(--vd-gold);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 16px rgba(155, 8, 9, 0.04);
+}
+
+.vd-kpi-label {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--vd-muted);
+  font-weight: 700;
+}
+
+.vd-kpi-value {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--vd-crimson);
+  margin: 8px 0 4px;
+}
+
+.vd-kpi-meta {
+  font-size: 0.76rem;
+  color: var(--vd-muted);
+}
+
+/* Empty State Panels */
+.vd-panel {
+  background: var(--vd-white);
+  border: 1px solid var(--vd-border);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 6px 24px rgba(155, 8, 9, 0.04);
+  margin-bottom: 20px;
+}
+
+.vd-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(155, 8, 9, 0.09);
+}
+
+.vd-panel-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--vd-crimson);
+}
+
+.vd-empty-box {
+  border: 1.5px dashed rgba(155, 8, 9, 0.25);
+  background: var(--vd-ivory);
+  border-radius: 14px;
+  padding: 36px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.vd-empty-box h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--vd-crimson);
+}
+
+.vd-empty-box p {
+  margin: 0;
+  max-width: 480px;
+  font-size: 0.86rem;
+  color: var(--vd-muted);
+  line-height: 1.5;
+}
+
+/* Pipeline Columns (Empty) */
+.vd-pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.vd-stage-col {
+  background: var(--vd-ivory);
+  border: 1px solid var(--vd-border);
+  border-radius: 14px;
+  padding: 14px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.vd-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--vd-gold);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--vd-crimson);
+}
+
+.vd-stage-count {
+  font-family: 'Space Mono', monospace;
+  background: var(--vd-white);
+  border: 1px solid var(--vd-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+}
+
+.vd-stage-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--vd-muted);
+  border: 1px dashed rgba(155, 8, 9, 0.18);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+/* Sachet Tear-Open Interactive SVG Card */
+.vd-sachet-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #FAF7F2 100%);
+  border: 1px solid rgba(236, 190, 92, 0.65);
+}
+
+.vd-sachet-wrap {
+  width: 170px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.vd-sachet-top {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  transform-origin: left bottom;
+}
+
+.vd-sachet-wrap.is-torn .vd-sachet-top {
+  transform: translate(18px, -22px) rotate(-14deg);
+  opacity: 0.35;
+}
+
+.vd-sachet-steam {
+  opacity: 0;
+  transition: opacity 0.6s ease 0.15s;
+}
+
+.vd-sachet-wrap.is-torn .vd-sachet-steam {
+  opacity: 1;
+}
+
+.vd-btn-primary {
+  background: var(--vd-crimson);
+  color: var(--vd-white);
+  border: 1px solid var(--vd-gold);
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vd-btn-primary:hover {
+  background: var(--vd-crimson-deep);
+}
+
+@media (max-width: 860px) {
+  .vd-erp-shell {
+    flex-direction: column;
+  }
+  .vd-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 2px solid var(--vd-gold);
+  }
+  .vd-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 10px 12px;
+  }
+  .vd-nav-label,
+  .vd-sidebar-footer {
+    display: none;
+  }
+  .vd-nav-btn {
+    width: auto;
+    white-space: nowrap;
+  }
+}

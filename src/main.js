@@ -29,6 +29,8 @@ import { manifestMarkdown, circadianoMarkdown, metricasMarkdown, dispositivosDat
 import './style.css';
 import './styles/merry-backpage.css';
 import { mountMerryBackpage, unmountMerryBackpage } from './merry-backpage.js';
+import './styles/divina-backpage.css';
+import { mountDivinaBackpage, unmountDivinaBackpage } from './divina-backpage.js';
 import { renderQuarzRemote } from './quarz-remote.js';
 import { qzIcon } from './icons.js';
 import { initNavExplorer } from './nav-explorer.js';
@@ -6390,6 +6392,7 @@ function handleRouting() {
   }
 
   if (cleanPathname === '/merry' || rawHash.toLowerCase() === '#merry') {
+    unmountDivinaBackpage();
     state.activeView = 'merry';
     if (cleanPathname !== '/merry' && window.history && window.history.replaceState) {
       try { window.history.replaceState({}, '', '/merry'); } catch (_) {}
@@ -6406,8 +6409,28 @@ function handleRouting() {
     return;
   }
 
-  // Asegurar desmontaje de /merry al navegar a cualquier otra vista
+  // Backpage directa /divina o pestaña #divina desde Holding
+  if (cleanPathname === '/divina' || rawHash.toLowerCase() === '#divina') {
+    unmountMerryBackpage();
+    state.activeView = 'divina';
+    if (cleanPathname !== '/divina' && window.history && window.history.replaceState) {
+      try { window.history.replaceState({}, '', '/divina'); } catch (_) {}
+    }
+    mountDivinaBackpage({
+      onExit: () => {
+        if (window.history && window.history.replaceState) {
+          try { window.history.replaceState({}, '', '/'); } catch (_) {}
+        }
+        window.location.hash = '#home';
+        handleRouting();
+      }
+    });
+    return;
+  }
+
+  // Asegurar desmontaje de /merry y /divina al navegar a cualquier otra vista
   unmountMerryBackpage();
+  unmountDivinaBackpage();
 
   const hash = rawHash || '#home';
   
