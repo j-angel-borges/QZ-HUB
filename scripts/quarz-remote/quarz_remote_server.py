@@ -509,11 +509,11 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-b
 .k-mic-corner{top:3px;right:3px}
 .k-emoji-corner{bottom:3px;right:3px}
 .k-emoji-corner.on{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
-.emoji-pop{position:fixed;bottom:74px;left:16px;right:16px;max-width:520px;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border:1.5px solid rgba(184,156,80,.65);border-radius:16px;padding:10px;box-shadow:0 14px 36px rgba(15,23,42,.22);display:none;flex-direction:column;gap:8px;z-index:60}
+.emoji-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90vw,540px);max-height:70vh;background:rgba(255,255,255,.98);backdrop-filter:blur(16px);border:1.5px solid rgba(184,156,80,.72);border-radius:18px;padding:12px;box-shadow:0 20px 54px rgba(15,23,42,.28);display:none;flex-direction:column;gap:10px;z-index:80}
 .emoji-pop.open{display:flex}
-.emoji-hdr{display:flex;align-items:center;justify-content:space-between;font-family:monospace;font-size:.74rem;font-weight:700;color:#8a6d1f}
-.emoji-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-height:175px;overflow-y:auto}
-.em-btn{border:1px solid rgba(15,23,42,.08);background:#f8fafc;border-radius:9px;font-size:1.25rem;padding:6px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.emoji-hdr{display:flex;align-items:center;justify-content:space-between;font-family:monospace;font-size:.76rem;font-weight:700;color:#8a6d1f;flex-shrink:0}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:2px;flex:1;min-height:0}
+.em-btn{border:1px solid rgba(15,23,42,.08);background:#f8fafc;border-radius:10px;font-size:1.35rem;padding:8px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
 .em-btn:active{background:linear-gradient(135deg,#b89c50,#d4af37);transform:scale(.92)}
 .k-mic-corner.rec{background:#ef4444;color:#fff;border-color:#dc2626;animation:micPulse 1s infinite}
 @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
@@ -788,7 +788,16 @@ window.visualViewport?.addEventListener('resize',syncVh);
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 
 // Emoji Picker Popover (triggered from F12 corner SVG button)
-const EMOJIS=['😀','😂','🥹','😍','🤩','😎','🤔','🤯','😭','🙏','👍','👎','👏','🔥','🚀','✅','❌','⚠️','💡','🎯','⚡','💻','📱','📺','🖱️','⌨️','📋','📌','📎','🔗','📅','⏰','💰','📈','🎉','❤️','✨','👉','👈','👆','👇','👇','🔒','🔓','🛠️','⚙️','🧠','🎙️','📷','🎵'];
+const EMOJIS=[
+  '😀','😂','🥹','😍','🤩','😎','🤔','🤯','😭','😡','🥳','🤝','🙏','👍','👎','👏','🙌','💪','🫡','👀',
+  '💻','🖥️','📱','⌨️','🖱️','🖨️','💾','💿','🔋','🔌','📡','📺','📷','🎥','🎙️','🎧','🔊','📢','🔦','💡',
+  '📝','📄','📑','📊','📈','📉','📋','📌','📍','📎','📏','📐','✂️','🗂️','📁','📂','📅','📆','⏰','⏱️',
+  '🔑','🗝️','🔒','🔓','🛠️','🔧','🔨','🪛','⚙️','🧲','🧪','🔬','🔭','🧭','🗺️','🧰','🧱','📦','📫','✉️',
+  '💰','💵','💳','🪙','💎','🏆','🥇','🎯','🎲','🎮','🎨','🎬','🎵','🎸','📚','📖','🎓','💼','🧳','⌚',
+  '🚗','🚕','🚌','✈️','🚀','🛸','🛵','🚲','🏠','🏢','🏗️','🌍','☀️','🌙','⭐','⚡','🔥','💧','🌈','🌱',
+  '☕','🍵','🥤','🍕','🍔','🌮','🥩','🍎','🥑','🍰','🎉','🎁','🎈','❤️','🧡','💛','💚','💙','💜','🖤',
+  '✅','❌','⚠️','❓','❗','✨','💯','🔥','👉','👈','👆','👇','➡️','⬅️','⬆️','⬇️','🔄','➕','➖','♾️'
+];
 const emojiPop=document.getElementById('emoji-pop');
 const emojiGrid=document.getElementById('emoji-grid');
 if(emojiGrid){
