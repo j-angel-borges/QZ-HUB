@@ -264,6 +264,14 @@ export function renderQuarzRemote() {
 
   document.body.appendChild(cockpit);
 
+  const syncVh = () => {
+    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (h > 100) cockpit.style.height = `${h}px`;
+  };
+  syncVh();
+  window.addEventListener('resize', syncVh);
+  window.visualViewport?.addEventListener('resize', syncVh);
+
   // Attempt automatic fullscreen immediately, and also on first touch/pointer gesture
   tryEnterFullscreen();
   const onceFs = () => {

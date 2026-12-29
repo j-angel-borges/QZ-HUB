@@ -483,8 +483,8 @@ LOCAL_UI_HTML = """<!DOCTYPE html>
 <title>QUARZ REMOTE</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(circle at 18% 12%,#fff 0%,#f4f6f9 55%,#e9edf3 100%);color:#0f172a;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
-.app{display:flex;flex-direction:column;width:100%;height:100dvh}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 18% 12%,#fff 0%,#f4f6f9 55%,#e9edf3 100%);color:#0f172a;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;height:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(184,156,80,.38);min-height:44px}
 .grp{display:flex;align-items:center;gap:6px}
 .brand{font-weight:800;letter-spacing:.1em;font-size:.88rem;color:#0f172a}
@@ -775,6 +775,16 @@ const naturalScroll=true;
 const R1=[['ESC_Q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['CTRL','WIN','ALT','SP','F2','F4','F5','F11','F12']];
 const R2=[['1','2','3','4','5','6','7','8','9','0','BS'],['!','@','#','$','%','&','/','(',')','=','ENT'],['SH','-','_','+','*',':',';','?','¿',',','.'],['CTRL','WIN','ALT','SP','SYM']];
 const WM={ESC:'Escape',F2:'F2',F4:'F4',F5:'F5',F11:'F11',F12:'F12',UP:'ArrowUp',DOWN:'ArrowDown',LEFT:'ArrowLeft',RIGHT:'ArrowRight'};
+
+// Sync exact visible viewport height so keyboard NEVER clips when browser bars are visible (non-fullscreen)
+const appEl=document.querySelector('.app');
+function syncVh(){
+  const h=(window.visualViewport?window.visualViewport.height:window.innerHeight);
+  if(appEl&&h>100)appEl.style.height=h+'px';
+}
+syncVh();
+window.addEventListener('resize',syncVh);
+window.visualViewport?.addEventListener('resize',syncVh);
 
 // Prevent iPad Safari double-tap-to-zoom & pinch-zoom on the page
 let _lastTouchEnd=0;
