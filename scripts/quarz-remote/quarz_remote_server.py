@@ -1148,70 +1148,93 @@ function drawKbd(){
   } else {
     el.innerHTML=rowsHtml;
   }
+}
 
-  el.querySelectorAll('[data-mic]').forEach(mb=>{
-    mb.addEventListener('pointerdown',e=>{
-      e.preventDefault();
-      e.stopPropagation();
-      toggleDictation();
-    });
-  });
-  el.querySelectorAll('[data-emoji]').forEach(eb=>{
-    eb.addEventListener('pointerdown',e=>{
-      e.preventDefault();
-      e.stopPropagation();
-      const open=emojiPop?.classList.toggle('open');
-      eb.classList.toggle('on',!!open);
-    });
-  });
+// Native-grade delegated multi-touch keyboard handler (handles 2+ simultaneous thumbs + snaps gap taps to nearest key)
+function findNearestKey(x,y){
+  const el=document.getElementById('rows');
+  if(!el)return null;
+  let best=null, bestD=16;
+  const keys=el.querySelectorAll('.k,.aw-btn,.aw-center');
+  for(let i=0;i<keys.length;i++){
+    const r=keys[i].getBoundingClientRect();
+    const dx=Math.max(r.left-x,0,x-r.right);
+    const dy=Math.max(r.top-y,0,y-r.bottom);
+    const d=Math.hypot(dx,dy);
+    if(d<bestD){bestD=d;best=keys[i];}
+  }
+  return best;
+}
 
-  el.querySelectorAll('.k,.aw-btn,.aw-center').forEach(b=>{
-    b.addEventListener('pointerdown',e=>{
-      e.preventDefault();
-      flashKey(b);
-      const s=b.dataset.s, c=b.dataset.c;
-      if(s==='SH'){toggleMod('Shift');return}
-      if(s==='SYM'){sym=!sym;drawKbd();return}
-      if(s==='CTRL'){toggleMod('Control');return}
-      if(s==='ALT'){toggleMod('Alt');return}
-      if(s==='WIN'){toggleMod('Win');return}
-      if(s==='BS'){
-        sendWithMods('Backspace');
-        stopBs();
-        bsTimer=setTimeout(()=>{bsTimer=setInterval(()=>send({target:'pc',action:'key',key:'Backspace'}),65);},360);
-        return;
-      }
-      if(s==='ENT'){
-        if(mode==='tv')send({target:'tv',action:'key',key:'ok'});
-        else sendWithMods('Enter');
-        return;
-      }
-      if(s==='SP'){
-        if(mode==='tv')send({target:'tv',action:'text',text:' '});
-        else sendWithMods('Space');
-        return;
-      }
-      if(s&&WM[s]){
-        sendWithMods(WM[s]);
-        return;
-      }
-      if(c){
-        const sysMods=activeMods(false); // Control / Alt / Win
-        if(mode==='pc'&&sysMods.length){
-          const full=[...activeMods(true), c.toUpperCase()];
-          send({target:'pc',action:'combo',keys:full});
-          showHud('⌨ '+full.map(x=>x==='Control'?'Ctrl':x).join(' + '));
-          consumeOneShotMods();
-        } else {
-          send({target:mode,action:'text',text:c});
-          if(modState.Shift===1){modState.Shift=0;drawKbd();}
-        }
-      }
-    });
-    b.addEventListener('pointerup',stopBs);
-    b.addEventListener('pointercancel',stopBs);
-    b.addEventListener('pointerleave',stopBs);
+function triggerKey(b){
+  if(!b)return;
+  if(b.dataset.mic){toggleDictation();return;}
+  if(b.dataset.emoji){
+    const open=emojiPop?.classList.toggle('open');
+    b.classList.toggle('on',!!open);
+    return;
+  }
+  flashKey(b);
+  const s=b.dataset.s, c=b.dataset.c;
+  if(s==='SH'){toggleMod('Shift');return}
+  if(s==='SYM'){sym=!sym;drawKbd();return}
+  if(s==='CTRL'){toggleMod('Control');return}
+  if(s==='ALT'){toggleMod('Alt');return}
+  if(s==='WIN'){toggleMod('Win');return}
+  if(s==='BS'){
+    sendWithMods('Backspace');
+    stopBs();
+    bsTimer=setTimeout(()=>{bsTimer=setInterval(()=>send({target:'pc',action:'key',key:'Backspace'}),65);},360);
+    return;
+  }
+  if(s==='ENT'){
+    if(mode==='tv')send({target:'tv',action:'key',key:'ok'});
+    else sendWithMods('Enter');
+    return;
+  }
+  if(s==='SP'){
+    if(mode==='tv')send({target:'tv',action:'text',text:' '});
+    else sendWithMods('Space');
+    return;
+  }
+  if(s&&WM[s]){
+    sendWithMods(WM[s]);
+    return;
+  }
+  if(c){
+    const sysMods=activeMods(false);
+    if(mode==='pc'&&sysMods.length){
+      const full=[...activeMods(true), c.toUpperCase()];
+      send({target:'pc',action:'combo',keys:full});
+      showHud('⌨ '+full.map(x=>x==='Control'?'Ctrl':x).join(' + '));
+      consumeOneShotMods();
+    } else {
+      send({target:mode,action:'text',text:c});
+      if(modState.Shift===1){modState.Shift=0;drawKbd();}
+    }
+  }
+}
+
+const kbdRowsEl=document.getElementById('rows');
+if(kbdRowsEl){
+  kbdRowsEl.addEventListener('touchstart',e=>{
+    e.preventDefault();
+    for(let i=0;i<e.changedTouches.length;i++){
+      const t=e.changedTouches[i];
+      const hit=document.elementFromPoint(t.clientX,t.clientY);
+      const btn=hit?.closest('[data-mic],[data-emoji],.k,.aw-btn,.aw-center') || findNearestKey(t.clientX,t.clientY);
+      if(btn)triggerKey(btn);
+    }
+  },{passive:false});
+  kbdRowsEl.addEventListener('touchend',e=>{if(e.touches.length===0)stopBs();},{passive:true});
+  kbdRowsEl.addEventListener('touchcancel',stopBs,{passive:true});
+  kbdRowsEl.addEventListener('mousedown',e=>{
+    if(e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)return;
+    e.preventDefault();
+    const btn=e.target.closest('[data-mic],[data-emoji],.k,.aw-btn,.aw-center');
+    if(btn)triggerKey(btn);
   });
+  kbdRowsEl.addEventListener('mouseup',stopBs);
 }
 drawKbd();
 
