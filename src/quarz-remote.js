@@ -87,7 +87,8 @@ function renderKeyboardRowsHTML() {
       if (k === 'CTRL') return `<button type="button" class="qz-rem-key win-key" data-kbd-special="CTRL">Ctrl</button>`;
       if (k === 'WIN') return `<button type="button" class="qz-rem-key win-key" data-kbd-special="WIN">⊞ Win</button>`;
       if (k === 'ALT') return `<button type="button" class="qz-rem-key win-key" data-kbd-special="ALT">Alt</button>`;
-      if (k === 'F2' || k === 'F4' || k === 'F5' || k === 'F11' || k === 'F12') return `<button type="button" class="qz-rem-key fn-key" data-kbd-special="${k}">${k}</button>`;
+      if (k === 'F12') return '<div class="qz-rem-f12-wrap"><button type="button" class="qz-rem-key fn-key" data-kbd-special="F12">F12</button><button type="button" class="qz-rem-emoji-corner" title="Emojis"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><line x1="9" y1="9.5" x2="9.01" y2="9.5"/><line x1="15" y1="9.5" x2="15.01" y2="9.5"/></svg></button></div>';
+      if (k === 'F2' || k === 'F4' || k === 'F5' || k === 'F11') return `<button type="button" class="qz-rem-key fn-key" data-kbd-special="${k}">${k}</button>`;
       const display = _shift ? k.toUpperCase() : k;
       return `<button type="button" class="qz-rem-key" data-kbd-char="${display.replace(/"/g, '&quot;')}">${display}</button>`;
     }).join('');

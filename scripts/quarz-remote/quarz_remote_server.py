@@ -276,8 +276,10 @@ if IS_WINDOWS:
         if not text:
             return
         seq = []
-        for ch in text:
-            code = ord(ch)
+        # Encode as UTF-16LE code units so emojis (surrogate pairs) work 100% natively in Windows SendInput
+        raw = text.encode("utf-16-le")
+        units = struct.unpack(f"<{len(raw) // 2}H", raw)
+        for code in units:
             seq.append(INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(0, code, KEYEVENTF_UNICODE, 0, 0))))
             seq.append(INPUT(type=INPUT_KEYBOARD, union=INPUT_UNION(ki=KEYBDINPUT(0, code, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP, 0, 0))))
         _send_inputs(seq)
@@ -503,7 +505,18 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .k.wide{flex:1.5;font-family:monospace;font-size:.78rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);color:#334155}
 .k-bs-wrap{position:relative;flex:1.5;display:flex;min-width:0}
 .k-bs-wrap .k{flex:1}
-.k-mic-corner{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:1px solid rgba(184,156,80,.65);background:rgba(255,255,255,.94);color:#8a6d1f;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:6;box-shadow:0 1px 4px rgba(15,23,42,.15);touch-action:manipulation}
+.k-f12-wrap{position:relative;flex:.95;display:flex;min-width:0}
+.k-f12-wrap .k{flex:1}
+.k-mic-corner,.k-emoji-corner{position:absolute;width:24px;height:24px;border-radius:50%;border:1px solid rgba(184,156,80,.65);background:rgba(255,255,255,.94);color:#8a6d1f;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:6;box-shadow:0 1px 4px rgba(15,23,42,.15);touch-action:manipulation}
+.k-mic-corner{top:3px;right:3px}
+.k-emoji-corner{bottom:3px;right:3px}
+.k-emoji-corner.on{background:linear-gradient(135deg,#b89c50,#d4af37);color:#fff;border-color:#b89c50}
+.emoji-pop{position:fixed;bottom:74px;left:16px;right:16px;max-width:520px;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border:1.5px solid rgba(184,156,80,.65);border-radius:16px;padding:10px;box-shadow:0 14px 36px rgba(15,23,42,.22);display:none;flex-direction:column;gap:8px;z-index:60}
+.emoji-pop.open{display:flex}
+.emoji-hdr{display:flex;align-items:center;justify-content:space-between;font-family:monospace;font-size:.74rem;font-weight:700;color:#8a6d1f}
+.emoji-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-height:175px;overflow-y:auto}
+.em-btn{border:1px solid rgba(15,23,42,.08);background:#f8fafc;border-radius:9px;font-size:1.25rem;padding:6px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.em-btn:active{background:linear-gradient(135deg,#b89c50,#d4af37);transform:scale(.92)}
 .k-mic-corner.rec{background:#ef4444;color:#fff;border-color:#dc2626;animation:micPulse 1s infinite}
 @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
 .dict-paste{display:none;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid rgba(184,156,80,.6);background:linear-gradient(180deg,#fdfaf0 0%,#f5ebd0 100%);color:#8a6d1f;font-family:monospace;font-size:.7rem;font-weight:700;cursor:pointer;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -717,6 +730,14 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
   </div>
 </div>
 
+<div id="emoji-pop" class="emoji-pop">
+  <div class="emoji-hdr">
+    <span>EMOJIS (Toca para escribir en tu PC)</span>
+    <button type="button" class="btn" id="emoji-close">✕</button>
+  </div>
+  <div class="emoji-grid" id="emoji-grid"></div>
+</div>
+
 <div id="cfg-modal" class="modal-bg">
   <div class="modal">
     <h3>⚙️ Trackpad Precision & Gestos</h3>
@@ -754,6 +775,31 @@ const naturalScroll=true;
 const R1=[['ESC_Q','w','e','r','t','y','u','i','o','p','BS'],['a','s','d','f','g','h','j','k','l','ñ','ENT'],['SH','z','x','c','v','b','n','m',',','.','SYM'],['CTRL','WIN','ALT','SP','F2','F4','F5','F11','F12']];
 const R2=[['1','2','3','4','5','6','7','8','9','0','BS'],['!','@','#','$','%','&','/','(',')','=','ENT'],['SH','-','_','+','*',':',';','?','¿',',','.'],['CTRL','WIN','ALT','SP','SYM']];
 const WM={ESC:'Escape',F2:'F2',F4:'F4',F5:'F5',F11:'F11',F12:'F12',UP:'ArrowUp',DOWN:'ArrowDown',LEFT:'ArrowLeft',RIGHT:'ArrowRight'};
+
+// Prevent iPad Safari double-tap-to-zoom & pinch-zoom on the page
+let _lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-_lastTouchEnd<=320 && !e.target.closest('input,textarea')){
+    e.preventDefault();
+  }
+  _lastTouchEnd=now;
+},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+
+// Emoji Picker Popover (triggered from F12 corner SVG button)
+const EMOJIS=['😀','😂','🥹','😍','🤩','😎','🤔','🤯','😭','🙏','👍','👎','👏','🔥','🚀','✅','❌','⚠️','💡','🎯','⚡','💻','📱','📺','🖱️','⌨️','📋','📌','📎','🔗','📅','⏰','💰','📈','🎉','❤️','✨','👉','👈','👆','👇','👇','🔒','🔓','🛠️','⚙️','🧠','🎙️','📷','🎵'];
+const emojiPop=document.getElementById('emoji-pop');
+const emojiGrid=document.getElementById('emoji-grid');
+if(emojiGrid){
+  emojiGrid.innerHTML=EMOJIS.map(em=>`<button type="button" class="em-btn" data-em="${em}">${em}</button>`).join('');
+  emojiGrid.querySelectorAll('.em-btn').forEach(b=>b.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    send({target:mode,action:'text',text:b.dataset.em});
+    showHud(b.dataset.em);
+  }));
+}
+document.getElementById('emoji-close')?.addEventListener('pointerdown',e=>{e.preventDefault();emojiPop?.classList.remove('open');});
 
 // Wake Lock to keep tablet screen awake
 async function keepAwake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen');}catch(_){}}
@@ -1076,7 +1122,8 @@ function drawKbd(){
       return `<div class="k-stack"><button class="k k-top" data-s="ESC">Esc</button><button class="k k-bot" data-c="${qChar}">${qChar}</button></div>`;
     }
     if(k==='ESC')return `<button class="k win" data-s="ESC">Esc</button>`;
-    if(k==='F2'||k==='F4'||k==='F5'||k==='F11'||k==='F12')return `<button class="k fn" data-s="${k}">${k}</button>`;
+    if(k==='F12')return `<div class="k-f12-wrap"><button class="k fn" data-s="F12">F12</button><button type="button" class="k-emoji-corner" data-emoji="1" title="Abrir Emojis"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><line x1="9" y1="9.5" x2="9.01" y2="9.5"/><line x1="15" y1="9.5" x2="15.01" y2="9.5"/></svg></button></div>`;
+    if(k==='F2'||k==='F4'||k==='F5'||k==='F11')return `<button class="k fn" data-s="${k}">${k}</button>`;
     const d=(!sym&&shiftOn)?k.toUpperCase():k;
     return `<button class="k" data-c="${d.replace(/"/g,'&quot;')}">${d}</button>`;
   }).join('')+'</div>').join('');
@@ -1107,6 +1154,14 @@ function drawKbd(){
       e.preventDefault();
       e.stopPropagation();
       toggleDictation();
+    });
+  });
+  el.querySelectorAll('[data-emoji]').forEach(eb=>{
+    eb.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      const open=emojiPop?.classList.toggle('open');
+      eb.classList.toggle('on',!!open);
     });
   });
 

@@ -421,10 +421,20 @@
   flex: 1;
 }
 
-.qz-rem-mic-corner {
+.qz-rem-f12-wrap {
+  position: relative;
+  flex: 0.95;
+  display: flex;
+  min-width: 0;
+}
+
+.qz-rem-f12-wrap .qz-rem-key {
+  flex: 1;
+}
+
+.qz-rem-mic-corner,
+.qz-rem-emoji-corner {
   position: absolute;
-  top: 3px;
-  right: 3px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -439,6 +449,9 @@
   z-index: 6;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
 }
+
+.qz-rem-mic-corner { top: 3px; right: 3px; }
+.qz-rem-emoji-corner { bottom: 3px; right: 3px; }
 
 .qz-rem-key.space {
   flex: 3.4;
@@ -853,7 +866,7 @@
   gap: 6px;
 }
 
-/* Network Config Popover Modal */
+/* Network Config Popover Modal — top-aligned so iPad virtual keyboard never covers IP inputs */
 .qz-rem-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -861,9 +874,10 @@
   background: rgba(15, 23, 42, 0.45);
   backdrop-filter: blur(8px);
   display: none;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 16px;
+  padding: 14px 16px;
+  overflow-y: auto;
 }
 
 .qz-rem-modal-backdrop.open {
