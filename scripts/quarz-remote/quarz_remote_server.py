@@ -483,8 +483,8 @@ LOCAL_UI_HTML = """<!DOCTYPE html>
 <title>QUARZ REMOTE</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 18% 12%,#fff 0%,#f4f6f9 55%,#e9edf3 100%);color:#0f172a;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
-.app{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;height:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:radial-gradient(circle at 18% 12%,#fff 0%,#f4f6f9 55%,#e9edf3 100%);color:#0f172a;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;width:100%;height:100%;overscroll-behavior:none;padding-bottom:env(safe-area-inset-bottom,0px)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(184,156,80,.38);min-height:44px}
 .grp{display:flex;align-items:center;gap:6px}
 .brand{font-weight:800;letter-spacing:.1em;font-size:.88rem;color:#0f172a}
@@ -786,7 +786,10 @@ syncVh();
 window.addEventListener('resize',syncVh);
 window.visualViewport?.addEventListener('resize',syncVh);
 
-// Prevent iPad Safari double-tap-to-zoom & pinch-zoom on the page
+// Prevent iPad Safari double-tap-to-zoom, pinch-zoom, and pull-to-refresh / fullscreen exit scroll
+document.addEventListener('touchmove',e=>{
+  if(!e.target.closest('.emoji-grid,.modal'))e.preventDefault();
+},{passive:false});
 let _lastTouchEnd=0;
 document.addEventListener('touchend',e=>{
   const now=Date.now();

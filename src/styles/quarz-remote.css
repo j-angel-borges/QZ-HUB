@@ -16,6 +16,7 @@
   color: #0f172a;
   font-family: 'Inter', system-ui, sans-serif;
   overflow: hidden;
+  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
