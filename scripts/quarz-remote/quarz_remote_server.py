@@ -247,9 +247,7 @@ if IS_WINDOWS:
         vk = _resolve_vk(key_name)
         if not vk:
             return
-        _send_inputs([_kb_input(vk, False)])
-        time.sleep(0.01)
-        _send_inputs([_kb_input(vk, True)])
+        _send_inputs([_kb_input(vk, False), _kb_input(vk, True)])
 
     def pc_combo(keys: list):
         vks = [_resolve_vk(k) for k in keys]
@@ -501,7 +499,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-b
 .kbd.collapsed{display:none}
 .rows{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
 .row{flex:1;display:flex;gap:5px;min-height:0}
-.k{flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.05rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14);padding:0;min-width:0}
+.k{flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);color:#0f172a;font-size:1.05rem;font-weight:700;box-shadow:0 2px 0 rgba(15,23,42,.14);padding:0;min-width:0;touch-action:none}
 .k.wide{flex:1.5;font-family:monospace;font-size:.78rem;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);color:#334155}
 .k-bs-wrap{position:relative;flex:1.5;display:flex;min-width:0}
 .k-bs-wrap .k{flex:1}
@@ -786,18 +784,7 @@ syncVh();
 window.addEventListener('resize',syncVh);
 window.visualViewport?.addEventListener('resize',syncVh);
 
-// Prevent iPad Safari double-tap-to-zoom, pinch-zoom, and pull-to-refresh / fullscreen exit scroll
-document.addEventListener('touchmove',e=>{
-  if(!e.target.closest('.emoji-grid,.modal'))e.preventDefault();
-},{passive:false});
-let _lastTouchEnd=0;
-document.addEventListener('touchend',e=>{
-  const now=Date.now();
-  if(now-_lastTouchEnd<=320 && !e.target.closest('input,textarea')){
-    e.preventDefault();
-  }
-  _lastTouchEnd=now;
-},{passive:false});
+// Block Safari pinch-zoom gestures without adding any non-passive touch listeners that slow down rapid typing
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 
 // Emoji Picker Popover (triggered from F12 corner SVG button)

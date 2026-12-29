@@ -271,9 +271,6 @@ export function renderQuarzRemote() {
   syncVh();
   window.addEventListener('resize', syncVh);
   window.visualViewport?.addEventListener('resize', syncVh);
-  cockpit.addEventListener('touchmove', (e) => {
-    if (!e.target.closest('.qz-rem-modal')) e.preventDefault();
-  }, { passive: false });
 
   // Attempt automatic fullscreen immediately, and also on first touch/pointer gesture
   tryEnterFullscreen();
