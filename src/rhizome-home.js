@@ -173,11 +173,20 @@ const RHIZOME_DATA = {
       {
         id: 'divina',
         href: '#divina',
-        logo: '/assets/aliados/vida_divina_logo.jpg',
+        logo: '/assets/aliados/vida_divina_logo.png',
         logoAlt: 'Vida Divina',
         brandClass: 'aliado-divina',
         title: 'Vida Divina',
         desc: 'ERP Comercial & Infusiones · /divina'
+      },
+      {
+        id: 'workademy',
+        href: '#wk',
+        logo: '/assets/aliados/workademy_logo.png',
+        logoAlt: 'Workademy',
+        brandClass: 'aliado-workademy',
+        title: 'Workademy',
+        desc: 'BarrioFit AI · Entrenamiento · /wk'
       }
     ]
   }
