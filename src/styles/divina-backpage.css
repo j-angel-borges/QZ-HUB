@@ -790,6 +790,372 @@ body.divina-backpage-active {
   background: var(--vd-crimson-deep);
 }
 
+/* ============================================================================
+   CATÁLOGO DE PRODUCTOS, COSTOS, KITS & TABLA DE RANGOS
+   ============================================================================ */
+.vd-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.vd-search-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(155, 8, 9, 0.22);
+  background: var(--vd-white);
+  color: var(--vd-ink);
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vd-search-input:focus {
+  border-color: var(--vd-crimson);
+  box-shadow: 0 0 0 3px rgba(155, 8, 9, 0.1);
+}
+
+.vd-currency-toggle {
+  display: inline-flex;
+  background: var(--vd-ivory);
+  border: 1px solid var(--vd-border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.vd-curr-btn {
+  border: none;
+  background: transparent;
+  color: var(--vd-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.vd-curr-btn.is-active {
+  background: var(--vd-crimson);
+  color: var(--vd-white);
+}
+
+.vd-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.vd-cat-pill {
+  border: 1px solid var(--vd-border);
+  background: var(--vd-white);
+  color: var(--vd-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.vd-cat-pill:hover {
+  border-color: var(--vd-crimson);
+  color: var(--vd-crimson);
+}
+
+.vd-cat-pill.is-active {
+  background: var(--vd-crimson);
+  color: var(--vd-white);
+  border-color: var(--vd-gold);
+}
+
+.vd-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 16px;
+}
+
+.vd-product-card {
+  background: var(--vd-white);
+  border: 1px solid var(--vd-border);
+  border-top: 3px solid var(--vd-crimson);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 18px rgba(155, 8, 9, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.vd-product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(155, 8, 9, 0.09);
+}
+
+.vd-prod-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vd-prod-sku {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--vd-muted);
+  letter-spacing: 0.04em;
+}
+
+.vd-prod-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: rgba(236, 190, 92, 0.24);
+  color: var(--vd-crimson-deep);
+  border: 1px solid rgba(236, 190, 92, 0.7);
+  white-space: nowrap;
+}
+
+.vd-prod-title {
+  margin: 2px 0 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--vd-crimson);
+  line-height: 1.25;
+}
+
+.vd-prod-format {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vd-muted);
+}
+
+.vd-prod-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--vd-ink);
+  line-height: 1.45;
+}
+
+.vd-prod-ingredients {
+  font-size: 0.73rem;
+  color: var(--vd-muted);
+  background: var(--vd-ivory);
+  border-radius: 10px;
+  padding: 8px 10px;
+  line-height: 1.4;
+}
+
+.vd-price-strip {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(155, 8, 9, 0.16);
+}
+
+.vd-price-cell {
+  background: var(--vd-ivory);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+
+.vd-price-cell.is-margin {
+  background: rgba(236, 190, 92, 0.18);
+  border: 1px solid rgba(236, 190, 92, 0.55);
+}
+
+.vd-price-lbl {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vd-muted);
+  font-weight: 700;
+}
+
+.vd-price-val {
+  display: block;
+  margin-top: 3px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--vd-crimson);
+}
+
+.vd-price-sub {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--vd-muted);
+  margin-top: 1px;
+}
+
+/* Kits & Plan 50-50-50 Grid */
+.vd-kits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.vd-kit-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F2 100%);
+  border: 1px solid rgba(236, 190, 92, 0.65);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vd-kit-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--vd-crimson);
+}
+
+.vd-kit-price {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--vd-ink);
+}
+
+.vd-kit-meta {
+  font-size: 0.78rem;
+  color: var(--vd-muted);
+  line-height: 1.45;
+}
+
+.vd-kit-profit {
+  margin-top: auto;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(155, 8, 9, 0.08);
+  color: var(--vd-crimson-deep);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+/* Tabla de Rangos */
+.vd-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.vd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.vd-table th {
+  text-align: left;
+  padding: 11px 12px;
+  background: var(--vd-crimson);
+  color: var(--vd-white);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+}
+
+.vd-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(155, 8, 9, 0.09);
+  color: var(--vd-ink);
+}
+
+.vd-table tr:hover td {
+  background: rgba(236, 190, 92, 0.12);
+}
+
+.vd-table tr.is-highlight td {
+  background: rgba(236, 190, 92, 0.22);
+  font-weight: 700;
+}
+
+/* Plantillas WhatsApp */
+.vd-tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.vd-tpl-card {
+  background: var(--vd-ivory);
+  border: 1px solid var(--vd-border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vd-tpl-body {
+  background: var(--vd-white);
+  border: 1px solid rgba(155, 8, 9, 0.12);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: var(--vd-ink);
+}
+
+/* Calculadora de Margen & PV */
+.vd-calc-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  align-items: end;
+  background: var(--vd-ivory);
+  border: 1px solid rgba(236, 190, 92, 0.6);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.vd-calc-field label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--vd-muted);
+  margin-bottom: 5px;
+}
+
+.vd-calc-field select,
+.vd-calc-field input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(155, 8, 9, 0.22);
+  background: var(--vd-white);
+  font-size: 0.84rem;
+  color: var(--vd-ink);
+}
+
+.vd-calc-result {
+  background: var(--vd-crimson);
+  color: var(--vd-white);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 @media (max-width: 860px) {
   .vd-erp-shell {
     flex-direction: column;
